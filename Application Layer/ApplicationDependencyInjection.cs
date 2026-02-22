@@ -1,0 +1,51 @@
+﻿using Application_Layer.Services;
+using Application_Layer.Services.Impl;
+using Mapster;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using N_Tier.Application.Common.Email;
+using N_Tier.Application.Services;
+using N_Tier.Application.Services.Impl;
+
+namespace Application_Layer;
+
+public static class ApplicationDependencyInjection
+{
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
+        services.AddServices();
+        services.RegisterMapper();
+
+        return services;
+    }
+
+    private static void AddServices(this IServiceCollection services)
+    {
+        services.AddScoped<IAuthService,AuthService>();
+        services.AddScoped<IEmailService, EmailService>();
+        services.AddScoped<ITemplateService, TemplateService>();
+        services.AddScoped<IUserSettingsService, UserSettingsService>();
+    }
+
+    private static void RegisterMapper(this IServiceCollection services)
+    {
+        services.AddMapster();
+    }
+
+    public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton(configuration.GetSection("SmtpSettings").Get<SmtpSettings>());
+    }
+
+    public static void RegisterWwwRoot(IWebHostEnvironment env)
+    {
+        var wwwrootPath = Path.Combine(env.ContentRootPath, "wwwroot");
+        if (!Directory.Exists(wwwrootPath))
+        {
+            Directory.CreateDirectory(wwwrootPath);
+        }
+
+        Directory.CreateDirectory(Path.Combine(env.WebRootPath, "images/global"));
+    }
+}

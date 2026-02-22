@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>Application_Layer</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+    
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Common\Email\" />
+      <Folder Include="Common\Notifications\" />
+      <Folder Include="Exceptions\" />
+      <Folder Include="MappingProfile\" />
+      <Folder Include="Models\SendDTO\UserSettingsController\" />
+      <Folder Include="Templates\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="MailKit" Version="4.14.1" />
+      <PackageReference Include="Mapster" Version="10.0.0-pre01" />
+      <PackageReference Include="Mapster.Core" Version="10.0.0-pre01" />
+      <PackageReference Include="Mapster.DependencyInjection" Version="10.0.0-pre01" />
+      <PackageReference Include="MimeKit" Version="4.14.0" />
+      <PackageReference Include="NETCore.MailKit" Version="2.1.0" />
+      <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.15.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\infrastructural layer\infrastructural layer.csproj" />
+    </ItemGroup>
+
+</Project>
