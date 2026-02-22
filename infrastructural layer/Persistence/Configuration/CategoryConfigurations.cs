@@ -21,5 +21,10 @@ public class CategoryConfigurations : IEntityTypeConfiguration<Category>
         builder.HasMany(c => c.PlaceDetails)
             .WithOne(p => p.Category)
             .IsRequired(false);
+        // Relationship w subCategories.
+        builder.HasMany(c => c.SubCategories)
+            .WithOne(c => c.Category)
+            .HasForeignKey(f => f.CategoryId)
+            .IsRequired();
     }
 }

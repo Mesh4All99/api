@@ -15,6 +15,7 @@ public static class DatabaseContextSeed
 
             await userManager.CreateAsync(user, "Password@1");
         }
+        
 
         await context.SaveChangesAsync();
     }

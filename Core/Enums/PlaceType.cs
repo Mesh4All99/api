@@ -4,27 +4,29 @@ namespace Domain_Layer.Enums;
 
 public enum PlaceType
 {
-    [Display(Name = "Food & Drink")]
+    [Display(Name = "مطاعم وكافيهات")]
     FoodAndDrink,
-    [Display(Name = "Lodging & Hospitality")]
+    [Display(Name = "فنادق وإقامة")]
     LodgingAndHospitality,
-    [Display(Name = "Medical & Health")]
+    [Display(Name = "خدمات طبية وصحية")]
     MedicalAndHealth,
-    [Display(Name = "Retail & Shopping")]
+    [Display(Name = "تسوق وتجزئة")]
     RetailAndShopping,
+    [Display(Name = "خدمات عامة")]
     Services,
-    [Display(Name = "Entertainment & Arts")]
+    [Display(Name = "ترفيه وفنون")]
     EntertainmentAndArts,
+    [Display(Name = "تعليم")]
     Education,
-    [Display(Name = "Transport & Travel")]
+    [Display(Name = "نقل وسفر")]
     TransportAndTravel,
-    [Display(Name = "Public & Civic")]
+    [Display(Name = "مرافق حكومية وعامة")]
     PublicAndCivic,
-    [Display(Name = "Religious & Spiritual")]
+    [Display(Name = "مساجد ودور عبادة")]
     ReligiousAndSpiritual,
-    [Display(Name = "Outdoors & Recreation")]
+    [Display(Name = "حدائق وأماكن مفتوحة")]
     OutdoorsAndRecreation,
-    [Display(Name = "Corporate & Industrial")]
+    [Display(Name = "شركات ومؤسسات")]
     CorporateAndIndustrial,
     Other
 }
