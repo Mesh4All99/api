@@ -312,6 +312,31 @@ namespace Persistence_Layer.Migrations
                     b.ToTable("Requests");
                 });
 
+            modelBuilder.Entity("Domain_Layer.Entities.SubCategories", b =>
+                {
+                    b.Property<int>("SubCategoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SubCategoryId"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("SubCategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("SubCategories", (string)null);
+                });
+
             modelBuilder.Entity("Domain_Layer.Entities.User", b =>
                 {
                     b.Property<string>("Id")
@@ -549,29 +574,6 @@ namespace Persistence_Layer.Migrations
                         .IsUnique();
 
                     b.HasDiscriminator().HasValue("Role");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "bf090ec6-34b9-4a71-826b-3dde45ae9b3e",
-                            ConcurrencyStamp = "9085d934-640c-491a-9af2-f98fd9e81f43",
-                            Name = "Admin",
-                            NormalizedName = "ADMIN"
-                        },
-                        new
-                        {
-                            Id = "5c12559c-26a8-42ac-a0fa-864e5534dc7a",
-                            ConcurrencyStamp = "ccb31337-287f-479f-bcd2-6eac5f35daf3",
-                            Name = "Owner",
-                            NormalizedName = "OWNER"
-                        },
-                        new
-                        {
-                            Id = "4b16ec0d-a4e3-4a29-a054-2b4a69d2be34",
-                            ConcurrencyStamp = "6c623210-e35e-43cc-a531-62483cb97afd",
-                            Name = "User",
-                            NormalizedName = "USER"
-                        });
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.CommericalRegisteration", b =>
@@ -717,6 +719,17 @@ namespace Persistence_Layer.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain_Layer.Entities.SubCategories", b =>
+                {
+                    b.HasOne("Domain_Layer.Entities.Category", "Category")
+                        .WithMany("SubCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("Domain_Layer.Entities.User", b =>
                 {
                     b.HasOne("Domain_Layer.Entities.Role", "Role")
@@ -782,6 +795,8 @@ namespace Persistence_Layer.Migrations
             modelBuilder.Entity("Domain_Layer.Entities.Category", b =>
                 {
                     b.Navigation("PlaceDetails");
+
+                    b.Navigation("SubCategories");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.CommericalRegisteration", b =>

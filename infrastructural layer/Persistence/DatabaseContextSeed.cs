@@ -15,8 +15,33 @@ public static class DatabaseContextSeed
 
             await userManager.CreateAsync(user, "Password@1");
         }
-        
 
+        Role[] rolestoAdd =
+        [
+            new()
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name =  "Admin",
+            NormalizedName =  "ADMIN",
+        }, new()
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name =  "Owner",
+            NormalizedName =  "OWNER",
+        }, new()
+        {
+            Id =  Guid.NewGuid().ToString(),
+            Name =  "User",
+            NormalizedName =  "USER",
+        }
+        ];
+        foreach (var role in rolestoAdd)
+        {
+            if (! await roleManager.RoleExistsAsync(role.Name!))
+            {
+                await roleManager.CreateAsync(role);
+            }   
+        }
         await context.SaveChangesAsync();
     }
 }
