@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Domain_Layer.Entities;
 using Domain_Layer.Enums;
 
@@ -7,10 +8,10 @@ public record PlaceDto
 {
     public string Name { get; set; } = null!;
     public string? ImageUrl { get; set; }
-    public PlaceType Type { get; set; }
+    [Required(ErrorMessage = "الرجاء إدخال نوع")]
+    public string Type { get; set; } = null!;
     public string? Address { get; set; }
     public double AverageRating { get; set; }
     public int TotalReviews { get; set; }
     public double Score { get; set; }
-    public DateTime CreatedAt { get; set; }
 }

@@ -9,7 +9,7 @@ public class CategoryConfigurations : IEntityTypeConfiguration<Category>
     public void Configure(EntityTypeBuilder<Category> builder)
     {
         builder.Property(c => c.CategoryName)
-            .HasMaxLength(15)
+            .HasMaxLength(150)
             .IsRequired();
         
         builder.HasIndex(c => c.CategoryName)

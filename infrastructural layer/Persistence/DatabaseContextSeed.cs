@@ -8,32 +8,24 @@ public static class DatabaseContextSeed
 {
     public static async Task SeedDatabaseAsync(ApplicationDbContext context, UserManager<User> userManager, RoleManager<Role> roleManager)
     {
-        if (!userManager.Users.Any())
-        {
-            var RoleId = roleManager.Roles.First(r => r.NormalizedName == "ADMIN").Id;
-            var user = new User() { UserName = "admin", Email = "admin@admin.com", EmailConfirmed = true, RoleId = RoleId };
-
-            await userManager.CreateAsync(user, "Password@1");
-        }
-
         Role[] rolesToAdd =
         [
             new()
-        {
-            Id = Guid.NewGuid().ToString(),
-            Name =  "Admin",
-            NormalizedName =  "ADMIN",
-        }, new()
-        {
-            Id = Guid.NewGuid().ToString(),
-            Name =  "Owner",
-            NormalizedName =  "OWNER",
-        }, new()
-        {
-            Id =  Guid.NewGuid().ToString(),
-            Name =  "User",
-            NormalizedName =  "USER",
-        }
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name =  "Admin",
+                NormalizedName =  "ADMIN",
+            }, new()
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name =  "Owner",
+                NormalizedName =  "OWNER",
+            }, new()
+            {
+                Id =  Guid.NewGuid().ToString(),
+                Name =  "User",
+                NormalizedName =  "USER",
+            }
         ];
         foreach (var role in rolesToAdd)
         {
@@ -43,5 +35,31 @@ public static class DatabaseContextSeed
             }   
         }
         await context.SaveChangesAsync();
+        
+        if (!userManager.Users.Any())
+        {
+            var roleId = roleManager.Roles.First(r => r.NormalizedName == "ADMIN").Id;
+            var user = new User() { UserName = "admin", Email = "admin@admin.com", EmailConfirmed = true, RoleId = roleId };
+           
+
+            await userManager.CreateAsync(user, "Password@1");
+        }
+
+        var names = new ArrayOfNames();
+        if (!context.Categories.Any())
+        {
+            foreach (var placeName in names.Names)
+            {
+                var categories = new List<Category>()
+                {
+                    new()
+                    {
+                        CategoryName =  placeName
+                    }
+                };
+                await context.Categories.AddRangeAsync(categories);
+            }
+            await context.SaveChangesAsync();
+        }
     }
 }

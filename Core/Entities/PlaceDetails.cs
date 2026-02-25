@@ -8,7 +8,7 @@ public record PlaceDetails
   public string PlaceName { get; set; } = null!;
   public string? Description { get; set; }
   public string? WorkingHours { get; set; }
-  public PlaceType Type { get; set; }
+  public string Type { get; set; } = null!;
   public City City { get; set; }
   public string? Address { get; set; }
   public string? Email { get; set; }

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Domain_Layer.Enums;
 
 namespace Application_Layer.Models.ReciveDTOs.PlaceController;
@@ -13,7 +14,9 @@ public record PlaceFilterParameters
 {
     public int PageNumber { get; set; } = 1;
     public int PageSize { get; set; } = 10;
-    public PlaceType? CategoryName { get; set; } // Food&Drinks, Lodging & Hospitality,
+    [Required(ErrorMessage = "الرجاء إدخال النوع")]
+    public string CategoryName { get; set; } = null!; // Food&Drinks, Lodging & Hospitality,
+
     public string? SubCategoryName { get; set; } // Restaurants, Coffee Shops & Hotel,
-    public List<SortingOptions?> SortingOptions { get; } = [];
+    public List<SortingOptions?> SortingOptions { get; } = new();
 }
