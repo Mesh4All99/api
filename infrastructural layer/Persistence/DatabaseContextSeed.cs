@@ -16,7 +16,7 @@ public static class DatabaseContextSeed
             await userManager.CreateAsync(user, "Password@1");
         }
 
-        Role[] rolestoAdd =
+        Role[] rolesToAdd =
         [
             new()
         {
@@ -35,7 +35,7 @@ public static class DatabaseContextSeed
             NormalizedName =  "USER",
         }
         ];
-        foreach (var role in rolestoAdd)
+        foreach (var role in rolesToAdd)
         {
             if (! await roleManager.RoleExistsAsync(role.Name!))
             {

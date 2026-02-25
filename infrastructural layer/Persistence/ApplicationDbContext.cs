@@ -8,6 +8,7 @@ namespace Persistence_Layer.Persistence;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<User>(options)
 {
     public DbSet<Category> Categories { get; set; }
+    public DbSet<SubCategory>  SubCategories { get; set; }
     public DbSet<CommericalRegisteration> Registerations { get; set; }
     public DbSet<Favourite>  Favourites { get; set; }
     public DbSet<PhoneNumber> PhoneNumbers { get; set; }

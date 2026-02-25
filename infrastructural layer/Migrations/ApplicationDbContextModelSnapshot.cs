@@ -312,7 +312,7 @@ namespace Persistence_Layer.Migrations
                     b.ToTable("Requests");
                 });
 
-            modelBuilder.Entity("Domain_Layer.Entities.SubCategories", b =>
+            modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
                 {
                     b.Property<int>("SubCategoryId")
                         .ValueGeneratedOnAdd()
@@ -334,7 +334,7 @@ namespace Persistence_Layer.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("SubCategories", (string)null);
+                    b.ToTable("SubCategory", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.User", b =>
@@ -719,7 +719,7 @@ namespace Persistence_Layer.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Domain_Layer.Entities.SubCategories", b =>
+            modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
                 {
                     b.HasOne("Domain_Layer.Entities.Category", "Category")
                         .WithMany("SubCategories")

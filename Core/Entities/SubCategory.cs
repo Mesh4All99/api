@@ -1,6 +1,6 @@
 namespace Domain_Layer.Entities;
 
-public record SubCategories
+public record SubCategory
 {
     public int SubCategoryId { get; set; }
     public string Name { get; set; } = null!;

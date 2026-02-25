@@ -8,6 +8,6 @@ public record Category
 
     public string CategoryName { get; set; } = null!;
     // Relationships
-    public ICollection<SubCategories> SubCategories { get; } = new List<SubCategories>();
+    public ICollection<SubCategory> SubCategories { get; } = new List<SubCategory>();
     public ICollection<PlaceDetails> PlaceDetails { get; } = new List<PlaceDetails>();
 };

@@ -4,12 +4,12 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Persistence_Layer.Persistence.Configuration;
 
-public class SubCategoryConf : IEntityTypeConfiguration<SubCategories>
+public class SubCategoryConf : IEntityTypeConfiguration<SubCategory>
 {
-    public void Configure(EntityTypeBuilder<SubCategories> builder)
+    public void Configure(EntityTypeBuilder<SubCategory> builder)
     {
         builder.HasKey(x => x.SubCategoryId);
-        builder.ToTable("SubCategories");
+        builder.ToTable("SubCategory");
         builder.HasIndex(x => x.Name).IsUnique();
     }
 }

@@ -4,8 +4,6 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace Persistence_Layer.Migrations
 {
     /// <inheritdoc />
@@ -98,6 +96,26 @@ namespace Persistence_Layer.Migrations
                         principalTable: "AspNetRoles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SubCategory",
+                columns: table => new
+                {
+                    SubCategoryId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    CategoryId = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SubCategory", x => x.SubCategoryId);
+                    table.ForeignKey(
+                        name: "FK_SubCategory_Categories_CategoryId",
+                        column: x => x.CategoryId,
+                        principalTable: "Categories",
+                        principalColumn: "CategoryId",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -414,16 +432,6 @@ namespace Persistence_Layer.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.InsertData(
-                table: "AspNetRoles",
-                columns: new[] { "Id", "ConcurrencyStamp", "Discriminator", "Name", "NormalizedName" },
-                values: new object[,]
-                {
-                    { "4b16ec0d-a4e3-4a29-a054-2b4a69d2be34", "6c623210-e35e-43cc-a531-62483cb97afd", "Role", "User", "USER" },
-                    { "5c12559c-26a8-42ac-a0fa-864e5534dc7a", "ccb31337-287f-479f-bcd2-6eac5f35daf3", "Role", "Owner", "OWNER" },
-                    { "bf090ec6-34b9-4a71-826b-3dde45ae9b3e", "9085d934-640c-491a-9af2-f98fd9e81f43", "Role", "Admin", "ADMIN" }
-                });
-
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
                 table: "AspNetRoleClaims",
@@ -562,6 +570,17 @@ namespace Persistence_Layer.Migrations
                 name: "IX_Requests_UserId",
                 table: "Requests",
                 column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SubCategory_CategoryId",
+                table: "SubCategory",
+                column: "CategoryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SubCategory_Name",
+                table: "SubCategory",
+                column: "Name",
+                unique: true);
         }
 
         /// <inheritdoc />
@@ -596,6 +615,9 @@ namespace Persistence_Layer.Migrations
 
             migrationBuilder.DropTable(
                 name: "RefreshTokens");
+
+            migrationBuilder.DropTable(
+                name: "SubCategory");
 
             migrationBuilder.DropTable(
                 name: "Places");
