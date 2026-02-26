@@ -26,6 +26,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<ITemplateService, TemplateService>();
         services.AddScoped<IUserSettingsService, UserSettingsService>();
+        services.AddScoped<IPlaceService, PlaceService>();
     }
 
     private static void RegisterMapper(this IServiceCollection services)

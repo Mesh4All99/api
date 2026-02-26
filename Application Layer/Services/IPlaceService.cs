@@ -6,8 +6,8 @@ namespace Application_Layer.Services;
 public interface IPlaceService
 {
     Task<List<MainPagePlacesDto>?> GetPlacesAsync(string placeName);
-    Task<List<MainPagePlacesDto>?> RecommendedPlacesAsync(MainPageRequest model);
-    Task<List<MainPagePlacesDto>?> HighestRatingPlacesAsync(MainPageRequest model);
-    Task<List<MainPagePlacesDto>?> NewestPlacesAsync(MainPageRequest model);
-    Task<List<CategoriesPageDto>?> GetPlaces(CategoriesPageRequest model);
+    Task<List<MainPagePlacesDto>?> RecommendedPlacesAsync(int pageNumber, int pageSize, string? categoryName);
+    Task<List<MainPagePlacesDto>?> HighestRatingPlacesAsync(int pageNumber, int pageSize);
+    Task<List<MainPagePlacesDto>?> NewestPlacesAsync(int pageNumber, int pageSize);
+    Task<List<CategoriesPageDto>?> GetPlacesAsync(CategoriesPageRequest model);
 }

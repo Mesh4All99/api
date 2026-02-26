@@ -36,7 +36,7 @@ public class PlaceService : IPlaceService
             .Select(x => x.MapToPlaceDto())
             .ToListAsync();
     }
-    public async Task<List<MainPagePlacesDto>?> RecommendedPlacesAsync(MainPageRequest model)
+    public async Task<List<MainPagePlacesDto>?> RecommendedPlacesAsync(int pageNumber, int pageSize, string? categoryName)
 {
     int minReviews = 5;
     double defaultRating = 3.0;
@@ -45,9 +45,9 @@ public class PlaceService : IPlaceService
         .AsNoTracking()
         .Where(p => p.State == PlaceStatus.Active);
 
-    if (!string.IsNullOrEmpty(model.CategoryName))
+    if (!string.IsNullOrEmpty(categoryName))
     {
-        query = query.Where(p => p.PlaceDetails!.Type.ToLower().Contains(model.CategoryName.ToLower()));
+        query = query.Where(p => p.PlaceDetails!.Type.ToLower().Contains(categoryName.ToLower()));
     }
     
     var secondQuery = query.Select(p => new
@@ -66,8 +66,8 @@ public class PlaceService : IPlaceService
                 / (x.RatingCount + minReviews)
     });
     return await secondQuery
-        .Skip((model.PageNumber - 1) * model.PageSize)
-        .Take(model.PageSize)
+        .Skip((pageNumber - 1) * pageSize)
+        .Take(pageSize)
         .Select(x => new MainPagePlacesDto
         {
             Name = x.PlaceName,
@@ -79,30 +79,29 @@ public class PlaceService : IPlaceService
             TotalReviews = x.RatingCount,
         }).ToListAsync();
 }
-    public async Task<List<MainPagePlacesDto>?> HighestRatingPlacesAsync(MainPageRequest model)
+    public async Task<List<MainPagePlacesDto>?> HighestRatingPlacesAsync(int pageNumber, int pageSize)
     {
         return await _dbContext.PlaceDetails
             .Include(x => x.Place)
             .Where(x => x.Place!.State == PlaceStatus.Active)
             .OrderByDescending(x => x.Place!.Rates.Average(r => r.RateValue))
-            .Skip((model.PageNumber - 1) * model.PageSize)
-            .Take(model.PageSize)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .Select(x => x.MapToPlaceDto())
             .ToListAsync();
     }
-    public async Task<List<MainPagePlacesDto>?> NewestPlacesAsync(MainPageRequest model)
+    public async Task<List<MainPagePlacesDto>?> NewestPlacesAsync(int pageNumber, int pageSize)
     {
         return await _dbContext.PlaceDetails
             .Include(x => x.Place)
             .Where(x => x.Place!.State == PlaceStatus.Active)
             .OrderByDescending(x=> x.Place!.CreatedAt)
-            .Skip((model.PageNumber - 1) * model.PageSize)
-            .Take(model.PageSize)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .Select(x => x.MapToPlaceDto())
             .ToListAsync();
     }
-
-    public async Task<List<CategoriesPageDto>?> GetPlaces(CategoriesPageRequest model)
+    public async Task<List<CategoriesPageDto>?> GetPlacesAsync(CategoriesPageRequest model)
     {
         var query = _dbContext.PlaceDetails.Include(x => x.Place)
             .AsNoTracking()
