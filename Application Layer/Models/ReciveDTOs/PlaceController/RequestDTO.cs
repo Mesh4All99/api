@@ -10,12 +10,6 @@ public enum SortingOptions
     Newest = 3
 }
 
-public record MainPageRequest
-{
-    public int PageNumber { get; set; } = 1;
-    public int PageSize { get; set; } = 10;
-    public string? CategoryName { get; set; } // Food&Drinks, Lodging & Hospitality,
-}
 public record CategoriesPageRequest
 {
     public int CategoryId { get; set; }
