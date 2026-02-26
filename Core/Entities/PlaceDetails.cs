@@ -28,4 +28,7 @@ public record PlaceDetails
 
   // Images Relationship ?1:M 
   public ICollection<PlaceImage>? Images { get; set; }
+  // Sub-Categories RelationShip ?M:1
+  public int SubCategoryId { get; set; }
+  public SubCategory SubCategory { get; set; } = null!;
 };

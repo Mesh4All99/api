@@ -1,10 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
 
 namespace Application_Layer.Models.SendDTO.PlaceController;
 
-public record PlaceDto
+public record MainPagePlacesDto
 {
     public string Name { get; set; } = null!;
     public string? ImageUrl { get; set; }
@@ -14,4 +12,12 @@ public record PlaceDto
     public double AverageRating { get; set; }
     public int TotalReviews { get; set; }
     public double Score { get; set; }
+}
+public record CategoriesPageDto
+{
+    public string Name { get; set; } = null!;
+    public string? ImageUrl { get; set; }
+    public string? Address { get; set; }
+    public double AverageRating { get; set; }
+    public int TotalReviews { get; set; }
 }

@@ -50,6 +50,7 @@ public static class DatabaseContextSeed
         {
             foreach (var placeName in names.Names)
             {
+                if (context.Categories.Any(x => x.CategoryName == placeName)){continue;}
                 var categories = new List<Category>()
                 {
                     new()

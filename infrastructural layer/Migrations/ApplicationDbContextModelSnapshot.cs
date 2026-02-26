@@ -183,8 +183,12 @@ namespace Persistence_Layer.Migrations
                     b.Property<int>("RequestId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Type")
+                    b.Property<int>("SubCategoryId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("WorkingHours")
                         .HasColumnType("text");
@@ -197,6 +201,8 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("SubCategoryId");
 
                     b.ToTable("PlaceDetails");
                 });
@@ -660,11 +666,19 @@ namespace Persistence_Layer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Domain_Layer.Entities.SubCategory", "SubCategory")
+                        .WithMany("PlaceDetails")
+                        .HasForeignKey("SubCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Category");
 
                     b.Navigation("CommericalRegisteration");
 
                     b.Navigation("Request");
+
+                    b.Navigation("SubCategory");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PlaceImage", b =>
@@ -824,6 +838,11 @@ namespace Persistence_Layer.Migrations
                 {
                     b.Navigation("Place");
 
+                    b.Navigation("PlaceDetails");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
+                {
                     b.Navigation("PlaceDetails");
                 });
 

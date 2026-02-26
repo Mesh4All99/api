@@ -15,8 +15,7 @@ public class PlaceService : IPlaceService
     {
         _dbContext = dbContext;
     }
-    // بحث عن محلات
-    public async Task<List<PlaceDto>?> GetPlacesAsync(string placeName)
+    public async Task<List<MainPagePlacesDto>?> GetPlacesAsync(string placeName)
     {
         if (!string.IsNullOrEmpty(placeName))
         {
@@ -37,8 +36,7 @@ public class PlaceService : IPlaceService
             .Select(x => x.MapToPlaceDto())
             .ToListAsync();
     }
-    // اقتراح محال
-    public async Task<List<PlaceDto>?> RecommendedPlacesAsync(PlaceFilterParameters model)
+    public async Task<List<MainPagePlacesDto>?> RecommendedPlacesAsync(MainPageRequest model)
 {
     int minReviews = 5;
     double defaultRating = 3.0;
@@ -67,25 +65,10 @@ public class PlaceService : IPlaceService
         Score = (x.AverageRating * x.RatingCount + defaultRating * minReviews) 
                 / (x.RatingCount + minReviews)
     });
-    // قابل للحذف
-    if (model.SortingOptions.Count > 0)
-    {
-        foreach (var option in model.SortingOptions)
-        {
-            secondQuery = option switch
-            {
-                SortingOptions.HighestRating => secondQuery.OrderByDescending(x=> x.Score).ThenByDescending(x => x.AverageRating),
-                SortingOptions.MostReviewed => secondQuery.OrderByDescending(x=>x.Score).ThenByDescending(x => x.RatingCount),
-                SortingOptions.Newest => secondQuery.OrderByDescending(x=>x.Score).ThenByDescending(x => x.CreatedAt),
-            };
-        }
-    }
-    //
-    
     return await secondQuery
         .Skip((model.PageNumber - 1) * model.PageSize)
         .Take(model.PageSize)
-        .Select(x => new PlaceDto
+        .Select(x => new MainPagePlacesDto
         {
             Name = x.PlaceName,
             Type = x.Type,
@@ -96,8 +79,7 @@ public class PlaceService : IPlaceService
             TotalReviews = x.RatingCount,
         }).ToListAsync();
 }
-    // الاكثر تقيماً
-    public async Task<List<PlaceDto>?> HighestRatingPlacesAsync(PlaceFilterParameters model)
+    public async Task<List<MainPagePlacesDto>?> HighestRatingPlacesAsync(MainPageRequest model)
     {
         return await _dbContext.PlaceDetails
             .Include(x => x.Place)
@@ -108,8 +90,7 @@ public class PlaceService : IPlaceService
             .Select(x => x.MapToPlaceDto())
             .ToListAsync();
     }
-    // الاحدث
-    public async Task<List<PlaceDto>?> NewestPlacesAsync(PlaceFilterParameters model)
+    public async Task<List<MainPagePlacesDto>?> NewestPlacesAsync(MainPageRequest model)
     {
         return await _dbContext.PlaceDetails
             .Include(x => x.Place)
@@ -119,5 +100,27 @@ public class PlaceService : IPlaceService
             .Take(model.PageSize)
             .Select(x => x.MapToPlaceDto())
             .ToListAsync();
+    }
+
+    public async Task<List<CategoriesPageDto>?> GetPlaces(CategoriesPageRequest model)
+    {
+        var query = _dbContext.PlaceDetails.Include(x => x.Place)
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Where(x=> x.CategoryId == model.CategoryId && x.Place!.State == PlaceStatus.Active )
+            .AsQueryable();
+        if (model.SubCategoryId.HasValue){query = query.Where(x => x.SubCategoryId == model.SubCategoryId);}
+
+        if (model.SortingOptions.HasValue)
+        {
+            var result = model.SortingOptions switch
+            {
+                SortingOptions.HighestRating => query.OrderByDescending(x => x.Place!.Rates.Average(r => r.RateValue)),
+                SortingOptions.MostReviewed => query.OrderByDescending(x => x.Place!.Rates.Count),
+                SortingOptions.Newest => query.OrderByDescending(x => x.Place!.CreatedAt)
+            };
+            return await result.Select(x => x.MapToCategoriesPageRequest()).ToListAsync();
+        }
+        return await query.Select(x => x.MapToCategoriesPageRequest()).ToListAsync();
     }
 }
