@@ -1,4 +1,5 @@
-﻿using Domain_Layer.Entities;
+﻿using System.Security.Claims;
+using Domain_Layer.Entities;
 using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Identity;
 
@@ -35,6 +36,7 @@ public static class DatabaseContextSeed
             }   
         }
         await context.SaveChangesAsync();
+        
         
         if (!userManager.Users.Any())
         {

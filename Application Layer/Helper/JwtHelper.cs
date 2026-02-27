@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Application_Layer.Helper;
@@ -14,16 +15,13 @@ public class JwtHelper
     {
         var secretKey = conf["JwtConfig:Secret"];
         var key = Encoding.ASCII.GetBytes(secretKey!);
-        
         var tokenHandler = new JwtSecurityTokenHandler();
         var tokenDescriptor = new SecurityTokenDescriptor()
         {
-            Subject = new ClaimsIdentity(new Claim[]
-            {
-                new Claim(JwtRegisteredClaimNames.NameId, user.Id),
-                new Claim(JwtRegisteredClaimNames.Name, user.UserName!),
+            Subject = new ClaimsIdentity([
+                new Claim(ClaimTypes.Role, user.Role.Name!),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email!)
-            }),
+            ]),
             Expires =  DateTime.UtcNow.AddMinutes(conf.GetValue<int>("JwtConfig:ExpireMinutes")),
             Issuer =  conf["JwtConfig:ValidIssuer"],
             Audience = conf["JwtConfig:ValidAudiences"],

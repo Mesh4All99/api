@@ -82,7 +82,7 @@ public class AuthService : IAuthService
 
     public async Task<AuthenticationResult> LoginAsync(LoginDto model)
     {
-        var user = await _userManager.FindByEmailAsync(model.Email);
+        var user = await _userManager.Users.Include(r => r.Role).FirstOrDefaultAsync(x => x.Email == model.Email);
         if (user == null) return new AuthenticationResult() { IsSuccess = false, ErrorMessage = "لم يتم إجاد المستخدم"};
         var verified = await _userManager.CheckPasswordAsync(user, model.Password);
         if (!verified) return new AuthenticationResult() { IsSuccess = false, ErrorMessage = "حدث خطاء بالتحقق" };
@@ -112,6 +112,7 @@ public class AuthService : IAuthService
     {
         RefreshTokenEntity? refreshTokens = await _context.RefreshTokens
             .Include(r => r.User)
+            .ThenInclude(r => r.Role)
             .FirstOrDefaultAsync(x => x.Token == refreshToken);
         if (refreshTokens is null || refreshTokens.ExpiresOnUtc <= DateTime.UtcNow)
         {

@@ -1,4 +1,6 @@
+using Application_Layer.Models.ReciveDTOs.CategoryController;
 using Application_Layer.Models.ReciveDTOs.PlaceController;
+using Application_Layer.Models.SendDTO.CategoryController;
 using Application_Layer.Models.SendDTO.PlaceController;
 using Domain_Layer.Entities;
 using Persistence_Layer.Persistence;
@@ -28,6 +30,23 @@ public static class DtoMapper
             AverageRating = model.Place!.Rates.Average(r => r.RateValue),
             ImageUrl = model.Images!.FirstOrDefault()!.ImageUrl,
             TotalReviews = model.Place.Rates.Count
+        };
+    }
+
+    public static SendCategoriesDto MapToSendAllCategoriesDto(this Category model)
+    {
+        return new SendCategoriesDto()
+        {
+            CategoryId = model.CategoryId,
+            CategoryName = model.CategoryName,
+        };
+    }
+
+    public static Category MapCategoryDtoToCategory(this AddCategoryModelDto model)
+    {
+        return new Category()
+        {
+            CategoryName = model.CategoryName,
         };
     }
 }

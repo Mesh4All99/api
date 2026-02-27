@@ -27,6 +27,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<ITemplateService, TemplateService>();
         services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IPlaceService, PlaceService>();
+        services.AddScoped<ICategoryService, CategoryService>();
     }
 
     private static void RegisterMapper(this IServiceCollection services)
