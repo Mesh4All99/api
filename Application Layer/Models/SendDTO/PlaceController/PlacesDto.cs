@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-
 namespace Application_Layer.Models.SendDTO.PlaceController;
 
 public record MainPagePlacesDto
@@ -20,4 +19,41 @@ public record CategoriesPageDto
     public string? Address { get; set; }
     public double AverageRating { get; set; }
     public int TotalReviews { get; set; }
+}
+
+public record PlaceDetailedDto
+{
+    public string Name { get; set; } = null!;
+    public int TotalReviews { get; set; }
+    public double AvgRating { get; set; }
+    public string? Description { get; set; }
+    public string? WorkingDays { get; set; }
+    public string? Address { get; set; }
+    public List<string?> Contacts { get; set; } = [];
+    public List<string?> ImgUrls { get; set; } = [];
+}
+public record RatesDto
+{
+    public OneToFiveRating OneToFiveRating { get; set; } = null!;
+    public int NotesCount { get; set; }
+    public List<UserRate> Rates { get; set; } = [];
+    public double AverageRating { get; set; } = 0;
+}
+
+public record UserRate
+{
+    public string UserImage { get; set; } = null!;
+    public string UserName { get; set; } = null!;
+    public sbyte Rate { get; set; } = 0; 
+    public DateTime CreatedAt { get; set; }
+    public string? Note { get; set; }
+}
+
+public record OneToFiveRating
+{
+    public int FiveStar { get; set; } = 0;
+    public int FourStar { get; set; } = 0;
+    public int ThreeStar { get; set; } = 0;
+    public int TwoStar { get; set; } = 0;
+    public int OneStar { get; set; } = 0;
 }

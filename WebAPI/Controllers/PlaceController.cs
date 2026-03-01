@@ -1,6 +1,7 @@
 using Application_Layer.Models.ReciveDTOs.PlaceController;
 using Application_Layer.Services;
 using Application_Layer.Services.Impl;
+using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers;
@@ -16,10 +17,21 @@ public class PlaceController : ControllerBase
         _placeService = placeService;
     }
 
-    [HttpGet("{placeName}")]
+    [HttpGet("{placeName:alpha}")]
     public async Task<IActionResult> GetPlace(string placeName)
     {
-        return Ok(await _placeService.GetPlacesAsync(placeName));
+        return Ok(await _placeService.SearchPlace(placeName));
+    }
+    [HttpGet("{placeId:int}")]
+    public async Task<IActionResult> PlaceDetail(int placeId)
+    {
+        if (placeId == 0)
+        {
+            return BadRequest("لا يمكن ان يكون حقل الـ ID بصفر.");
+        }
+        if (await _placeService.GetPlaceBasicInfo(placeId) == null)
+            return NotFound("لم يتم إجاد تفاصيل المحل المطلوب.");
+        return Ok(await _placeService.GetPlaceBasicInfo(placeId));
     }
 
     [HttpGet("/recommendations")]
@@ -38,9 +50,27 @@ public class PlaceController : ControllerBase
     {
         return Ok(await _placeService.NewestPlacesAsync(pageNumber, pageSize));
     }
-    [HttpPost("GetPlace")]
-    public async Task<IActionResult> GetPlace(CategoriesPageRequest model)
+    [HttpPost("GetCategoryPlaces")]
+    public async Task<IActionResult> GetCategoryPlaces(CategoriesPageRequest model)
     {
-        return Ok(await _placeService.GetPlacesAsync(model));
+        return Ok(await _placeService.GetCategoryPlacesWithFilter(model));
+    }
+
+    [HttpGet("BasicPlaceInfo/{PlaceId:int}")]
+    public async Task<IActionResult> GetBasicPlaceInfo(int placeId)
+    {
+        return await _placeService.GetPlaceBasicInfo(placeId) == null
+            ? Ok(await _placeService.GetPlaceBasicInfo(placeId))
+            : BadRequest();
+    }
+
+    [HttpGet("RatesAndCount")]
+    public async Task<IActionResult> RatesAndCount(int placeId,CommentFilter? filter, int page, int pageSize)
+    {
+        if (filter == null)
+        {
+            return BadRequest("filter is null");
+        }
+        return Ok(await _placeService.RatesAndCountTab(placeId, filter, page, pageSize));
     }
 }

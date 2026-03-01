@@ -49,4 +49,16 @@ public static class DtoMapper
             CategoryName = model.CategoryName,
         };
     }
+
+    public static UserRate MapToUserRate(this Rate model)
+    {
+        return new UserRate()
+        {
+            UserName = model.User.UserName!,
+            Rate = model.RateValue,
+            Note = model.Note,
+            CreatedAt = model.CreatedAt,
+            UserImage = model.User.Avatar!
+        };
+    }
 }

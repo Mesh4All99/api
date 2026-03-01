@@ -23,14 +23,14 @@ public class CategoryService(ApplicationDbContext context) : ICategoryService
         {
             return new CategoryResult()
             {
-                IsSucess = false,
+                IsSuccess = false,
                 Message = "لم نستطع إجاد الصنف",
             };
         }
 
         return new CategoryResult()
         {
-            IsSucess = true,
+            IsSuccess = true,
             Message = "تم إجاد الصنف المطلوب",
             Category = category.MapToSendAllCategoriesDto()
         };
@@ -39,20 +39,20 @@ public class CategoryService(ApplicationDbContext context) : ICategoryService
     public async Task<CategoryResult> AddCategory(AddCategoryModelDto model)
     {
         if (context.Categories.Any(x => x.CategoryName == model.CategoryName))
-            return new CategoryResult() { IsSucess = false, Message = "الصنف موجود بالفعل" };
+            return new CategoryResult() { IsSuccess = false, Message = "الصنف موجود بالفعل" };
         context.Categories.Add(model.MapCategoryDtoToCategory());
         if (await context.SaveChangesAsync() > 0)
         {
             await context.SaveChangesAsync();
             return new CategoryResult()
             {
-                IsSucess = true,
+                IsSuccess = true,
                 Message = "تمت إضافة الصنف بنجاح"
             };
         }
         return new CategoryResult()
         {
-            IsSucess = false,
+            IsSuccess = false,
             Message = $"حدث خطاء لم نتمكن من إضافة الصنف: {model.CategoryName}"
         };
     }
@@ -64,20 +64,20 @@ public class CategoryService(ApplicationDbContext context) : ICategoryService
         {
             return new CategoryResult()
             {
-                IsSucess = false,
+                IsSuccess = false,
                 Message = "لم نتمكن من إجاد الصنف المطلوب"
             };
         }
 
         if (context.Categories.Any(x => x.CategoryName == newName))
-            return new CategoryResult { IsSucess = false, Message = "هذا الصنف موجود بالفعل" };
+            return new CategoryResult { IsSuccess = false, Message = "هذا الصنف موجود بالفعل" };
         
         result.CategoryName = newName;
         await context.SaveChangesAsync();
         
         return new CategoryResult()
         {
-            IsSucess = true,
+            IsSuccess = true,
             Message = $"تم التعديل إلى {newName}"
         };
     }
@@ -89,7 +89,7 @@ public class CategoryService(ApplicationDbContext context) : ICategoryService
         {
             return new CategoryResult()
             {
-                IsSucess = false,
+                IsSuccess = false,
                 Message = "لم نتمكن من إجاد الصنف المطلوب"
             };
         }
@@ -98,7 +98,7 @@ public class CategoryService(ApplicationDbContext context) : ICategoryService
 
         return new CategoryResult()
         {
-            IsSucess = true,
+            IsSuccess = true,
             Message = "تم الحذف",
             Category = result.MapToSendAllCategoriesDto()
         };

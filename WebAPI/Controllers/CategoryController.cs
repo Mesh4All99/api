@@ -19,7 +19,7 @@ public class CategoryController(ICategoryService categoryService) : ControllerBa
     public async Task<IActionResult> GetCategory(int id)
     {
         var result = await categoryService.GetCategory(id);
-        if (result.IsSucess)
+        if (result.IsSuccess)
         {
             return Ok(result.Category);
         }
@@ -31,7 +31,7 @@ public class CategoryController(ICategoryService categoryService) : ControllerBa
     public async Task<IActionResult> AddCategory(AddCategoryModelDto model)
     {
         var result =  await categoryService.AddCategory(model);
-        if (!result.IsSucess)
+        if (!result.IsSuccess)
         {
             return BadRequest(result.Message);
         }
@@ -43,7 +43,7 @@ public class CategoryController(ICategoryService categoryService) : ControllerBa
     public async Task<IActionResult> EditCategory(int id, string newName)
     {
         var result = await categoryService.EditCategory(id, newName);
-        if (!result.IsSucess)
+        if (!result.IsSuccess)
         {
             return BadRequest(result.Message);
         }
@@ -55,7 +55,7 @@ public class CategoryController(ICategoryService categoryService) : ControllerBa
     public async Task<IActionResult> DeleteCateogory(int id)
     {
         var result = await categoryService.DeleteCategory(id);
-        if (!result.IsSucess)
+        if (!result.IsSuccess)
         {
             return BadRequest(result.Message);
         }

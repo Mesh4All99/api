@@ -1,5 +1,6 @@
 using Application_Layer.Models.SendDTO;
 using Application_Layer.Models.SendDTO.CategoryController;
+using Application_Layer.Models.SendDTO.PlaceController;
 using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Identity;
 
@@ -15,7 +16,7 @@ public class AuthenticationResult
 
 public class CategoryResult
 {
-    public bool IsSucess { get; set; }
+    public bool IsSuccess { get; set; }
     public string Message { get; set; } = null!;
     public SendCategoriesDto ? Category { get; set; }
 }
