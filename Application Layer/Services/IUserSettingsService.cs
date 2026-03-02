@@ -7,7 +7,7 @@ namespace Application_Layer.Services;
 
 public interface IUserSettingsService
 {
-    Task<AuthenticationResult> ChangePasswordAsync(ChangePasswordDto model);
-    Task<AuthenticationResult> ChangeProfile(UserProfileChangeDto model);
-    Task<UploadFileResult> ChangeAvatar(IFormFile model);
+    Task<ApiResult<string>> ChangePasswordAsync(ChangePasswordDto model);
+    Task<ApiResult<string>> ChangeProfile(UserProfileChangeDto model);
+    Task<ApiResult<string>> ChangeAvatar(IFormFile model);
 }

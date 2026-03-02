@@ -20,57 +20,85 @@ public class PlaceController : ControllerBase
     [HttpGet("{placeName:alpha}")]
     public async Task<IActionResult> GetPlace(string placeName)
     {
-        return Ok(await _placeService.SearchPlace(placeName));
+        return Ok(await _placeService.SearchPlaces(placeName));
     }
     [HttpGet("{placeId:int}")]
-    public async Task<IActionResult> PlaceDetail(int placeId)
+    public async Task<IActionResult> GetPlaceBasicInfo(int placeId)
     {
         if (placeId == 0)
         {
             return BadRequest("لا يمكن ان يكون حقل الـ ID بصفر.");
         }
-        if (await _placeService.GetPlaceBasicInfo(placeId) == null)
-            return NotFound("لم يتم إجاد تفاصيل المحل المطلوب.");
-        return Ok(await _placeService.GetPlaceBasicInfo(placeId));
+
+        var result = await _placeService.GetPlaceBasicInfo(placeId);
+        if (!result.Succeeded)
+        {
+            return BadRequest(result.Errors);
+        }
+        return Ok(result);
     }
 
     [HttpGet("/recommendations")]
-    public async Task<IActionResult> RecommendedPlaces(int pageNumber, int pageSize, string? categoryName)
+    public async Task<IActionResult> RecommendedPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
-        return Ok(await _placeService.RecommendedPlacesAsync(pageNumber, pageSize,categoryName));
+        var result = await _placeService.RecommendedPlacesAsync(categoryName, pageNumber, pageSize);
+        if (!result.Succeeded)
+        {
+            return BadRequest(result.Errors);
+        }
+        return Ok(result);
     }
 
     [HttpGet("HighestRating")]
-    public async Task<IActionResult> HighestRatingPlaces(int pageNumber, int pageSize)
+    public async Task<IActionResult> HighestRatingPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
-        return Ok(await _placeService.HighestRatingPlacesAsync(pageNumber, pageSize));
+        var result = await _placeService.HighestRatingPlacesAsync(categoryName, pageNumber, pageSize);
+        if (!result.Succeeded)
+        {
+            return BadRequest(result.Errors);
+        }
+        return Ok(result);
     }
     [HttpGet("NewestRating")]
-    public async Task<IActionResult> NewestRatingPlace(int pageNumber, int pageSize)
+    public async Task<IActionResult> NewestRatingPlace(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
-        return Ok(await _placeService.NewestPlacesAsync(pageNumber, pageSize));
+        var result = await _placeService.NewestPlacesAsync(categoryName, pageNumber, pageSize);
+        if (!result.Succeeded)
+        {
+            return BadRequest(result.Errors);
+        }
+        return Ok(result);
     }
     [HttpPost("GetCategoryPlaces")]
     public async Task<IActionResult> GetCategoryPlaces(CategoriesPageRequest model)
     {
-        return Ok(await _placeService.GetCategoryPlacesWithFilter(model));
+        var result = await _placeService.GetCategoryPlacesWithFilter(model);
+        if (!result.Succeeded)
+        {
+            return BadRequest(result.Errors);
+        }
+        return Ok(result);
     }
 
     [HttpGet("BasicPlaceInfo/{PlaceId:int}")]
     public async Task<IActionResult> GetBasicPlaceInfo(int placeId)
     {
-        return await _placeService.GetPlaceBasicInfo(placeId) == null
-            ? Ok(await _placeService.GetPlaceBasicInfo(placeId))
-            : BadRequest();
+        var result = await _placeService.GetPlaceBasicInfo(placeId);
+        if (!result.Succeeded)
+        {
+            return BadRequest(result.Errors);
+        }
+        return Ok(result);
     }
 
     [HttpGet("RatesAndCount")]
     public async Task<IActionResult> RatesAndCount(int placeId,CommentFilter? filter, int page, int pageSize)
     {
-        if (filter == null)
+        var result = await _placeService.RatesAndCountTab(placeId, filter, page, pageSize);
+        if (!result.Succeeded)
         {
-            return BadRequest("filter is null");
+            return BadRequest(result.Errors);
         }
-        return Ok(await _placeService.RatesAndCountTab(placeId, filter, page, pageSize));
+        return Ok(result);
     }
 }

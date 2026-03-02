@@ -17,7 +17,7 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
     public async Task<IActionResult> CreateUser([FromBody] RegisterDTO user)
     {
         var result = await authService.CreateUserAsync(user);
-        if (!result.Succeeded) return BadRequest(result.Errors.Select(s => s.Description));
+        if (!result.Succeeded) return BadRequest(result.Errors);
         return StatusCode(201);
     }
 
@@ -25,17 +25,17 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
     public async Task<IActionResult> Login([FromBody] LoginDto userModel)
     {
         var  result = await authService.LoginAsync(userModel);
-        if (!result.IsSuccess)
+        if (!result.Succeeded)
         {
             return Unauthorized(new
             {
-                Message = result.ErrorMessage
+                Message = result.Errors
             });
         }
         return Ok(new
         {
-            result.Token?.AccessToken,
-            result?.Token?.RefreshToken
+            result.Result.AccessToken,
+            result.Result.RefreshToken
         });
     }
 
@@ -43,29 +43,25 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
     public async Task<IActionResult> RefreshToken(string refreshToken)
     {
         var result = await authService.RefreshToken(refreshToken);
-        if (!result.IsSuccess)
+        if (!result.Succeeded)
         {
             return BadRequest(new
             {
-                Error = result.ErrorMessage
+                Error = result.Errors.First()
             });
         }
-        return Ok(new
-        {
-            result.Token?.AccessToken,
-            result.Token?.RefreshToken
-        });
+        return Ok(result.Result);
     }
 
     [HttpPost("ForgetPassword")]
     public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordDto model)
     {
         var result = await authService.ForgetPasswordAsync(model);
-        if (!result.IsSuccess)
+        if (!result.Succeeded)
         {
             return BadRequest(new
             {
-                Error = result.ErrorMessage
+                Error = result.Errors.First()
             });
         }
         return Ok();
@@ -75,11 +71,11 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
     public async Task<IActionResult> ResetPassword([FromBody]PasswordResetDto model)
     {
         var result = await authService.ResetPasswordAsync(model);
-        if (!result.IsSuccess)
+        if (!result.Succeeded)
         {
             return BadRequest(new
             {
-                Error = result.ErrorMessage
+                Error = result.Errors.First()
             });
         }
         return Ok();
@@ -96,9 +92,9 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
     public async Task<IActionResult> EmailConfirm(string email, string token)
     {
         var result = await authService.EmailConfirm(email, token);
-        if (!result.IsSuccess)
+        if (!result.Succeeded)
         {
-            return BadRequest(result.ErrorMessage);
+            return BadRequest(result.Errors.First());
         }
         return Ok();
     }

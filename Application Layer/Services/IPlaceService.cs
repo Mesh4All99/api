@@ -7,11 +7,17 @@ namespace Application_Layer.Services;
 
 public interface IPlaceService
 {
-    Task<List<MainPagePlacesDto>?> SearchPlace(string placeName);
-    Task<List<MainPagePlacesDto>?> RecommendedPlacesAsync(int pageNumber, int pageSize, string? categoryName);
-    Task<List<MainPagePlacesDto>?> HighestRatingPlacesAsync(int pageNumber, int pageSize);
-    Task<List<MainPagePlacesDto>?> NewestPlacesAsync(int pageNumber, int pageSize);
-    Task<List<CategoriesPageDto>?> GetCategoryPlacesWithFilter(CategoriesPageRequest model);
-    Task<PlaceDetailedDto?> GetPlaceBasicInfo(int placeId);
-    Task<RatesDto?> RatesAndCountTab(int placeId,CommentFilter? filter, int page, int pageSize);
+    Task<ApiResult<List<MainPagePlacesDto>>> SearchPlaces(string placeName);
+    
+    Task<ApiResult<List<MainPagePlacesDto>>> RecommendedPlacesAsync(string? categoryName, int pageNumber, int pageSize);
+    
+    Task<ApiResult<List<MainPagePlacesDto>>> HighestRatingPlacesAsync(string? categoryName,int pageNumber, int pageSize);
+    
+    Task<ApiResult<List<MainPagePlacesDto>>> NewestPlacesAsync(string? categoryName,int pageNumber, int pageSize);
+    
+    Task<ApiResult<List<CategoriesPageDto>>> GetCategoryPlacesWithFilter(CategoriesPageRequest model);
+    
+    Task<ApiResult<PlaceDetailedDto>> GetPlaceBasicInfo(int placeId);
+    
+    Task<ApiResult<RatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int page, int pageSize);
 }

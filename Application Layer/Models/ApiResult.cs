@@ -1,22 +1,28 @@
-using Application_Layer.Models.SendDTO;
-using Application_Layer.Models.SendDTO.CategoryController;
-using Application_Layer.Models.SendDTO.PlaceController;
-using Domain_Layer.Entities;
-using Microsoft.AspNetCore.Identity;
+﻿namespace Application_Layer.Models;
 
-namespace Application_Layer.Models;
-
-public class AuthenticationResult
+public class ApiResult<T>
 {
-    public bool IsSuccess { get; set; }
-    public string? ErrorMessage { get; set; }
-    public TokenDTO? Token { get; set; }
-    public IdentityResult? IdentityResult { get; set; }
-}
+    private ApiResult() { }
 
-public class CategoryResult
-{
-    public bool IsSuccess { get; set; }
-    public string Message { get; set; } = null!;
-    public SendCategoriesDto ? Category { get; set; }
+    private ApiResult(bool succeeded, T result, IEnumerable<string> errors)
+    {
+        Succeeded = succeeded;
+        Result = result;
+        Errors = errors;
+    }
+    public bool Succeeded { get; set; }
+
+    public T Result { get; set; }
+
+    public IEnumerable<string> Errors { get; set; }
+
+    public static ApiResult<T> Success(T result)
+    {
+        return new ApiResult<T>(true, result, new List<string>());
+    }
+
+    public static ApiResult<T> Failure(IEnumerable<string> errors)
+    {
+        return new ApiResult<T>(false, default, errors);
+    }
 }

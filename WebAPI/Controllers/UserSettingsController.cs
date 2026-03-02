@@ -21,23 +21,22 @@ public class UserSettingsController : ControllerBase
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto model)
     {
         var result = await _userSettingsService.ChangePasswordAsync(model);
-        if (!result.IsSuccess)
+        if (!result.Succeeded)
         {
             return BadRequest(result);
         }
-
-        return Ok();
+        return NoContent();
     }
 
     [HttpPost("ChangeProfile")]
     public async Task<IActionResult> ChangeProfile(UserProfileChangeDto model)
     {
         var result = await _userSettingsService.ChangeProfile(model);
-        if (!result.IsSuccess)
+        if (!result.Succeeded)
         {
-            return BadRequest(result);
+            return BadRequest(result.Errors);
         }
-        return Ok();
+        return NoContent();
     }
 
     [HttpPost("ChangeAvatar")]
@@ -52,10 +51,10 @@ public class UserSettingsController : ControllerBase
         }
         
         var result = await _userSettingsService.ChangeAvatar(file);
-        if (!result.IsSuccess)
+        if (!result.Succeeded)
         {
-            return BadRequest(result.Message);
+            return BadRequest(result.Errors);
         }
-        return Ok();
+        return NoContent();
     }
 }

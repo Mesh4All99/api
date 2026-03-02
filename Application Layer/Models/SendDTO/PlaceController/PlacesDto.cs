@@ -3,6 +3,7 @@ namespace Application_Layer.Models.SendDTO.PlaceController;
 
 public record MainPagePlacesDto
 {
+    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string? ImageUrl { get; set; }
     [Required(ErrorMessage = "الرجاء إدخال نوع")]
@@ -14,6 +15,7 @@ public record MainPagePlacesDto
 }
 public record CategoriesPageDto
 {
+    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string? ImageUrl { get; set; }
     public string? Address { get; set; }
@@ -23,6 +25,7 @@ public record CategoriesPageDto
 
 public record PlaceDetailedDto
 {
+    public int Id { get; set; }
     public string Name { get; set; } = null!;
     public int TotalReviews { get; set; }
     public double AvgRating { get; set; }

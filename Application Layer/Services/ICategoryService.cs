@@ -7,8 +7,8 @@ namespace Application_Layer.Services;
 public interface ICategoryService
 {
     Task<List<SendCategoriesDto>> GetCategories();
-    Task<CategoryResult> GetCategory(int id);
-    Task<CategoryResult> AddCategory(AddCategoryModelDto model);
-    Task<CategoryResult> EditCategory(int id, string newName);
-    Task<CategoryResult> DeleteCategory(int id);
+    Task<ApiResult<SendCategoriesDto>> GetCategory(int id);
+    Task<ApiResult<SendCategoriesDto>> AddCategory(AddCategoryModelDto model);
+    Task<ApiResult<string>> EditCategory(int id, string newName);
+    Task<ApiResult<string>> DeleteCategory(int id);
 }

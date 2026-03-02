@@ -19,6 +19,8 @@ public class JwtHelper
         var tokenDescriptor = new SecurityTokenDescriptor()
         {
             Subject = new ClaimsIdentity([
+                new Claim(JwtRegisteredClaimNames.NameId, user.Id),
+                new Claim(JwtRegisteredClaimNames.Name, user.UserName!),
                 new Claim(ClaimTypes.Role, user.Role.Name!),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email!)
             ]),
