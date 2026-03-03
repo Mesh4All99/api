@@ -84,7 +84,7 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
     [HttpPost("IsEmailVerified")]
     public async Task<IActionResult> IsEmailVerified(isEmailVerifiedDto model)
     {
-        var result = await authService.isEmailVerified(model);
+        var result = await authService.IsEmailVerified(model);
         return Ok(result);
     }
 

@@ -17,12 +17,14 @@ public class PlaceController : ControllerBase
         _placeService = placeService;
     }
 
-    [HttpGet("{placeName:alpha}")]
-    public async Task<IActionResult> GetPlace(string placeName)
+    [HttpGet("Search/{placeName}")]
+    public async Task<IActionResult> SearchPlaces(string placeName)
     {
-        return Ok(await _placeService.SearchPlaces(placeName));
+        var result =await _placeService.SearchPlaces(placeName);
+        if (!result.Succeeded) return BadRequest(result.Result);
+        return Ok(result);
     }
-    [HttpGet("{placeId:int}")]
+    [HttpGet("Get/{placeId:int}")]
     public async Task<IActionResult> GetPlaceBasicInfo(int placeId)
     {
         if (placeId == 0)
@@ -38,7 +40,7 @@ public class PlaceController : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("/recommendations")]
+    [HttpGet("recommendations")]
     public async Task<IActionResult> RecommendedPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
         var result = await _placeService.RecommendedPlacesAsync(categoryName, pageNumber, pageSize);

@@ -158,7 +158,7 @@ namespace Persistence_Layer.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("character varying(250)");
 
-                    b.Property<int>("CategoryId")
+                    b.Property<int?>("CategoryId")
                         .HasColumnType("integer");
 
                     b.Property<int>("City")
@@ -650,7 +650,7 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.PlaceDetails", b =>
                 {
-                    b.HasOne("Domain_Layer.Entities.Category", "Category")
+                    b.HasOne("Domain_Layer.Entities.Category", null)
                         .WithMany("PlaceDetails")
                         .HasForeignKey("CategoryId");
 
@@ -671,8 +671,6 @@ namespace Persistence_Layer.Migrations
                         .HasForeignKey("SubCategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("Category");
 
                     b.Navigation("CommericalRegisteration");
 

@@ -165,7 +165,7 @@ public class AuthService : IAuthService
         return ApiResult<string>.Success("");
     }
 
-    public async Task<bool> isEmailVerified(isEmailVerifiedDto model)
+    public async Task<bool> IsEmailVerified(isEmailVerifiedDto model)
     {
         var user = await _userManager.FindByEmailAsync(model.email);
         if (user == null) throw new Exception("لم يتم إجاد المستخدم");

@@ -1,29 +1,30 @@
 using System.ComponentModel.DataAnnotations;
+using Domain_Layer.Entities;
+
 namespace Application_Layer.Models.SendDTO.PlaceController;
 
-public record MainPagePlacesDto
+public record MainPage
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string? ImageUrl { get; set; }
     [Required(ErrorMessage = "الرجاء إدخال نوع")]
-    public string Type { get; set; } = null!;
+    public string CategoryName { get; set; } = null!;
     public string? Address { get; set; }
-    public double AverageRating { get; set; }
+    public string AverageRating { get; set; } = "0";
     public int TotalReviews { get; set; }
-    public double Score { get; set; }
 }
 public record CategoriesPageDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;
-    public string? ImageUrl { get; set; }
+    public List<PlaceImage?> ImageUrl { get; set; } = new();
     public string? Address { get; set; }
     public double AverageRating { get; set; }
     public int TotalReviews { get; set; }
 }
 
-public record PlaceDetailedDto
+public record DetailsOfPlaceSectionDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;

@@ -7,16 +7,17 @@ namespace Application_Layer.MappingProfile;
 
 public static class DtoMapper
 {
-    public static MainPagePlacesDto MapToPlaceDto(this PlaceDetails model)
+    public static MainPage MapToPlaceDto(this PlaceDetails model)
     {
-        return new MainPagePlacesDto
+        return new MainPage
         {
             Id = model.PlaceDetailsId,
             Name = model.PlaceName,
-            Type = model.Type,
+            CategoryName = model.Type,
             Address =  model.Address!,
-            AverageRating = model.Place!.Rates.Average(r => r.RateValue),
-            ImageUrl = model.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
+            AverageRating = model.Place!.Rates.Any() ? model.Place.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
+            ImageUrl = model.Images!.Any() ? model.Images!.Select(x => x.ImageUrl).FirstOrDefault(): "",
+            TotalReviews = model.Place.Rates.Count
         };
     }
 
@@ -27,8 +28,8 @@ public static class DtoMapper
             Id = model.PlaceDetailsId,
             Name = model.PlaceName,
             Address = model.Address,
-            AverageRating = model.Place!.Rates.Average(r => r.RateValue),
-            ImageUrl = model.Images!.FirstOrDefault()!.ImageUrl,
+            AverageRating = model.Place!.Rates.Any() ? model.Place.Rates.Average(r => r.RateValue) : 0.0,
+            ImageUrl = model.Images.Any() ? model.Images.ToList() : new(),
             TotalReviews = model.Place.Rates.Count
         };
     }

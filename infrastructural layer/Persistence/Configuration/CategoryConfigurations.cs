@@ -16,11 +16,7 @@ public class CategoryConfigurations : IEntityTypeConfiguration<Category>
             .IsUnique();
         
         builder.HasKey(c => c.CategoryId);
-        
-        // Relationships
-        builder.HasMany(c => c.PlaceDetails)
-            .WithOne(p => p.Category)
-            .IsRequired(false);
+
         // Relationship w subCategories.
         builder.HasMany(c => c.SubCategories)
             .WithOne(c => c.Category)
