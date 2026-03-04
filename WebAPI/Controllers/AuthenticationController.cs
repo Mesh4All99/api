@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Application_Layer.Models.ReciveDTOs;
 using Application_Layer.Models.ReciveDTOs.AuthController;
 using Application_Layer.Models.SendDTO;
@@ -35,7 +36,9 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
         return Ok(new
         {
             result.Result.AccessToken,
-            result.Result.RefreshToken
+            result.Result.AccessTokenExpiresInSec,
+            result.Result.RefreshToken,
+            result.Result.RefreshTokenExpiresDateTime,
         });
     }
 

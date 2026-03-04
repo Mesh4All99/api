@@ -21,7 +21,7 @@ public record PlaceDetails
   public int CommericalRegisterationId { get; set; }
   public CommericalRegisteration CommericalRegisteration { get; set; } = null!;
   // PhoneNumber Relationship
-  public ICollection<PhoneNumber> Phones { get; } = new List<PhoneNumber>();
+  public ICollection<PhoneNumber> Phones { get; set; } = new List<PhoneNumber>();
 
   // Images Relationship ?1:M 
   public ICollection<PlaceImage>? Images { get; set; }

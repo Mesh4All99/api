@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Application_Layer.Helper;
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.AuthController;
@@ -105,17 +106,18 @@ public class AuthService : IAuthService
         
         var token = JwtHelper.AccessToken(user, _conf);
         
+        var refreshExpire = DateTime.UtcNow.AddDays(7);
+        
         var refreshToken = new RefreshTokenEntity()
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
             Token = new JwtHelper().RefreshToken(),
-            ExpiresOnUtc = DateTime.UtcNow.AddDays(7)
+            ExpiresOnUtc = refreshExpire
         };
         _context.RefreshTokens.Add(refreshToken);
         await _context.SaveChangesAsync();
-
-        return ApiResult<TokenDto>.Success(new TokenDto {AccessToken =  token, RefreshToken = refreshToken.Token});
+        return ApiResult<TokenDto>.Success(new TokenDto {AccessToken =  token.AccessToken, AccessTokenExpiresInSec = token.ExpiresIn, RefreshToken = refreshToken.Token, RefreshTokenExpiresDateTime = refreshExpire});
     }
 
     public async Task<ApiResult<TokenDto>> RefreshToken(string refreshToken)
@@ -129,13 +131,14 @@ public class AuthService : IAuthService
             return ApiResult<TokenDto>.Failure(new List<string> { "لقد انتهت مدة صلاحية التوكين" });
         }
 
-        var accessToken = JwtHelper.AccessToken(refreshTokens.User, _conf);
+        var token = JwtHelper.AccessToken(refreshTokens.User, _conf);
         refreshTokens.Token = new JwtHelper().RefreshToken();
-        refreshTokens.ExpiresOnUtc = DateTime.UtcNow.AddDays(7);
+        var refreshExpire = DateTime.UtcNow.AddDays(7);
+        refreshTokens.ExpiresOnUtc = refreshExpire;
 
         await _context.SaveChangesAsync();
         return ApiResult<TokenDto>.Success(new TokenDto
-            { AccessToken = accessToken, RefreshToken = refreshTokens.Token });
+            { AccessToken = token.AccessToken, AccessTokenExpiresInSec = token.ExpiresIn,RefreshToken = refreshTokens.Token,RefreshTokenExpiresDateTime = refreshExpire});
     }
 
     public async Task<ApiResult<string>> ForgetPasswordAsync(ForgetPasswordDto model)

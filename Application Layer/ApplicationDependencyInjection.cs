@@ -1,6 +1,5 @@
 ﻿using Application_Layer.Services;
 using Application_Layer.Services.Impl;
-using Mapster;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,8 +14,6 @@ public static class ApplicationDependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddServices();
-        services.RegisterMapper();
-
         return services;
     }
 
@@ -28,11 +25,6 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IPlaceService, PlaceService>();
         services.AddScoped<ICategoryService, CategoryService>();
-    }
-
-    private static void RegisterMapper(this IServiceCollection services)
-    {
-        services.AddMapster();
     }
 
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)

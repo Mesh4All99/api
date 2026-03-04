@@ -21,7 +21,7 @@ public class PlaceService : IPlaceService
     {
         var query = await _dbContext.PlaceDetails
             .Where(x => x.Place!.State == PlaceStatus.Active)
-            .Where(x => x.PlaceName.ToLower().Contains(searchQuery.ToLower()))
+            .Where(x => x.PlaceName.ToLower().Trim().Contains(searchQuery.ToLower().Trim()))
             .Select(x => new MainPage
             {
                 Id = x.Place!.PlaceId,

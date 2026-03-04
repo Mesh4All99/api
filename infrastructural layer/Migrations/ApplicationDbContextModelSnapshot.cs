@@ -17,7 +17,7 @@ namespace Persistence_Layer.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.2")
+                .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -40,7 +40,7 @@ namespace Persistence_Layer.Migrations
                     b.HasIndex("CategoryName")
                         .IsUnique();
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.CommericalRegisteration", b =>
@@ -75,7 +75,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Registerations");
+                    b.ToTable("Registerations", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Favourite", b =>
@@ -93,7 +93,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("PlaceId");
 
-                    b.ToTable("Favourites");
+                    b.ToTable("Favourites", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PhoneNumber", b =>
@@ -109,7 +109,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("PlaceDetailsId");
 
-                    b.ToTable("PhoneNumbers");
+                    b.ToTable("PhoneNumbers", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Place", b =>
@@ -146,7 +146,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Places");
+                    b.ToTable("Places", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PlaceDetails", b =>
@@ -204,7 +204,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("SubCategoryId");
 
-                    b.ToTable("PlaceDetails");
+                    b.ToTable("PlaceDetails", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PlaceImage", b =>
@@ -226,7 +226,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("PlaceDetailsId");
 
-                    b.ToTable("PlaceImages");
+                    b.ToTable("PlaceImages", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Rate", b =>
@@ -259,7 +259,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Rates");
+                    b.ToTable("Rates", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.RefreshTokenEntity", b =>
@@ -287,7 +287,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens");
+                    b.ToTable("RefreshTokens", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Request", b =>
@@ -315,7 +315,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Requests");
+                    b.ToTable("Requests", (string)null);
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>

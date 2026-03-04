@@ -20,5 +20,6 @@ public static class AutomatedMigration
         
         await DatabaseSeed.SeedDatabaseAsync(context, userManager, roleManager);
         await UsersDatabaseSeed.SeedDatabaseAsync(context, userManager, roleManager);
+        await PlacesSeed.SeedDatabaseAsync(context,userManager);
     }
 }
