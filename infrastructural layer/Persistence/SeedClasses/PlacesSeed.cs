@@ -37,8 +37,7 @@ public static class PlacesSeed
                 Address = "المكلا، فوه المساكن",
                 City = City.Mukalla,
                 Email = "qwerty@gmail.com",
-                Type = context.SubCategories.OrderBy(x => x.SubCategoryId).Last().Name,
-                SubCategoryId = 13,
+                SubCategoryId = 62,
                 WorkingHours = "8 صباحا حتى 10 مساءً",
                 Request = request,
                 CommericalRegisteration = new CommericalRegisteration()
@@ -99,7 +98,6 @@ public static class PlacesSeed
                     Description = $"{categoryName} متميز في محافظة حضرموت، مديرية {currentCity}.",
                     Address = $"{currentCity} - الشارع العام",
                     City = currentCity,
-                    Type = categories[i % categories.Length],
                     WorkingHours = "8:00 AM - 10:00 PM",
                     SubCategoryId = i,
                     Request = newRequest, // الربط هنا يحل مشكلة الـ Foreign Key

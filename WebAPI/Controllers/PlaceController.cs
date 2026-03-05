@@ -74,7 +74,7 @@ public class PlaceController : ControllerBase
     [HttpPost("GetCategoryPlaces")]
     public async Task<IActionResult> GetCategoryPlaces(CategoriesPageRequest model)
     {
-        var result = await _placeService.GetCategoryPlacesWithFilter(model);
+        var result = await _placeService.GetCategoryPlaces(model);
         if (!result.Succeeded)
         {
             return BadRequest(result.Errors);

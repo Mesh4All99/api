@@ -14,11 +14,11 @@ public record MainPage
     public string AverageRating { get; set; } = "0";
     public int TotalReviews { get; set; }
 }
-public record CategoriesPageDto
+public record CategoryPageDTO
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;
-    public List<PlaceImage?> ImageUrl { get; set; } = new();
+    public List<string> ImageUrl { get; set; } = [];
     public string? Address { get; set; }
     public double AverageRating { get; set; }
     public int TotalReviews { get; set; }

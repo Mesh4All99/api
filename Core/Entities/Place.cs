@@ -11,7 +11,7 @@ public record Place
     public int? RequestId { get; set; }
     public Request Request { get; set; } = null!;
     // Rates Relationship 1:M
-    public ICollection<Rate> Rates { get; } = [];
+    public ICollection<Rate> Rates { get; } = new List<Rate> { };
     // Favourites Relationship 1:M
     public List<Favourite> FavouritedBy { get; set; } = new();
     // PlaceDetails Relationship 1:?1

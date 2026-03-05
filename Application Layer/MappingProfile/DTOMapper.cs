@@ -13,7 +13,7 @@ public static class DtoMapper
         {
             Id = model.PlaceDetailsId,
             Name = model.PlaceName,
-            CategoryName = model.Type,
+            CategoryName = model.SubCategory.Category.CategoryName,
             Address =  model.Address!,
             AverageRating = model.Place!.Rates.Any() ? model.Place.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
             ImageUrl = model.Images!.Any() ? model.Images!.Select(x => x.ImageUrl).FirstOrDefault(): "",
@@ -21,15 +21,15 @@ public static class DtoMapper
         };
     }
 
-    public static CategoriesPageDto MapToCategoriesPageRequest(this PlaceDetails model)
+    public static CategoryPageDTO MapToCategoriesPageRequest(this PlaceDetails model)
     {
-        return new CategoriesPageDto
+        return new CategoryPageDTO
         {
             Id = model.PlaceDetailsId,
             Name = model.PlaceName,
             Address = model.Address,
             AverageRating = model.Place!.Rates.Any() ? model.Place.Rates.Average(r => r.RateValue) : 0.0,
-            ImageUrl = model.Images.Any() ? model.Images.ToList() : new(),
+            ImageUrl = model.Images!.Select(x =>x.ImageUrl).ToList(),
             TotalReviews = model.Place.Rates.Count
         };
     }

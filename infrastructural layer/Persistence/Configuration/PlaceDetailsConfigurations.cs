@@ -26,8 +26,6 @@ public class PlaceDetailsConfigurations : IEntityTypeConfiguration<PlaceDetails>
         
         builder.HasIndex(p => p.Email)
             .IsUnique();
-        builder.Property(p => p.Type)
-            .IsRequired();
         
         builder.HasMany(p => p.Phones)
             .WithOne(p => p.PlaceDetails)

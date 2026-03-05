@@ -15,7 +15,7 @@ public interface IPlaceService
     
     Task<ApiResult<List<MainPage>>> NewestPlacesAsync(string? categoryName,int pageNumber, int pageSize);
     
-    Task<ApiResult<List<CategoriesPageDto>>> GetCategoryPlacesWithFilter(CategoriesPageRequest model);
+    Task<ApiResult<List<CategoryPageDTO>>> GetCategoryPlaces(CategoriesPageRequest model);
     
     Task<ApiResult<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId);
     

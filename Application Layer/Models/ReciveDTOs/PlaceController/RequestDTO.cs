@@ -1,20 +1,19 @@
-using System.ComponentModel.DataAnnotations;
-using Domain_Layer.Enums;
-
 namespace Application_Layer.Models.ReciveDTOs.PlaceController;
 
 public enum SortingOptions
 {
-    HighestRating = 1, 
-    MostReviewed = 2, 
-    Newest = 3
+    LowestRating = 1, 
+    MostReviewed = 2,
+    LeastReviewed = 3,
+    Newest = 4,
+    Earliest = 5
 }
 
 public record CategoriesPageRequest
 {
-    public int CategoryId { get; set; }
-    public int? SubCategoryId { get; set; }
+    public string? CategoryName { get; set; }
+    public string? SubCategoryName { get; set; }
     public int PageNumber { get; set; } = 1;
     public int PageSize { get; set; } = 10;
-    public SortingOptions? SortingOptions { get; set; }
+    public SortingOptions? SortingOptions { get; set; } = null;
 }

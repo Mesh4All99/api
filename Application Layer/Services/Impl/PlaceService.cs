@@ -50,14 +50,14 @@ public class PlaceService : IPlaceService
 
         if (!string.IsNullOrEmpty(categoryName))
         {
-            mainQuery = mainQuery.Where(p => p.PlaceDetails!.Type.ToLower().Contains(categoryName.ToLower()));
+            mainQuery = mainQuery.Where(p => p.PlaceDetails!.SubCategory.Category.CategoryName.ToLower().Trim() == categoryName.ToLower().Trim());
         }
 
         var secondQuery = mainQuery.Select(p => new
         {
-            p.PlaceDetailsId,
+            p.PlaceId,
             p.PlaceDetails!.PlaceName,
-            p.PlaceDetails.Type,
+            p.PlaceDetails.SubCategory.Category.CategoryName,
             p.PlaceDetails.Address,
             ImageUrl = p.PlaceDetails.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
             RatingCount = p.Rates.Count,
@@ -65,7 +65,7 @@ public class PlaceService : IPlaceService
             p.CreatedAt
         }).Select(x => new
         {
-            x.PlaceDetailsId,x.PlaceName, x.ImageUrl, x.Type, x.Address, x.CreatedAt, x.AverageRating, x.RatingCount,
+            x.PlaceId,x.PlaceName, x.ImageUrl, x.CategoryName, x.Address, x.CreatedAt, x.AverageRating, x.RatingCount,
             Score = (x.AverageRating * x.RatingCount + defaultRating * minReviews)
                     / (x.RatingCount + minReviews)
         }).OrderByDescending(x=>x.Score);
@@ -75,9 +75,9 @@ public class PlaceService : IPlaceService
             .Take(pageSize)
             .Select(x => new MainPage
             {
-                Id = x.PlaceDetailsId,
+                Id = x.PlaceId,
                 Name = x.PlaceName,
-                CategoryName = x.Type,
+                CategoryName = x.CategoryName,
                 Address = x.Address,
                 ImageUrl = x.ImageUrl,
                 AverageRating = x.AverageRating.ToString("F1"),
@@ -95,14 +95,14 @@ public class PlaceService : IPlaceService
 
         if (!string.IsNullOrEmpty(categoryName))
         {
-            mainQuery = mainQuery.Where(p => p.PlaceDetails!.Type.ToLower().Contains(categoryName.ToLower()));
+            mainQuery = mainQuery.Where(p => p.PlaceDetails!.SubCategory.Category.CategoryName.ToLower().Trim() == categoryName.ToLower().Trim());
         }
 
         var secondQuery = mainQuery.Select(p => new
         {
-            p.PlaceDetailsId,
+            p.PlaceId,
             p.PlaceDetails!.PlaceName,
-            p.PlaceDetails.Type,
+            p.PlaceDetails.SubCategory.Category.CategoryName,
             p.PlaceDetails.Address,
             ImageUrl = p.PlaceDetails.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
             RatingCount = p.Rates.Count,
@@ -115,9 +115,9 @@ public class PlaceService : IPlaceService
             .Take(pageSize)
             .Select(x => new MainPage
             {
-                Id = x.PlaceDetailsId,
+                Id = x.PlaceId,
                 Name = x.PlaceName,
-                CategoryName = x.Type,
+                CategoryName = x.CategoryName,
                 Address = x.Address,
                 ImageUrl = x.ImageUrl,
                 AverageRating = x.AverageRating.ToString("F1"),
@@ -134,14 +134,14 @@ public class PlaceService : IPlaceService
 
         if (!string.IsNullOrEmpty(categoryName))
         {
-            mainQuery = mainQuery.Where(p => p.PlaceDetails!.Type.ToLower().Contains(categoryName.ToLower()));
+            mainQuery = mainQuery.Where(p => p.PlaceDetails!.SubCategory.Category.CategoryName.ToLower().Trim() == categoryName.ToLower().Trim());
         }
 
         var secondQuery = mainQuery.Select(p => new
         {
-            p.PlaceDetailsId,
+            p.PlaceId,
             p.PlaceDetails!.PlaceName,
-            p.PlaceDetails.Type,
+            p.PlaceDetails.SubCategory.Category.CategoryName,
             p.PlaceDetails.Address,
             ImageUrl = p.PlaceDetails.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
             RatingCount = p.Rates.Count,
@@ -154,43 +154,69 @@ public class PlaceService : IPlaceService
             .Take(pageSize)
             .Select(x => new MainPage
             {
-                Id = x.PlaceDetailsId,
+                Id = x.PlaceId,
                 Name = x.PlaceName,
-                CategoryName = x.Type,
+                CategoryName = x.CategoryName,
                 Address = x.Address,
                 ImageUrl = x.ImageUrl,
                 AverageRating = x.AverageRating.ToString("F1"),
                 TotalReviews = x.RatingCount,
             }).ToListAsync());
     }
-
     // الحصول على محلات فئة معينة بالإضافة إلى القدرة على فلترة المحلات عن طريق الفئات الخاصة + فلاتر عامة.
-    public async Task<ApiResult<List<CategoriesPageDto>>> GetCategoryPlacesWithFilter(CategoriesPageRequest model)
+    public async Task<ApiResult<List<CategoryPageDTO>>> GetCategoryPlaces(CategoriesPageRequest model)
     {
-        var query = _dbContext.PlaceDetails.Include(x => x.Place)
-            .AsNoTracking()
-            .AsSplitQuery()
-            .Where(x => x.SubCategory.CategoryId == model.CategoryId && x.Place!.State == PlaceStatus.Active)
-            .AsQueryable();
-        if (model.SubCategoryId.HasValue)
-        {
-            query = query.Where(x => x.SubCategoryId == model.SubCategoryId);
-        }
-
-        if (model.SortingOptions.HasValue)
-        {
-            var result = model.SortingOptions switch
+        var mainRequest = _dbContext.PlaceDetails
+            .Where(x => x.Place!.State == PlaceStatus.Active)
+            .Select(n => new
             {
-                SortingOptions.HighestRating => query.OrderByDescending(x => x.Place!.Rates.Average(r => r.RateValue)),
-                SortingOptions.MostReviewed => query.OrderByDescending(x => x.Place!.Rates.Count),
-                SortingOptions.Newest => query.OrderByDescending(x => x.Place!.CreatedAt)
-            };
-            return ApiResult<List<CategoriesPageDto>>.Success(await result.Select(x => x.MapToCategoriesPageRequest()).ToListAsync());
+                Id = n.Place!.PlaceId,
+                Name = n.PlaceName,
+                n.Address,
+                n.Place.CreatedAt,
+                AverageRating = n.Place.Rates.Average(r => r.RateValue),
+                TotalReviews = n.Place.Rates.Count,
+                ImageUrl = n.Images!.Any() ? n.Images!.Select(x => x.ImageUrl).ToList() : new List<string>(),
+                n.SubCategory,
+                n.SubCategory.Category,
+            }).AsQueryable();
+        
+        if (!string.IsNullOrWhiteSpace(model.CategoryName))
+        {
+            mainRequest = mainRequest.Where(x => x.Category.CategoryName.ToLower().Trim() == model.CategoryName.ToLower().Trim());
         }
 
-        return ApiResult<List<CategoriesPageDto>>.Success(await query.Select(x => x.MapToCategoriesPageRequest()).Skip((model.PageNumber - 1) * model.PageSize).Take(model.PageSize).ToListAsync());
-    }
+        if (!string.IsNullOrWhiteSpace(model.SubCategoryName))
+        {
+            mainRequest = mainRequest
+                .Where(x => x.SubCategory.Name.ToLower().Trim() == model.SubCategoryName!.ToLower().Trim());
+        }
+        
+        var filterPlaces =  model.SortingOptions switch
+        {
+            SortingOptions.LowestRating => mainRequest.OrderBy(x => x.AverageRating),
+            SortingOptions.MostReviewed => mainRequest.OrderByDescending(x => x.TotalReviews),
+            SortingOptions.LeastReviewed => mainRequest.OrderBy(x => x.TotalReviews),
+            SortingOptions.Newest => mainRequest.OrderByDescending(x => x.CreatedAt),
+            SortingOptions.Earliest => mainRequest.OrderBy(x => x.CreatedAt),
+            _ => mainRequest.OrderByDescending(x => x.AverageRating)
+        };
 
+        var getPlaces = await filterPlaces
+            .Select(o => new CategoryPageDTO
+            {
+                Id = o.Id,
+                Name = o.Name,
+                Address = o.Address,
+                AverageRating = o.AverageRating,
+                TotalReviews = o.TotalReviews,
+                ImageUrl = o.ImageUrl
+            }).AsNoTracking().AsSplitQuery().ToListAsync();
+        getPlaces = getPlaces.Skip((model.PageNumber -1) * model.PageNumber).Take(model.PageSize).ToList();
+        
+        return  ApiResult<List<CategoryPageDTO>>.Success(getPlaces);
+    }
+    
     public async Task<ApiResult<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId)
     {
         var data = await _dbContext.Places
@@ -198,7 +224,7 @@ public class PlaceService : IPlaceService
             .Where(x => x.PlaceId == placeId)
             .Select(x => new DetailsOfPlaceSectionDto()
             {
-                Id = x.PlaceDetailsId,
+                Id = x.PlaceId,
                 Name = x.PlaceDetails!.PlaceName,
                 TotalReviews = x.Rates.Count,
                 AvgRating = x.Rates.Any() ? x.Rates.Average(avg => avg.RateValue) : 0,
@@ -233,27 +259,31 @@ public class PlaceService : IPlaceService
                 AverageRating = x.Rates.Any() ? x.Rates.Average(r => r.RateValue) : 0
             }).FirstOrDefaultAsync();
 
-        if (placeData == null) return ApiResult<RatesDto>.Failure(new List<string>(){"لم يتم إجاد المحل المطلوب"});
+        if (placeData == null) return ApiResult<RatesDto>.Failure(new List<string>(){"لم يتم إجاد التقيم المطلوب"});
 
-        // الكويري الحقيقي يبدا من هنا.
-        var ratesQuery = _dbContext.Rates
+        // الحصول على الملاحظات + معلومات كل مستخدم
+        var notesQuery = _dbContext.Rates
+            .Include(x => x.User)
             .Where(r => r.PlaceId == placeId && !string.IsNullOrWhiteSpace(r.Note));
         
-        ratesQuery = filter switch
+        notesQuery = filter switch
         {
-            CommentFilter.HighestRating => ratesQuery.OrderByDescending(r => r.RateValue),
-            CommentFilter.LowestRating => ratesQuery.OrderBy(r => r.RateValue),
-            CommentFilter.Earliest => ratesQuery.OrderBy(r => r.CreatedAt),
-            _ => ratesQuery.OrderByDescending(r => r.CreatedAt)
+            CommentFilter.HighestRating => notesQuery.OrderByDescending(r => r.RateValue),
+            CommentFilter.LowestRating => notesQuery.OrderBy(r => r.RateValue),
+            CommentFilter.Earliest => notesQuery.OrderBy(r => r.CreatedAt),
+            CommentFilter.Latest => notesQuery.OrderByDescending(r => r.CreatedAt),
+            _ => notesQuery.OrderByDescending(r => r.CreatedAt)
         };
 
-        var ratesList = await ratesQuery
+        var notesList = await notesQuery
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
         
         return ApiResult<RatesDto>.Success(new RatesDto
         {
+            AverageRating = placeData.AverageRating,
+            NotesCount = placeData.TotalNotes,
             OneToFiveRating = new OneToFiveRating
             {
                 FiveStar = placeData.FiveStar,
@@ -262,9 +292,14 @@ public class PlaceService : IPlaceService
                 TwoStar = placeData.TwoStar,
                 OneStar = placeData.OneStar
             },
-            NotesCount = placeData.TotalNotes,
-            Rates = ratesList.Select(r => r.MapToUserRate()).ToList(),
-            AverageRating = placeData.AverageRating,
+            Rates = notesList.Select(r => new UserRate()
+            {
+                UserName = r.User.UserName!,
+                Rate = r.RateValue,
+                Note =  r.Note,
+                CreatedAt =  r.CreatedAt,
+                UserImage = r.User.Avatar!
+            }).ToList(),
         });
     }
 }

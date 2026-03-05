@@ -2,7 +2,6 @@ using Application_Layer.MappingProfile;
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.CategoryController;
 using Application_Layer.Models.SendDTO.CategoryController;
-using Domain_Layer.Entities;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
