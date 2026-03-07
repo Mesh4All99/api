@@ -10,18 +10,18 @@ public class User : IdentityUser
     public UserStatus Status { get; set; } =  UserStatus.Active;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public string? Avatar { get; set; } = "https://localhost:5000/wwwroot/images/global/default.jpg";
+    public string? Avatar { get; set; }
     // Role relation
     public string RoleId { get; set; } = null!;
     public Role Role { get; set; } = null!;
     // Request Relation
-    public ICollection<Request> Requests { get; } = [];
+    public ICollection<Request> Requests { get;set; } = new List<Request>();
     // Favourites Relation
-    public List<Favourite> Favourites { get; set; } = new();
+    public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
     // Places Relation
-    public ICollection<Place> Places { get; } = [];
+    public ICollection<Place> Places { get;set; } = new List<Place>(); 
     // Rates Relation
-    public ICollection<Rate> Rates { get; } = [];
+    public ICollection<Rate> Rates { get;set; } = new List<Rate>(); 
     // Registeration Relation
-    public ICollection<CommericalRegisteration> Registerations { get; } = [];
+    public ICollection<CommericalRegisteration> Registerations { get; set; } = new List<CommericalRegisteration>();
 }

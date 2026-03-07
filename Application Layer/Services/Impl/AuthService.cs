@@ -24,7 +24,6 @@ public class AuthService : IAuthService
     private readonly UserManager<User> _userManager;
     private readonly RoleManager<Role> _roleManager;
     private readonly ApplicationDbContext _context;
-    private readonly IWebHostEnvironment _env;
     private readonly IConfiguration _conf;
     private readonly ITemplateService _templateService;
     private readonly IEmailService _emailService;
@@ -37,7 +36,6 @@ public class AuthService : IAuthService
         _userManager = userManager;
         _roleManager = roleManager;
         _context = context;
-        _env = env;
         _conf = conf;
         _templateService = templateService;
         _emailService = emailService;

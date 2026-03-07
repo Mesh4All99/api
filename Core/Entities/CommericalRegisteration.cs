@@ -10,5 +10,5 @@ public record CommericalRegisteration
     // relationship
     public string UserId { get; set; } = null!;
     public User User { get; set; } = null!;
-    public ICollection<PlaceDetails> PlaceDetails { get; } = new List<PlaceDetails>();
+    public ICollection<Place> Places { get; } = new List<Place>();
 }

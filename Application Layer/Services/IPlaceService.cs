@@ -19,5 +19,5 @@ public interface IPlaceService
     
     Task<ApiResult<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId);
     
-    Task<ApiResult<RatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int page, int pageSize);
+    Task<ApiResult<PlaceRatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int page, int pageSize);
 }

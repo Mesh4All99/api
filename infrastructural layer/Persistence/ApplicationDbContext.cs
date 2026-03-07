@@ -13,7 +13,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Favourite>  Favourites { get; set; }
     public DbSet<PhoneNumber> PhoneNumbers { get; set; }
     public DbSet<Place> Places { get; set; }
-    public DbSet<PlaceDetails>  PlaceDetails { get; set; }
     public DbSet<PlaceImage>  PlaceImages { get; set; }
     public DbSet<Rate>  Rates { get; set; }
     public DbSet<Request>  Requests { get; set; }

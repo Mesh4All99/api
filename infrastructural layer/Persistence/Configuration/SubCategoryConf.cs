@@ -12,7 +12,7 @@ public class SubCategoryConf : IEntityTypeConfiguration<SubCategory>
         builder.ToTable("SubCategory");
         builder.HasIndex(x => x.Name).IsUnique();
 
-        builder.HasMany(x => x.PlaceDetails)
+        builder.HasMany(x => x.Places)
             .WithOne(x => x.SubCategory)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();

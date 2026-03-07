@@ -5,4 +5,5 @@ public enum UserStatus
     Active,
     Banned,
     Suspended,
+    SoftDeleted,
 }

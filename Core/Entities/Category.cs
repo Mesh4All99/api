@@ -9,5 +9,5 @@ public record Category
     public string CategoryName { get; set; } = null!;
     // Relationships
     public ICollection<SubCategory> SubCategories { get; } = new List<SubCategory>();
-    public ICollection<PlaceDetails> PlaceDetails { get; } = new List<PlaceDetails>();
+    public ICollection<Place> Place { get; } = new List<Place>();
 };

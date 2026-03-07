@@ -1,36 +1,38 @@
 using Application_Layer.Models.ReciveDTOs.CategoryController;
+using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.SendDTO.CategoryController;
 using Application_Layer.Models.SendDTO.PlaceController;
+using Application_Layer.Models.SendDTO.RateController;
 using Domain_Layer.Entities;
 
 namespace Application_Layer.MappingProfile;
 
 public static class DtoMapper
 {
-    public static MainPage MapToPlaceDto(this PlaceDetails model)
+    public static MainPage MapToPlaceDto(this Place model)
     {
         return new MainPage
         {
-            Id = model.PlaceDetailsId,
+            Id = model.PlaceId,
             Name = model.PlaceName,
             CategoryName = model.SubCategory.Category.CategoryName,
             Address =  model.Address!,
-            AverageRating = model.Place!.Rates.Any() ? model.Place.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
+            AverageRating = model.Rates.Any() ? model.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
             ImageUrl = model.Images!.Any() ? model.Images!.Select(x => x.ImageUrl).FirstOrDefault(): "",
-            TotalReviews = model.Place.Rates.Count
+            TotalReviews = model.Rates.Count
         };
     }
 
-    public static CategoryPageDTO MapToCategoriesPageRequest(this PlaceDetails model)
+    public static CategoryPageDTO MapToCategoriesPageRequest(this Place model)
     {
         return new CategoryPageDTO
         {
-            Id = model.PlaceDetailsId,
+            Id = model.PlaceId,
             Name = model.PlaceName,
             Address = model.Address,
-            AverageRating = model.Place!.Rates.Any() ? model.Place.Rates.Average(r => r.RateValue) : 0.0,
+            AverageRating = model.Rates.Any() ? model.Rates.Average(r => r.RateValue) : 0.0,
             ImageUrl = model.Images!.Select(x =>x.ImageUrl).ToList(),
-            TotalReviews = model.Place.Rates.Count
+            TotalReviews = model.Rates.Count
         };
     }
 
@@ -51,15 +53,16 @@ public static class DtoMapper
         };
     }
 
-    public static UserRate MapToUserRate(this Rate model)
+    public static RateResponse MapToRateResponse(this Rate model)
     {
-        return new UserRate()
+        return new RateResponse
         {
-            UserName = model.User.UserName!,
-            Rate = model.RateValue,
-            Note = model.Note,
-            CreatedAt = model.CreatedAt,
-            UserImage = model.User.Avatar!
+            RateId =  model.RateId,
+            PlaceId = model.PlaceId,
+            RateValue =  model.RateValue,
+            Note =  model.Note,
+            PlaceName = model.Place.PlaceName,
+            CreatedAt = model.CreatedAt.ToString("O"),
         };
     }
 }

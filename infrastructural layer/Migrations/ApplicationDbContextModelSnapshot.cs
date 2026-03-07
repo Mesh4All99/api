@@ -40,7 +40,7 @@ namespace Persistence_Layer.Migrations
                     b.HasIndex("CategoryName")
                         .IsUnique();
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.CommericalRegisteration", b =>
@@ -75,12 +75,12 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Registerations", (string)null);
+                    b.ToTable("Registerations");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Favourite", b =>
                 {
-                    b.Property<string>("IdentityUserId")
+                    b.Property<string>("UserId")
                         .HasColumnType("text");
 
                     b.Property<int>("PlaceId")
@@ -89,11 +89,11 @@ namespace Persistence_Layer.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("IdentityUserId", "PlaceId");
+                    b.HasKey("UserId", "PlaceId");
 
                     b.HasIndex("PlaceId");
 
-                    b.ToTable("Favourites", (string)null);
+                    b.ToTable("Favourites");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PhoneNumber", b =>
@@ -102,56 +102,19 @@ namespace Persistence_Layer.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
 
-                    b.Property<int>("PlaceDetailsId")
+                    b.Property<int>("PlaceId")
                         .HasColumnType("integer");
 
                     b.HasKey("Number");
 
-                    b.HasIndex("PlaceDetailsId");
+                    b.HasIndex("PlaceId");
 
-                    b.ToTable("PhoneNumbers", (string)null);
+                    b.ToTable("PhoneNumbers");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Place", b =>
                 {
                     b.Property<int>("PlaceId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PlaceId"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("PlaceDetailsId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("RequestId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("PlaceId");
-
-                    b.HasIndex("PlaceDetailsId")
-                        .IsUnique();
-
-                    b.HasIndex("RequestId")
-                        .IsUnique();
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Places", (string)null);
-                });
-
-            modelBuilder.Entity("Domain_Layer.Entities.PlaceDetails", b =>
-                {
-                    b.Property<int>("PlaceDetailsId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Address")
@@ -166,6 +129,9 @@ namespace Persistence_Layer.Migrations
 
                     b.Property<int>("CommericalRegisterationId")
                         .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .HasMaxLength(-1)
@@ -183,17 +149,20 @@ namespace Persistence_Layer.Migrations
                     b.Property<int>("RequestId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
                     b.Property<int>("SubCategoryId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Type")
+                    b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("WorkingHours")
                         .HasColumnType("text");
 
-                    b.HasKey("PlaceDetailsId");
+                    b.HasKey("PlaceId");
 
                     b.HasIndex("CategoryId");
 
@@ -204,7 +173,9 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("SubCategoryId");
 
-                    b.ToTable("PlaceDetails", (string)null);
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Places");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PlaceImage", b =>
@@ -219,14 +190,14 @@ namespace Persistence_Layer.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("PlaceDetailsId")
+                    b.Property<int>("PlaceId")
                         .HasColumnType("integer");
 
                     b.HasKey("PlaceImageId");
 
-                    b.HasIndex("PlaceDetailsId");
+                    b.HasIndex("PlaceId");
 
-                    b.ToTable("PlaceImages", (string)null);
+                    b.ToTable("PlaceImages");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Rate", b =>
@@ -259,7 +230,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Rates", (string)null);
+                    b.ToTable("Rates");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.RefreshTokenEntity", b =>
@@ -287,7 +258,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens", (string)null);
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Request", b =>
@@ -315,7 +286,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Requests", (string)null);
+                    b.ToTable("Requests");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
@@ -595,15 +566,15 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.Favourite", b =>
                 {
-                    b.HasOne("Domain_Layer.Entities.User", "User")
-                        .WithMany("Favourites")
-                        .HasForeignKey("IdentityUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Domain_Layer.Entities.Place", "Place")
                         .WithMany("FavouritedBy")
                         .HasForeignKey("PlaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain_Layer.Entities.User", "User")
+                        .WithMany("Favourites")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -614,25 +585,35 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.PhoneNumber", b =>
                 {
-                    b.HasOne("Domain_Layer.Entities.PlaceDetails", "PlaceDetails")
+                    b.HasOne("Domain_Layer.Entities.Place", "Place")
                         .WithMany("Phones")
-                        .HasForeignKey("PlaceDetailsId");
+                        .HasForeignKey("PlaceId");
 
-                    b.Navigation("PlaceDetails");
+                    b.Navigation("Place");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Place", b =>
                 {
-                    b.HasOne("Domain_Layer.Entities.PlaceDetails", "PlaceDetails")
-                        .WithOne("Place")
-                        .HasForeignKey("Domain_Layer.Entities.Place", "PlaceDetailsId")
+                    b.HasOne("Domain_Layer.Entities.Category", null)
+                        .WithMany("Place")
+                        .HasForeignKey("CategoryId");
+
+                    b.HasOne("Domain_Layer.Entities.CommericalRegisteration", "CommericalRegisteration")
+                        .WithMany("Places")
+                        .HasForeignKey("CommericalRegisterationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Domain_Layer.Entities.Request", "Request")
                         .WithOne("Place")
-                        .HasForeignKey("Domain_Layer.Entities.Place", "RequestId")
+                        .HasForeignKey("Domain_Layer.Entities.Place", "PlaceId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain_Layer.Entities.SubCategory", "SubCategory")
+                        .WithMany("Places")
+                        .HasForeignKey("SubCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Domain_Layer.Entities.User", "User")
@@ -641,53 +622,24 @@ namespace Persistence_Layer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("PlaceDetails");
-
-                    b.Navigation("Request");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Domain_Layer.Entities.PlaceDetails", b =>
-                {
-                    b.HasOne("Domain_Layer.Entities.Category", null)
-                        .WithMany("PlaceDetails")
-                        .HasForeignKey("CategoryId");
-
-                    b.HasOne("Domain_Layer.Entities.CommericalRegisteration", "CommericalRegisteration")
-                        .WithMany("PlaceDetails")
-                        .HasForeignKey("CommericalRegisterationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Domain_Layer.Entities.Request", "Request")
-                        .WithOne("PlaceDetails")
-                        .HasForeignKey("Domain_Layer.Entities.PlaceDetails", "PlaceDetailsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Domain_Layer.Entities.SubCategory", "SubCategory")
-                        .WithMany("PlaceDetails")
-                        .HasForeignKey("SubCategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("CommericalRegisteration");
 
                     b.Navigation("Request");
 
                     b.Navigation("SubCategory");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PlaceImage", b =>
                 {
-                    b.HasOne("Domain_Layer.Entities.PlaceDetails", "PlaceDetails")
+                    b.HasOne("Domain_Layer.Entities.Place", "Place")
                         .WithMany("Images")
-                        .HasForeignKey("PlaceDetailsId")
+                        .HasForeignKey("PlaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("PlaceDetails");
+                    b.Navigation("Place");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Rate", b =>
@@ -806,42 +758,36 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.Category", b =>
                 {
-                    b.Navigation("PlaceDetails");
+                    b.Navigation("Place");
 
                     b.Navigation("SubCategories");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.CommericalRegisteration", b =>
                 {
-                    b.Navigation("PlaceDetails");
+                    b.Navigation("Places");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Place", b =>
                 {
                     b.Navigation("FavouritedBy");
 
-                    b.Navigation("Rates");
-                });
-
-            modelBuilder.Entity("Domain_Layer.Entities.PlaceDetails", b =>
-                {
                     b.Navigation("Images");
 
                     b.Navigation("Phones");
 
-                    b.Navigation("Place");
+                    b.Navigation("Rates");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Request", b =>
                 {
-                    b.Navigation("Place");
-
-                    b.Navigation("PlaceDetails");
+                    b.Navigation("Place")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
                 {
-                    b.Navigation("PlaceDetails");
+                    b.Navigation("Places");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.User", b =>

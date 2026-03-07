@@ -36,7 +36,7 @@ public record DetailsOfPlaceSectionDto
     public List<string?> Contacts { get; set; } = [];
     public List<string?> ImgUrls { get; set; } = [];
 }
-public record RatesDto
+public record PlaceRatesDto
 {
     public OneToFiveRating OneToFiveRating { get; set; } = null!;
     public int NotesCount { get; set; }

@@ -8,7 +8,7 @@ public static class PlacesSeed
 {
     public static async Task SeedDatabaseAsync(ApplicationDbContext context, UserManager<User> userManager)
     {
-        if(!context.Places.Any() && !context.Requests.Any() && !context.PlaceDetails.Any())
+        if(!context.Places.Any() && !context.Requests.Any())
         {
             var cities = Enum.GetValues(typeof(City)).Cast<City>().ToList();
             var categories = new[]
@@ -30,7 +30,7 @@ public static class PlacesSeed
                 State = RequestStates.Accepted,
                 UserId = owner.First().Id,
             };
-            var details = new PlaceDetails()
+            var newPlace = new Place()
             {
                 PlaceName = "بيتزا هاوس",
                 Description = "مطعم لتقديم مختلف انواع البيتزا في المكلا",
@@ -39,7 +39,17 @@ public static class PlacesSeed
                 Email = "qwerty@gmail.com",
                 SubCategoryId = 62,
                 WorkingHours = "8 صباحا حتى 10 مساءً",
+                CreatedAt = DateTime.UtcNow.AddYears(-5).AddMonths(-5).AddDays(-27),
                 Request = request,
+                UserId = user.First().Id,
+                Rates =
+                {
+                    new Rate()
+                    {
+                        CreatedAt = DateTime.UtcNow.AddHours(-1), User = user.First()!, UserId = user.First().Id,
+                        Note = "المكان رائع ويستحق الزيارة المتكررة.", RateValue = 5
+                    }
+                },
                 CommericalRegisteration = new CommericalRegisteration()
                 {
                     CrNumber = "a11b011wecc56t",
@@ -62,22 +72,6 @@ public static class PlacesSeed
                 },
                 Phones = { new PhoneNumber() { Number = "730733409" } },
             };
-
-            var newPlace = new Place()
-            {
-                CreatedAt = DateTime.UtcNow.AddYears(-5).AddMonths(-5).AddDays(-27),
-                Rates =
-                {
-                    new Rate()
-                    {
-                        CreatedAt = DateTime.UtcNow.AddHours(-1), User = user.First()!, UserId = user.First().Id,
-                        Note = "المكان رائع ويستحق الزيارة المتكررة.", RateValue = 5
-                    }
-                },
-                UserId = user.First().Id,
-                PlaceDetails = details,
-                Request = request
-            };
             context.Places.Add(newPlace);
 
             for (int i = 1; i <= 50; i++)
@@ -92,15 +86,18 @@ public static class PlacesSeed
                     UserId = owner.ElementAt(i % owner.Count()).Id,
                     State = RequestStates.Accepted
                 };
-                var newDetails = new PlaceDetails()
+                var places = new Place()
                 {
                     PlaceName = shopName,
                     Description = $"{categoryName} متميز في محافظة حضرموت، مديرية {currentCity}.",
                     Address = $"{currentCity} - الشارع العام",
+                    State = PlaceStatus.Active,
                     City = currentCity,
                     WorkingHours = "8:00 AM - 10:00 PM",
+                    CreatedAt = DateTime.UtcNow,
                     SubCategoryId = i,
-                    Request = newRequest, // الربط هنا يحل مشكلة الـ Foreign Key
+                    UserId = owner.ElementAt(i % owner.Count()).Id,
+                    Request = newRequest,
 
                     CommericalRegisteration = new CommericalRegisteration()
                     {
@@ -118,16 +115,7 @@ public static class PlacesSeed
                     Phones = new List<PhoneNumber>()
                     {
                         new PhoneNumber() { Number = "730" + (300000 + i) }
-                    }
-                };
-
-                var place = new Place()
-                {
-                    CreatedAt = DateTime.UtcNow,
-                    UserId = owner.ElementAt(i % owner.Count()).Id,
-                    State = PlaceStatus.Active,
-                    Request = newRequest,
-                    PlaceDetails = newDetails,
+                    },
                     Rates =
                     {
                         new Rate()
@@ -139,9 +127,9 @@ public static class PlacesSeed
                         }
                     }
                 };
-                context.Places.Add(place);
+                /////////////////////////////////
+                context.Places.Add(places);
             }
-
             await context.SaveChangesAsync();
         }
     }

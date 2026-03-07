@@ -3,6 +3,6 @@ namespace Domain_Layer.Entities;
 public class PhoneNumber
 {
     public string Number { get; set; } = null!;
-    public int PlaceDetailsId { get; set; }
-    public PlaceDetails? PlaceDetails { get; set; }
+    public int PlaceId { get; set; }
+    public Place? Place{ get; set; }
 }

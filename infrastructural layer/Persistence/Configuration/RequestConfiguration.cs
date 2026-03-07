@@ -16,9 +16,9 @@ public class RequestConfiguration : IEntityTypeConfiguration<Request>
             .IsRequired();
 
         // Configure the one-to-one relationship with PlaceDetails
-        builder.HasOne(r => r.PlaceDetails)
+        builder.HasOne(r => r.Place)
             .WithOne(r => r.Request)
-            .HasForeignKey<PlaceDetails>(r => r.PlaceDetailsId)
+            .HasForeignKey<Place>(r => r.PlaceId)
             .IsRequired();
     }
 }

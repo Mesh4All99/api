@@ -14,7 +14,7 @@ namespace WebAPI.Controllers;
 [Route("[controller]")]
 public class AuthenticationController(IAuthService authService) : ControllerBase
 {
-    [HttpPost("Register")]
+    [HttpPost("/Register")]
     public async Task<IActionResult> CreateUser([FromBody] RegisterDTO user)
     {
         var result = await authService.CreateUserAsync(user);
@@ -22,7 +22,7 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
         return StatusCode(201);
     }
 
-    [HttpPost("Login")]
+    [HttpPost("/Login")]
     public async Task<IActionResult> Login([FromBody] LoginDto userModel)
     {
         var  result = await authService.LoginAsync(userModel);

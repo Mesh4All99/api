@@ -25,6 +25,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IPlaceService, PlaceService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IRateService, RateService>();
     }
 
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)
