@@ -115,10 +115,6 @@ public class UserSettingsService : IUserSettingsService
 
     public async Task<ApiResult<string>> Deactivate()
     {
-        var request = _contextAccessor.HttpContext?.Request;
-    
-        if (request == null) return ApiResult<string>.Failure(new List<string> {"لم نتمكن من الحصول على معلومات الطلب الحالي."});
-        
         var claimsPrincipal = _contextAccessor.HttpContext?.User;
         if (claimsPrincipal == null)
             return ApiResult<string>.Failure(new List<string>()
@@ -131,22 +127,20 @@ public class UserSettingsService : IUserSettingsService
         }
         user.DeletedAt = DateTime.UtcNow;
         user.Status = UserStatus.PendingDeletion;
-        await _context.SaveChangesAsync();
+        
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+            return ApiResult<string>.Failure(result.Errors.Select(e => e.Description).ToList());
         return ApiResult<string>.Success("");
-        //return ApiResult<string>.Success("لقد تم تعطيل الحساب لمدة 30 يوماً، بعد ذلك سوف يتم حذفه نهائياً، يمكنك طلب إعادة تفعيل الحساب قبل إنتهاء المدة المحددة.");
     }
 
     public async Task<ApiResult<string>> Reactivate()
     {
-        var request = _contextAccessor.HttpContext?.Request;
-
-        if (request == null)
-            return ApiResult<string>.Failure(new List<string> { "لم نتمكن من الحصول على معلومات الطلب الحالي." });
-
         var claimsPrincipal = _contextAccessor.HttpContext?.User;
         if (claimsPrincipal == null)
             return ApiResult<string>.Failure(new List<string>
                 { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
+        
         var user = await _userManager.GetUserAsync(claimsPrincipal);
         if (user == null)
             return ApiResult<string>.Failure(new List<string>
