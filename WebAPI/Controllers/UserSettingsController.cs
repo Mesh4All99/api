@@ -68,7 +68,7 @@ public class UserSettingsController : ControllerBase
     [HttpGet("Reactivate")]
     public async Task<IActionResult> Reactivate()
     {
-        var result = await _userSettingsService.Deactivate();
+        var result = await _userSettingsService.Reactivate();
         if (!result.Succeeded) return BadRequest(result.Errors);
         return NoContent();
     }
