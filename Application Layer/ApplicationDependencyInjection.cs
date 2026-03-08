@@ -1,4 +1,5 @@
 ﻿using Application_Layer.Services;
+using Application_Layer.Services.BackgroundServices;
 using Application_Layer.Services.Impl;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -26,6 +27,9 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IPlaceService, PlaceService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IRateService, RateService>();
+        
+        // background services
+        services.AddHostedService<UserCleanupService>();
     }
 
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)

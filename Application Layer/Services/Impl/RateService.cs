@@ -3,6 +3,7 @@ using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.SendDTO.RateController;
 using Domain_Layer.Entities;
+using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -15,14 +16,16 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
     public async Task<ApiResult<List<RateResponse>>> GetUserRates(string userId, int pageNumber = 1, int pageSize = 10)
     {
         var rates = await context.Rates.Include(x => x.Place)
+            .ThenInclude(x => x.User)
             .Where(x => x.UserId == userId)
+            .Where(x => x.User.Status == UserStatus.Active)
             .Select(x => new RateResponse
             {
                 RateId = x.RateId,
                 PlaceId = x.PlaceId,
                 PlaceName = x.Place.PlaceName,
                 RateValue = x.RateValue,
-                CreatedAt = x.CreatedAt.ToString("O"),
+                CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
                 Note = x.Note
             }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
         return ApiResult<List<RateResponse>>.Success(rates);
@@ -32,7 +35,9 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
         var claimsPrincipal = httpContextAccessor.HttpContext?.User;
         var user = await userManager.GetUserAsync(claimsPrincipal!);
         
-        var rates = context.Rates.Where(x => x.UserId == user!.Id);
+        var rates = context.Rates.Include(x => x.User)
+            .Where(x => x.UserId == user!.Id)
+            .Where(x => x.User.Status == UserStatus.Active);
         if (placeId != null)
         {
             rates = rates.Where(p => p.PlaceId == placeId);
@@ -53,8 +58,11 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
 
     public async Task<ApiResult<RateResponse>> GetRate(string rateId)
     {
-        var rate =  await context.Rates.Include(x => x.Place).FirstOrDefaultAsync(x => x.RateId.ToString() == rateId);
-        if (rate == null) return ApiResult<RateResponse>.Failure(new List<string> { "لم يتم إجاد التقييم" });
+        var rate =  await context.Rates.Include(x => x.Place)
+            .ThenInclude(x=> x.User)
+            .Where(x=>x.User.Status == UserStatus.Active)
+            .FirstOrDefaultAsync(x => x.RateId.ToString() == rateId);
+        if (rate == null) return ApiResult<RateResponse>.Failure(new List<string> { "لم يتم إجاد التقييم او ان حساب الشخص المطلوب معطل." });
         
         return ApiResult<RateResponse>.Success(rate.MapToRateResponse());
     }
@@ -74,11 +82,13 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
             });
         }
 
-        var rates = context.Rates
+        var places = context.Places
             .Where(p => p.PlaceId == model.PlaceId);
-        if (!rates.Any()) return ApiResult<RateResponse>.Failure(new List<string>{"لم يتم إجاد المحل بالاي دي المعطى."});
-           var userRates = rates.Where(p => p.UserId == user.Id);
-       
+        if (!places.Any()) return ApiResult<RateResponse>.Failure(new List<string>{"لم يتم إجاد المحل بالاي دي المعطى."});
+        
+           var userRates = context.Rates
+               .Where(x =>x.PlaceId == model.PlaceId)
+               .Where(p => p.UserId == user.Id);
        if (userRates.Any())
         {
             return ApiResult<RateResponse>.Failure(new List<string>
@@ -86,7 +96,7 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
                 "لقد قمت سابقاً بكتابة تقييم، الرجاء قم بتعديل التقييم السابق او قم بحذفه حتى يتسنى لك إضافة تقييم جديد."
             });
         }
-        context.Add(new Rate
+        context.Rates.Add(new Rate
          {
              UserId = user.Id,
              RateValue = model.RateValue,
@@ -115,7 +125,7 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
         rate.Note = model.Note;
         rate.RateValue = model.RateValue;
         if (await context.SaveChangesAsync() <= 0)
-            return ApiResult<RateEditRequest>.Failure(new List<string>() { "لم يتم حفظ التعديل" });
+            return ApiResult<RateEditRequest>.Failure(new List<string>{ "لم يتم حفظ التعديل، لايوجد تعديل لكي يحفظ." });
         await context.SaveChangesAsync();
         return ApiResult<RateEditRequest>.Success(model);
     }

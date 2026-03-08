@@ -57,4 +57,19 @@ public class UserSettingsController : ControllerBase
         }
         return NoContent();
     }
+
+    [HttpGet("Deactivate")]
+    public async Task<IActionResult> Deactivate()
+    {
+        var result = await _userSettingsService.Deactivate();
+        if (!result.Succeeded) return BadRequest(result.Errors);
+        return NoContent();
+    }
+    [HttpGet("Reactivate")]
+    public async Task<IActionResult> Reactivate()
+    {
+        var result = await _userSettingsService.Deactivate();
+        if (!result.Succeeded) return BadRequest(result.Errors);
+        return NoContent();
+    }
 }

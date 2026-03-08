@@ -10,4 +10,6 @@ public interface IUserSettingsService
     Task<ApiResult<string>> ChangePasswordAsync(ChangePasswordDto model);
     Task<ApiResult<string>> ChangeProfile(UserProfileChangeDto model);
     Task<ApiResult<string>> ChangeAvatar(IFormFile model);
+    Task<ApiResult<string>> Deactivate();
+    Task<ApiResult<string>> Reactivate();
 }

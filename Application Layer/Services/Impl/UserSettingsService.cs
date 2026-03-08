@@ -2,6 +2,7 @@ using Application_Layer.Models;
 using Microsoft.AspNetCore.Http;
 using Application_Layer.Models.ReciveDTOs.UsersettingsController;
 using Domain_Layer.Entities;
+using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Persistence_Layer.Persistence;
@@ -19,7 +20,7 @@ public class UserSettingsService : IUserSettingsService
         IWebHostEnvironment env)
     {
         _userManager = userManager;
-        this._contextAccessor = contextAccessor;
+        _contextAccessor = contextAccessor;
         _context = context;
         _env = env;
     }
@@ -46,17 +47,17 @@ public class UserSettingsService : IUserSettingsService
             return ApiResult<string>.Failure(new List<string>()
                 { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
         var user = await _userManager.GetUserAsync(claimsPrincipal);
-        if (model.UserName != null)
+        if (!string.IsNullOrWhiteSpace(model.UserName))
         {
             user?.UserName = model.UserName;
         }
 
-        if (model.Bio != null)
+        if (!string.IsNullOrWhiteSpace(model.Bio))
         {
             user?.Bio = model.Bio;
         }
 
-        if (model.UserName != null && model.Bio != null)
+        if (!string.IsNullOrWhiteSpace(model.UserName) && !string.IsNullOrWhiteSpace(model.UserName))
         {
             user?.UserName = model.UserName;
             user?.Bio = model.Bio;
@@ -66,12 +67,11 @@ public class UserSettingsService : IUserSettingsService
         return ApiResult<string>.Success("");
     }
     
-    // new function.
     public async Task<ApiResult<string>> ChangeAvatar(IFormFile file)
     {
         var request = _contextAccessor.HttpContext?.Request;
 
-        if (request == null) return ApiResult<string>.Failure(new List<string>() {"لم نتمكن من الحصول على الرابط الاساسي"});
+        if (request == null) return ApiResult<string>.Failure(new List<string> {"لم نتمكن من الحصول على معلومات الطلب الحالي."});
         
         var baseUrl = $"{request.Scheme}://{request.Host}";
         
@@ -83,11 +83,11 @@ public class UserSettingsService : IUserSettingsService
         if (user == null)
         {
             return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من تحديث الصورة الشخصية الرجاء التحدث للدعم الفني او المحاولة لاحقاً." });
+                { "الشخص المطلوب غير موجود إما تم حذف الحساب او تم تعليقه من قبل الادارة." });
         }
 
         if (file.Length == 0)
-            return ApiResult<string>.Failure(new List<string>() { "الرجاء اختيار صورة." });
+            return ApiResult<string>.Failure(new List<string>{ "الرجاء اختيار صورة." });
 
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
         var fileExtention = Path.GetExtension(file.FileName).ToLower();
@@ -99,7 +99,7 @@ public class UserSettingsService : IUserSettingsService
         if (!Directory.Exists(uploadsFolder))
             Directory.CreateDirectory(uploadsFolder);
         
-        string uniqueFileName = $"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}{DateTime.Now.Second}{DateTime.Now.Millisecond}{DateTime.Now.Microsecond}.{file.FileName.Split(".")[1]}";
+        string uniqueFileName = $"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}{DateTime.Now.Second}{DateTime.Now.Millisecond}{DateTime.Now.Microsecond}.{file.FileName.Split(".")[^1]}";
         string filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
         await using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -112,5 +112,49 @@ public class UserSettingsService : IUserSettingsService
 
         return ApiResult<string>.Success("");
     }
+
+    public async Task<ApiResult<string>> Deactivate()
+    {
+        var request = _contextAccessor.HttpContext?.Request;
     
+        if (request == null) return ApiResult<string>.Failure(new List<string> {"لم نتمكن من الحصول على معلومات الطلب الحالي."});
+        
+        var claimsPrincipal = _contextAccessor.HttpContext?.User;
+        if (claimsPrincipal == null)
+            return ApiResult<string>.Failure(new List<string>()
+                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
+        var user = await _userManager.GetUserAsync(claimsPrincipal);
+        if (user == null)
+        {
+            return ApiResult<string>.Failure(new List<string>()
+                { "الشخص المطلوب غير موجود" });
+        }
+        user.DeletedAt = DateTime.UtcNow;
+        user.Status = UserStatus.PendingDeletion;
+        await _context.SaveChangesAsync();
+        return ApiResult<string>.Success("");
+        //return ApiResult<string>.Success("لقد تم تعطيل الحساب لمدة 30 يوماً، بعد ذلك سوف يتم حذفه نهائياً، يمكنك طلب إعادة تفعيل الحساب قبل إنتهاء المدة المحددة.");
+    }
+
+    public async Task<ApiResult<string>> Reactivate()
+    {
+        var request = _contextAccessor.HttpContext?.Request;
+
+        if (request == null)
+            return ApiResult<string>.Failure(new List<string> { "لم نتمكن من الحصول على معلومات الطلب الحالي." });
+
+        var claimsPrincipal = _contextAccessor.HttpContext?.User;
+        if (claimsPrincipal == null)
+            return ApiResult<string>.Failure(new List<string>
+                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
+        var user = await _userManager.GetUserAsync(claimsPrincipal);
+        if (user == null)
+            return ApiResult<string>.Failure(new List<string>
+                { "الشخص المطلوب غير موجود" });
+
+        user.DeletedAt = null;
+        user.Status = UserStatus.Active;
+        await _context.SaveChangesAsync();
+        return ApiResult<string>.Success("");
+    }
 }

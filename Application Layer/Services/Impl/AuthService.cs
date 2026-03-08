@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Application_Layer.Helper;
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.AuthController;
@@ -91,17 +90,29 @@ public class AuthService : IAuthService
 
     public async Task<ApiResult<TokenDto>> LoginAsync(LoginDto model)
     {
+        var request = _httpContextAccessor.HttpContext?.Request;
+        if (request == null) return ApiResult<TokenDto>.Failure(new List<string>{"لم يتم إجاد معلومات المستخدم"});
+        var baseUrl = $"{request.Scheme}://{request.Host}";
+        
         var user = await _userManager.Users.Include(r => r.Role).FirstOrDefaultAsync(x => x.Email == model.Email);
         if (user == null) return ApiResult<TokenDto>.Failure(new List<string>{"لم يتم إجاد المستخدم"});
         var verified = await _userManager.CheckPasswordAsync(user, model.Password);
-        if (!verified) return ApiResult<TokenDto>.Failure(new List<string>() { "أسم المستخدم او كلمة المرور خاطئة" });
+        if (!verified) return ApiResult<TokenDto>.Failure(new List<string> { "أسم المستخدم او كلمة المرور خاطئة" });
         
         var confirmed = await _userManager.IsEmailConfirmedAsync(user);
         if (!confirmed)
         {
-            return ApiResult<TokenDto>.Failure(new List<string>() { "يرجى تأكيد البريد الإلكتروني، ثم عاود مجدداً" });
+            return ApiResult<TokenDto>.Failure(new List<string> { "يرجى تأكيد البريد الإلكتروني، ثم عاود مجدداً" });
         }
         
+        if (user.Status == UserStatus.PendingDeletion)
+        {
+            return ApiResult<TokenDto>.Failure(new List<string>
+            {
+                "لقد قمت بتعطيل حسابك سابقاً. أذا اردت إعادة تنشيك حسابك الرجاء قم بزيارة الرابط التالي",
+                $"{baseUrl}/UserSettings/Reactivate"
+            });
+        }
         var token = JwtHelper.AccessToken(user, _conf);
         
         var refreshExpire = DateTime.UtcNow.AddDays(7);

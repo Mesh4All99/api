@@ -9,6 +9,7 @@ public class User : IdentityUser
     public string? Bio { get; set; }
     public UserStatus Status { get; set; } =  UserStatus.Active;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? DeletedAt { get; set; }
 
     public string? Avatar { get; set; }
     // Role relation
