@@ -14,7 +14,6 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 builder.Services.AddOpenApi();
 
-builder.Services.AddHttpContextAccessor();
 //
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwt(builder.Configuration);

@@ -86,7 +86,7 @@ namespace Persistence_Layer.Migrations
                     b.Property<int>("PlaceId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("FavouritedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("UserId", "PlaceId");

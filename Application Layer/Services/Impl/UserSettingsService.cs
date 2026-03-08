@@ -132,6 +132,8 @@ public class UserSettingsService : IUserSettingsService
         if (!result.Succeeded)
             return ApiResult<string>.Failure(result.Errors.Select(e => e.Description).ToList());
         return ApiResult<string>.Success("");
+        
+        // send email with deactivation message here. later
     }
 
     public async Task<ApiResult<string>> Reactivate()
@@ -150,5 +152,7 @@ public class UserSettingsService : IUserSettingsService
         user.Status = UserStatus.Active;
         await _context.SaveChangesAsync();
         return ApiResult<string>.Success("");
+        
+        // send email with activation message here. later
     }
 }

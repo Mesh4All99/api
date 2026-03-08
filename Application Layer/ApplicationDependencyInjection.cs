@@ -20,6 +20,7 @@ public static class ApplicationDependencyInjection
 
     private static void AddServices(this IServiceCollection services)
     {
+        services.AddHttpContextAccessor();
         services.AddScoped<IAuthService,AuthService>();
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<ITemplateService, TemplateService>();
@@ -27,6 +28,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IPlaceService, PlaceService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IRateService, RateService>();
+        services.AddScoped<IFavouriteService, FavouriteService>();
         
         // background services
         services.AddHostedService<UserCleanupService>();

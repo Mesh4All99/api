@@ -1,44 +1,79 @@
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.Serialization;
+using System.Text.Json.Serialization;
 
 namespace Domain_Layer.Enums;
-
 public enum City
 {
+    [JsonStringEnumMemberName("المكلا")]
     Mukalla,
+
+    [JsonStringEnumMemberName("سيئون")]
     Seiyun,
-    [Display(Name = "Al-Shihr")]
+
+    [JsonStringEnumMemberName("الشحر")]
     AlShihr,
+
+    [JsonStringEnumMemberName("تريم")]
     Tarim,
+
+    [JsonStringEnumMemberName("شبام")]
     Shibam,
-    [Display(Name = "Al-Qatn")]
+
+    [JsonStringEnumMemberName("القطن")]
     AlQatn,
-    [Display(Name = "Daw'an")]
+
+    [JsonStringEnumMemberName("دوعن")]
     Dawan,
+
+    [JsonStringEnumMemberName("ساه")]
     Sah,
-    [Display(Name = "Al-Abr")]
+
+    [JsonStringEnumMemberName("العبر")]
     AlAbr,
+
+    [JsonStringEnumMemberName("ثمود")]
     Thamud,
+
+    [JsonStringEnumMemberName("حورة")]
     Hura,
-    [Display(Name = "Wadi Al-Ayn")]
+
+    [JsonStringEnumMemberName("وادي العين")]
     Wadi_Al_Ayn,
+
+    [JsonStringEnumMemberName("رخية")]
     Rakhyah,
+
+    [JsonStringEnumMemberName("رماه")]
     Rumah,
-    [Display(Name = "Al-Qaf")]
+
+    [JsonStringEnumMemberName("القف")]
     AlQaf,
-    [Display(Name = "Zamakh wa Manwakh")]
+
+    [JsonStringEnumMemberName("زمخ ومنوخ")]
     Zamakh_wa_Manwakh,
-    [Display(Name = "Hajar Al-Say'ar")]
+
+    [JsonStringEnumMemberName("حجر الصيعر")]
     Hajar_Al_Say_ar,
-    [Display(Name = "Ghail Ba Wazir")]
+
+    [JsonStringEnumMemberName("غيل باوزير")]
     Ghail_Ba_Wazir,
-    [Display(Name = "Brom Mayfa")]
+
+    [JsonStringEnumMemberName("بروم ميفع")]
     Brom_Mayfa,
-    [Display(Name = "The Eastern Dis")]
+
+    [JsonStringEnumMemberName("الديس الشرقية")]
     The_Eastern_Dis,
-    [Display(Name = "Ar-Raydah wa Qusayar")]
+
+    [JsonStringEnumMemberName("الريدة وقصيعر")]
     Ar_Raydah_wa_Qusayar,
+
+    [JsonStringEnumMemberName("حجر")]
     Hajr,
+
+    [JsonStringEnumMemberName("يبعث")]
     Yabuth,
-    [Display(Name = "Ghail Bin Yameen")]
-    Ghail_Bin_Yameen,
+
+    [JsonStringEnumMemberName("غيل بن يمين")]
+    Ghail_Bin_Yameen
 }
