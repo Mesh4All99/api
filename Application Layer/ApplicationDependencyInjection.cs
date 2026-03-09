@@ -29,6 +29,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IRateService, RateService>();
         services.AddScoped<IFavouriteService, FavouriteService>();
+        services.AddScoped<ISubCategoryService, SubCategoryService>();
         
         // background services
         services.AddHostedService<UserCleanupService>();
