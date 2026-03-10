@@ -1,12 +1,11 @@
-﻿using Application_Layer.Services;
+﻿using Application_Layer.Common.Email;
+using Application_Layer.Services;
 using Application_Layer.Services.BackgroundServices;
 using Application_Layer.Services.Impl;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using N_Tier.Application.Common.Email;
 using N_Tier.Application.Services;
-using N_Tier.Application.Services.Impl;
 
 namespace Application_Layer;
 
@@ -30,6 +29,9 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IRateService, RateService>();
         services.AddScoped<IFavouriteService, FavouriteService>();
         services.AddScoped<ISubCategoryService, SubCategoryService>();
+        services.AddScoped<IUrlProvider, UrlProvider>();
+        services.AddScoped<IEmailSender, EmailSender>();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
         
         // background services
         services.AddHostedService<UserCleanupService>();

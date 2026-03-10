@@ -4,14 +4,12 @@ using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.SendDTO.RateController;
 using Domain_Layer.Entities;
 using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services.Impl;
 
-public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDbContext context, UserManager<User> userManager) : IRateService
+public class RateService(ApplicationDbContext context, ICurrentUserService currentUserService, IUrlProvider urlProvider) : IRateService
 {
     public async Task<ApiResult<List<RateResponse>>> GetUserRates(string userId, int pageNumber = 1, int pageSize = 10)
     {
@@ -32,8 +30,7 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
     }
     public async Task<ApiResult<List<RateResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
     {
-        var claimsPrincipal = httpContextAccessor.HttpContext?.User;
-        var user = await userManager.GetUserAsync(claimsPrincipal!);
+        var user = await currentUserService.GetUserAsync();
         
         var rates = context.Rates.Include(x => x.User)
             .Where(x => x.UserId == user!.Id)
@@ -68,17 +65,16 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
     }
     public async Task<ApiResult<RateResponse>> AddRate(RateRequest model)
     {
-        var claimPrincipal = httpContextAccessor.HttpContext?.User;
-        var request = httpContextAccessor.HttpContext?.Request;
-        var user =  await userManager.GetUserAsync(claimPrincipal!);
+        var baseUrl = urlProvider.GetBaseUrl();
+        var user = await currentUserService.GetUserAsync();
         
-        if (!claimPrincipal!.Identity!.IsAuthenticated || user == null)
+        if (currentUserService.IsAuthenticatedAsync() == null)
         {
             return ApiResult<RateResponse>.Failure(new List<string>
             {
                 "الرجاء تسجيل الدخول لكي يتسنى لك إضافة تقييم جديد",
-                $"تسجيل الدخول: {request?.Scheme}://{request?.Host}/login",
-                $"التسجيل: {request?.Scheme}://{request?.Host}/Register"
+                $"تسجيل الدخول: {baseUrl}/login",
+                $"التسجيل: {baseUrl}/Register"
             });
         }
 
@@ -98,7 +94,7 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
         }
         context.Rates.Add(new Rate
          {
-             UserId = user.Id,
+             UserId = user!.Id,
              RateValue = model.RateValue,
              Note =  model.Note,
              CreatedAt = DateTime.UtcNow,
@@ -116,7 +112,6 @@ public class RateService(IHttpContextAccessor httpContextAccessor, ApplicationDb
              Note = model.Note,
          });
     }
-
     public async Task<ApiResult<RateEditRequest>> EditRate(int rateId, RateEditRequest model)
     {
         var rate = await context.Rates.FindAsync(rateId);

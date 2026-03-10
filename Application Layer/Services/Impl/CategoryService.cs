@@ -20,7 +20,7 @@ public class CategoryService(ApplicationDbContext context) : ICategoryService
         var category = await context.Categories.FindAsync(id);
         if (category == null)
         {
-            return ApiResult<SendCategoriesDto>.Failure(new List<string>() { "لم يتم إجاد الصنف المطلوب" });
+            return ApiResult<SendCategoriesDto>.Failure(new List<string> { "لم يتم إجاد الصنف المطلوب" });
         }
         return ApiResult<SendCategoriesDto>.Success(category.MapToSendAllCategoriesDto());
     }
@@ -62,7 +62,7 @@ public class CategoryService(ApplicationDbContext context) : ICategoryService
         var result = await context.Categories.FindAsync(id);
         if (result == null)
         {
-            return ApiResult<string>.Failure(new List<string>() { "لم نتمكن من إجاد الصنف المطلوب" });
+            return ApiResult<string>.Failure(new List<string> { "لم نتمكن من إجاد الصنف المطلوب" });
         }
         context.Categories.Remove(result);
         await context.SaveChangesAsync();

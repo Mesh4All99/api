@@ -9,16 +9,11 @@ using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services.Impl;
 
-public class FavouriteService(IHttpContextAccessor contextAccessor, UserManager<User> userManager, ApplicationDbContext context) :IFavouriteService
+public class FavouriteService(IHttpContextAccessor contextAccessor, UserManager<User> userManager, ApplicationDbContext context, ICurrentUserService currentUser) :IFavouriteService
 {
     public async Task<ApiResult<List<UserFavourites>>> GetFavourites(int pageNumber, int pageSize)
     {
-        var claimsPrincipal = contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<List<UserFavourites>>.Failure(new List<string>
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        
-        var user = await userManager.GetUserAsync(claimsPrincipal);
+        var user = await currentUser.GetUserAsync();
         if (user == null)
             return ApiResult<List<UserFavourites>>.Failure(new List<string>
                 { "الرجاء تسجيل الدخول لكي تتمكن من روية المفضلة." });
@@ -43,12 +38,7 @@ public class FavouriteService(IHttpContextAccessor contextAccessor, UserManager<
 
     public async Task<ApiResult<string>> AddToFavourite(int placeId)
     {
-        var claimsPrincipal = contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        
-        var user = await userManager.GetUserAsync(claimsPrincipal);
+        var user = await currentUser.GetUserAsync();
         if (user == null)  return ApiResult<string>.Failure(new List<string>
             { "الشخص المطلوب غير موجود" });
         var place = context.Places.FirstOrDefault(x => x.PlaceId == placeId);
@@ -73,12 +63,7 @@ public class FavouriteService(IHttpContextAccessor contextAccessor, UserManager<
 
     public async Task<ApiResult<string>> RemoveFromFavourite(int placeId)
     {
-        var claimsPrincipal = contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        
-        var user = await userManager.GetUserAsync(claimsPrincipal);
+        var user = await currentUser.GetUserAsync();
         if (user == null)  return ApiResult<string>.Failure(new List<string>
             { "الشخص المطلوب غير موجود" });
         var place = await context.Favourites.Where(x => x.PlaceId == placeId)

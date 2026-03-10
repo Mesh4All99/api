@@ -1,4 +1,4 @@
-﻿using N_Tier.Application.Common.Email;
+﻿using Application_Layer.Common.Email;
 
 namespace N_Tier.Application.Services;
 

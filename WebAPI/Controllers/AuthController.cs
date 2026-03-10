@@ -1,18 +1,13 @@
-using System.Diagnostics;
-using Application_Layer.Models.ReciveDTOs;
 using Application_Layer.Models.ReciveDTOs.AuthController;
 using Application_Layer.Models.SendDTO;
 using Application_Layer.Services;
 using Microsoft.AspNetCore.Mvc;
-using N_Tier.Application.Common.Email;
-using N_Tier.Application.Services;
-using N_Tier.Application.Templates;
 
 namespace WebAPI.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class AuthenticationController(IAuthService authService) : ControllerBase
+public class AuthController(IAuthService authService) : ControllerBase
 {
     [HttpPost("/Register")]
     public async Task<IActionResult> CreateUser([FromBody] RegisterDTO user)
@@ -100,5 +95,13 @@ public class AuthenticationController(IAuthService authService) : ControllerBase
             return BadRequest(result.Errors.First());
         }
         return Ok();
+    }
+
+    [HttpGet("ResendEmailConfirmation")]
+    public async Task<IActionResult> ResendEmailConfirmation(string email)
+    {
+        var result = await authService.ResendEmailConfirmation(email);
+        if(!result.Succeeded) return BadRequest(result.Errors);
+        return Ok(result.Result);
     }
 }

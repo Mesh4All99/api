@@ -11,5 +11,5 @@ public interface IUserSettingsService
     Task<ApiResult<string>> ChangeProfile(UserProfileChangeDto model);
     Task<ApiResult<string>> ChangeAvatar(IFormFile model);
     Task<ApiResult<string>> Deactivate();
-    Task<ApiResult<string>> Reactivate();
+    Task<ApiResult<string>> Reactivate(string email);
 }

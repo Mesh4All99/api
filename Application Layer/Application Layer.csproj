@@ -16,7 +16,6 @@
       <Folder Include="Common\Notifications\" />
       <Folder Include="Exceptions\" />
       <Folder Include="Models\SendDTO\UserSettingsController\" />
-      <Folder Include="Templates\" />
     </ItemGroup>
 
     <ItemGroup>

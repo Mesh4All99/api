@@ -12,41 +12,38 @@ namespace Application_Layer.Services.Impl;
 public class UserSettingsService : IUserSettingsService
 {
     private readonly UserManager<User> _userManager;
-    private readonly IHttpContextAccessor _contextAccessor;
     private readonly ApplicationDbContext _context;
     private readonly IWebHostEnvironment _env;
+    private readonly ICurrentUserService _currentUser;
+    private readonly IUrlProvider _urlProvider;
+    private readonly IEmailSender _emailSender;
 
-    public UserSettingsService(UserManager<User> userManager,  IHttpContextAccessor contextAccessor, ApplicationDbContext context,
-        IWebHostEnvironment env)
+    public UserSettingsService(UserManager<User> userManager,ICurrentUserService currentUserService, ApplicationDbContext context,
+        IWebHostEnvironment env, IUrlProvider urlProvider, IEmailSender emailSender)
     {
+        _currentUser = currentUserService;
         _userManager = userManager;
-        _contextAccessor = contextAccessor;
         _context = context;
         _env = env;
+        _urlProvider = urlProvider;
+        _emailSender = emailSender;
     }
     public async Task<ApiResult<string>> ChangePasswordAsync(ChangePasswordDto model)
     {
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        var user = await _userManager.GetUserAsync(claimsPrincipal);
+
+        var user = await _currentUser.GetUserAsync();
         if (user == null)
         {
-            return ApiResult<string>.Failure(new List<string>() {"لم نتمكن من إجاد الشخص المطلوب تأكد مرة اخرى وعاود المحاولة"});
+            return ApiResult<string>.Failure(new List<string> {"لم نتمكن من إجاد الشخص المطلوب تأكد مرة اخرى وعاود المحاولة"});
         }
         var result = await _userManager.ChangePasswordAsync(user,model.OldPassword,model.NewPassword);
-        if (!result.Succeeded) return ApiResult<string>.Failure(new List<string>(){"لم نتمكن من تغير كلمة السر"});
+        if (!result.Succeeded) return ApiResult<string>.Failure(new List<string>{"لم نتمكن من تغير كلمة السر"});
         return ApiResult<string>.Success("");
     }
 
     public async Task<ApiResult<string>> ChangeProfile(UserProfileChangeDto model)
     {
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        var user = await _userManager.GetUserAsync(claimsPrincipal);
+        var user = await _currentUser.GetUserAsync();
         if (!string.IsNullOrWhiteSpace(model.UserName))
         {
             user?.UserName = model.UserName;
@@ -69,23 +66,14 @@ public class UserSettingsService : IUserSettingsService
     
     public async Task<ApiResult<string>> ChangeAvatar(IFormFile file)
     {
-        var request = _contextAccessor.HttpContext?.Request;
+        var baseUrl = _urlProvider.GetBaseUrl();
 
-        if (request == null) return ApiResult<string>.Failure(new List<string> {"لم نتمكن من الحصول على معلومات الطلب الحالي."});
-        
-        var baseUrl = $"{request.Scheme}://{request.Host}";
-        
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        var user = await _userManager.GetUserAsync(claimsPrincipal);
+        var user = await _currentUser.GetUserAsync();
         if (user == null)
         {
             return ApiResult<string>.Failure(new List<string>()
                 { "الشخص المطلوب غير موجود إما تم حذف الحساب او تم تعليقه من قبل الادارة." });
         }
-
         if (file.Length == 0)
             return ApiResult<string>.Failure(new List<string>{ "الرجاء اختيار صورة." });
 
@@ -115,11 +103,7 @@ public class UserSettingsService : IUserSettingsService
 
     public async Task<ApiResult<string>> Deactivate()
     {
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        var user = await _userManager.GetUserAsync(claimsPrincipal);
+        var user = await _currentUser.GetUserAsync();
         if (user == null)
         {
             return ApiResult<string>.Failure(new List<string>()
@@ -131,28 +115,22 @@ public class UserSettingsService : IUserSettingsService
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
             return ApiResult<string>.Failure(result.Errors.Select(e => e.Description).ToList());
-        return ApiResult<string>.Success("");
         
-        // send email with deactivation message here. later
+        await _emailSender.DeactivateAccountAsync(user);
+        
+        return ApiResult<string>.Success("");
     }
 
-    public async Task<ApiResult<string>> Reactivate()
+    public async Task<ApiResult<string>> Reactivate(string email)
     {
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        
-        var user = await _userManager.GetUserAsync(claimsPrincipal);
-        if (user == null)
-            return ApiResult<string>.Failure(new List<string>
-                { "الشخص المطلوب غير موجود" });
-
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null) return ApiResult<string>.Failure(new List<string> { "لم نجد المستخدم المطلوب " });
         user.DeletedAt = null;
         user.Status = UserStatus.Active;
         await _context.SaveChangesAsync();
-        return ApiResult<string>.Success("");
         
-        // send email with activation message here. later
+        await _emailSender.ReactivateAccountAsync(user);
+        
+        return ApiResult<string>.Success("");
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace N_Tier.Application.Common.Email;
+﻿namespace Application_Layer.Common.Email;
 
 public class SmtpSettings
 {

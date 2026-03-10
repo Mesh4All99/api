@@ -1,4 +1,3 @@
-using Application_Layer.MappingProfile;
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.PlaceController;
 using Application_Layer.Models.SendDTO.PlaceController;
@@ -143,7 +142,7 @@ public class PlaceService : IPlaceService
             p.PlaceName,
             p.SubCategory.Category.CategoryName,
             p.Address,
-            ImageUrl = p.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
+            ImageUrl = p.Images.Select(x => x.ImageUrl).FirstOrDefault(),
             RatingCount = p.Rates.Count,
             AverageRating = p.Rates.Any() ? p.Rates.Average(r => r.RateValue) : 0,
             p.CreatedAt
@@ -222,7 +221,7 @@ public class PlaceService : IPlaceService
         var data = await _dbContext.Places
             .AsNoTracking()
             .Where(x => x.PlaceId == placeId)
-            .Select(x => new DetailsOfPlaceSectionDto()
+            .Select(x => new DetailsOfPlaceSectionDto
             {
                 Id = x.PlaceId,
                 Name = x.PlaceName,
@@ -238,7 +237,7 @@ public class PlaceService : IPlaceService
             .FirstOrDefaultAsync();
         if (data == null)
         {
-            return ApiResult<DetailsOfPlaceSectionDto>.Failure(new List<string>(){"لم يتم إجاد المحل المطلوب"});   
+            return ApiResult<DetailsOfPlaceSectionDto>.Failure(new List<string>{"لم يتم إجاد المحل المطلوب"});   
         }
         return ApiResult<DetailsOfPlaceSectionDto>.Success(data);
     }
@@ -259,7 +258,7 @@ public class PlaceService : IPlaceService
                 AverageRating = x.Rates.Any() ? x.Rates.Average(r => r.RateValue) : 0
             }).FirstOrDefaultAsync();
 
-        if (placeData == null) return ApiResult<PlaceRatesDto>.Failure(new List<string>(){"لم يتم إجاد التقيم المطلوب"});
+        if (placeData == null) return ApiResult<PlaceRatesDto>.Failure(new List<string>{"لم يتم إجاد التقيم المطلوب"});
 
         // الحصول على الملاحظات + معلومات كل مستخدم
         var notesQuery = _dbContext.Rates
