@@ -2,6 +2,7 @@ using Application_Layer.MappingProfile;
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.CategoryController;
 using Application_Layer.Models.SendDTO.CategoryController;
+using Ardalis.Result;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
@@ -9,65 +10,62 @@ namespace Application_Layer.Services.Impl;
 
 public class CategoryService(ApplicationDbContext context) : ICategoryService
 {
-    public async Task<List<SendCategoriesDto>> GetCategories()
+    public async Task<Result<List<SendCategoriesDto>>> GetCategories()
     {
         var result = await context.Categories.AsNoTracking().Select(x => x.MapToSendAllCategoriesDto()).ToListAsync();
-        return result;
+        return Result<List<SendCategoriesDto>>.Success(result);
     }
 
-    public async Task<ApiResult<SendCategoriesDto>> GetCategory(int id)
+    public async Task<Result<SendCategoriesDto>> GetCategory(int id)
     {
         var category = await context.Categories.FindAsync(id);
         if (category == null)
         {
-            return ApiResult<SendCategoriesDto>.Failure(new List<string> { "لم يتم إجاد الصنف المطلوب" });
+            return Result<SendCategoriesDto>.NotFound();
         }
-        return ApiResult<SendCategoriesDto>.Success(category.MapToSendAllCategoriesDto());
+        return Result<SendCategoriesDto>.Success(category.MapToSendAllCategoriesDto());
     }
 
-    public async Task<ApiResult<SendCategoriesDto>> AddCategory(AddCategoryModelDto model)
+    public async Task<Result<AddCategoryRequest>> AddCategory(AddCategoryRequest model)
     {
         if (context.Categories.Any(x => x.CategoryName == model.CategoryName))
-            return ApiResult<SendCategoriesDto>.Failure(new List<string>() { "الصنف موجود بالفعل" });
+            return Result<AddCategoryRequest>.Conflict("This category is already added.");
         context.Categories.Add(model.MapCategoryDtoToCategory());
-        if (await context.SaveChangesAsync() > 0)
-        {
-            await context.SaveChangesAsync();
-            return ApiResult<SendCategoriesDto>.Success(new SendCategoriesDto() { CategoryName = model.CategoryName });
-        }
-
-        return ApiResult<SendCategoriesDto>.Failure(new List<string>
-            { $"حدث خطاء لم نتمكن من إضافة الصنف: {model.CategoryName}" });
+        
+        if (await context.SaveChangesAsync() <= 0)
+            return Result<AddCategoryRequest>.Error("Could not save to database.");
+        
+        await context.SaveChangesAsync();
+        return Result<AddCategoryRequest>.Success(new AddCategoryRequest { CategoryName = model.CategoryName });
     }
 
-    public async Task<ApiResult<string>> EditCategory(int id, string newName)
+    public async Task<Result<string>> EditCategory(int id, string newName)
     {
         var result = await context.Categories.FindAsync(id);
         if (result == null)
         {
-            return ApiResult<string>.Failure(new List<string>() { "لم نتمكن من إجاد الصنف المطلوب" });
+            return Result<string>.NotFound();
         }
 
         if (context.Categories.Any(x => x.CategoryName == newName))
-            return ApiResult<string>.Failure(new List<string>() { "هذا الصنف موجود بالفعل" });
+            return Result<string>.Conflict("This category is already added.");
 
         result.CategoryName = newName;
         await context.SaveChangesAsync();
 
-        return ApiResult<string>.Success($"تم التعديل إلى {newName}");
+        return Result.Success();
     }
 
-    public async Task<ApiResult<string>> DeleteCategory(int id)
+    public async Task<Result<string>> DeleteCategory(int id)
     {
         var result = await context.Categories.FindAsync(id);
         if (result == null)
         {
-            return ApiResult<string>.Failure(new List<string> { "لم نتمكن من إجاد الصنف المطلوب" });
+            return Result<string>.NotFound();
         }
         context.Categories.Remove(result);
         await context.SaveChangesAsync();
 
-        return ApiResult<string>.Success("");
-
+        return Result.Success();
     }
 }

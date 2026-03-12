@@ -2,6 +2,7 @@ using Application_Layer.MappingProfile;
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.SendDTO.RateController;
+using Ardalis.Result;
 using Domain_Layer.Entities;
 using Domain_Layer.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,7 @@ namespace Application_Layer.Services.Impl;
 
 public class RateService(ApplicationDbContext context, ICurrentUserService currentUserService, IUrlProvider urlProvider) : IRateService
 {
-    public async Task<ApiResult<List<RateResponse>>> GetUserRates(string userId, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<RateResponse>>> GetUserRates(string userId, int pageNumber = 1, int pageSize = 10)
     {
         var rates = await context.Rates.Include(x => x.Place)
             .ThenInclude(x => x.User)
@@ -26,9 +27,9 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
                 CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
                 Note = x.Note
             }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-        return ApiResult<List<RateResponse>>.Success(rates);
+        return Result<List<RateResponse>>.Success(rates);
     }
-    public async Task<ApiResult<List<RateResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<RateResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
     {
         var user = await currentUserService.GetUserAsync();
         
@@ -49,48 +50,41 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
             CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
             Note = x.Note
         }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-        return ApiResult<List<RateResponse>>.Success(myRates);
+        return Result<List<RateResponse>>.Success(myRates);
 
     }
 
-    public async Task<ApiResult<RateResponse>> GetRate(string rateId)
+    public async Task<Result<RateResponse>> GetRate(string rateId)
     {
         var rate =  await context.Rates.Include(x => x.Place)
             .ThenInclude(x=> x.User)
             .Where(x=>x.User.Status == UserStatus.Active)
             .FirstOrDefaultAsync(x => x.RateId.ToString() == rateId);
-        if (rate == null) return ApiResult<RateResponse>.Failure(new List<string> { "لم يتم إجاد التقييم او ان حساب الشخص المطلوب معطل." });
+        if (rate == null) return Result<RateResponse>.NotFound();
         
-        return ApiResult<RateResponse>.Success(rate.MapToRateResponse());
+        return Result<RateResponse>.Success(rate.MapToRateResponse());
     }
-    public async Task<ApiResult<RateResponse>> AddRate(RateRequest model)
+    public async Task<Result<RateResponse>> AddRate(RateRequest model)
     {
-        var baseUrl = urlProvider.GetBaseUrl();
-        var user = await currentUserService.GetUserAsync();
-        
-        if (currentUserService.IsAuthenticatedAsync() == null)
+        if (!currentUserService.IsAuthenticatedAsync())
         {
-            return ApiResult<RateResponse>.Failure(new List<string>
-            {
-                "الرجاء تسجيل الدخول لكي يتسنى لك إضافة تقييم جديد",
-                $"تسجيل الدخول: {baseUrl}/login",
-                $"التسجيل: {baseUrl}/Register"
-            });
+            return Result<RateResponse>.Unauthorized();
         }
-
-        var places = context.Places
-            .Where(p => p.PlaceId == model.PlaceId);
-        if (!places.Any()) return ApiResult<RateResponse>.Failure(new List<string>{"لم يتم إجاد المحل بالاي دي المعطى."});
         
-           var userRates = context.Rates
-               .Where(x =>x.PlaceId == model.PlaceId)
-               .Where(p => p.UserId == user.Id);
-       if (userRates.Any())
+        var user = await currentUserService.GetUserAsync();
+
+        var placeExists = await context.Places.AnyAsync(p => p.PlaceId == model.PlaceId);
+        if (!placeExists) 
         {
-            return ApiResult<RateResponse>.Failure(new List<string>
-            {
-                "لقد قمت سابقاً بكتابة تقييم، الرجاء قم بتعديل التقييم السابق او قم بحذفه حتى يتسنى لك إضافة تقييم جديد."
-            });
+            return Result.NotFound("The requested place was not found.");
+        }
+        
+        var hasAlreadyRated = await context.Rates
+            .AnyAsync(x => x.PlaceId == model.PlaceId && x.UserId == user!.Id);
+
+        if (hasAlreadyRated)
+        {
+            return Result.Conflict("You have already rated this place. Please edit or delete your existing rate.");
         }
         context.Rates.Add(new Rate
          {
@@ -100,39 +94,52 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
              CreatedAt = DateTime.UtcNow,
              PlaceId = model.PlaceId,
          });
-         if (await context.SaveChangesAsync() <= 0)
-         {
-             return ApiResult<RateResponse>.Failure(new List<string>{"لم يتم حفظ التقييم. الرجاء المحاولة مرة اخرى. او تواصل مع الادارة."});
-         };
-         await context.SaveChangesAsync();
-         return ApiResult<RateResponse>.Success(new RateResponse
-         {
-             PlaceId = model.PlaceId,
-             RateValue = model.RateValue,
-             Note = model.Note,
-         });
+        var saveResult = await context.SaveChangesAsync() > 0;
+        if (!saveResult)
+        {
+            return Result.Error("An error occurred while saving your rating. Please try again later.");
+        }
+
+        return Result.Success(new RateResponse
+        {
+            PlaceId = model.PlaceId,
+            RateValue = model.RateValue,
+            Note = model.Note,
+        });
     }
-    public async Task<ApiResult<RateEditRequest>> EditRate(int rateId, RateEditRequest model)
+    public async Task<Result<RateEditRequest>> EditRate(int rateId, RateEditRequest model)
     {
         var rate = await context.Rates.FindAsync(rateId);
+    
         if (rate == null)
-            return ApiResult<RateEditRequest>.Failure(new List<string>{ $"لم يتم إجاد التقييم بـــID:{rateId}" });
+        {
+            return Result.NotFound($"Rate with ID {rateId} not found.");
+        }
+
         rate.Note = model.Note;
         rate.RateValue = model.RateValue;
-        if (await context.SaveChangesAsync() <= 0)
-            return ApiResult<RateEditRequest>.Failure(new List<string>{ "لم يتم حفظ التعديل، لايوجد تعديل لكي يحفظ." });
-        await context.SaveChangesAsync();
-        return ApiResult<RateEditRequest>.Success(model);
+        
+        
+        var changes = await context.SaveChangesAsync();
+    
+        if (changes <= 0)
+        {
+            return Result.Error("Could not save to database.");
+        }
+
+        return Result.Success(model);
     }
-    public async Task<ApiResult<string>> DeleteRate(int rateId)
+    public async Task<Result> DeleteRate(int rateId)
     {
         var rate = await context.Rates.FindAsync(rateId);
         if (rate == null)
-            return ApiResult<string>.Failure(new List<string>{ $"لم يتم إجاد التقييم بـــID:{rateId}" });
+            return Result.NotFound($"Rate with ID {rateId} not found.");
+        
+        
         context.Rates.Remove(rate);
         if (await context.SaveChangesAsync() <= 0)
-            return ApiResult<string>.Failure(new List<string> { "لم يتم الحذف" });
+            return Result.Error("Could not save to database.");
         await context.SaveChangesAsync();
-        return ApiResult<string>.Success($"ID: {rateId}");
+        return Result.Success();
     }
 }

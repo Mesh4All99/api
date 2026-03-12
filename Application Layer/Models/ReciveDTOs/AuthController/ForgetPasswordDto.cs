@@ -6,5 +6,5 @@ public record ForgetPasswordDto
 {
     [Required(ErrorMessage = "هذا الحقل لا يمكن ان يكون فارغاً.")]
     [EmailAddress(ErrorMessage = "الرجاء إدخال بريد إلكتروني صحيح")]
-    public string? Email { get; set; }
+    public string Email { get; set; } = null!;
 }

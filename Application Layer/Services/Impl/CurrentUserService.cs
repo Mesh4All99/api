@@ -5,40 +5,32 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Application_Layer.Services.Impl;
 
-public class CurrentUserService : ICurrentUserService
+public class CurrentUserService(IHttpContextAccessor contextAccessor, UserManager<User> userManager)
+    : ICurrentUserService
 {
-    private readonly IHttpContextAccessor _contextAccessor;
-    private readonly UserManager<User> _userManager;
-
-    public CurrentUserService(IHttpContextAccessor contextAccessor, UserManager<User> userManager)
-    {
-        _contextAccessor = contextAccessor;
-        _userManager = userManager;
-    }
-
     public async Task<User?> GetUserAsync()
     {
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
+        var claimsPrincipal = contextAccessor.HttpContext?.User;
 
         if (claimsPrincipal == null)
             return null;
 
-        return await _userManager.GetUserAsync(claimsPrincipal);
+        return await userManager.GetUserAsync(claimsPrincipal);
     }
 
     public string? GetUserId()
     {
-        return _contextAccessor.HttpContext?
+        return contextAccessor.HttpContext?
             .User?
             .FindFirst(ClaimTypes.NameIdentifier)?
             .Value;
     }
 
-    public bool? IsAuthenticatedAsync()
+    public bool IsAuthenticatedAsync()
     {
-        var claimPrincipals =_contextAccessor.HttpContext;
-        if (claimPrincipals == null) return null;
+        var claimPrincipals =contextAccessor.HttpContext;
+        if (claimPrincipals == null) return false;
         var user = claimPrincipals.User;
-        return user.Identity?.IsAuthenticated;
+        return user.Identity!.IsAuthenticated;
     }
 }

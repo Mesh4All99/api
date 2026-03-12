@@ -1,5 +1,8 @@
 using Application_Layer.Models.ReciveDTOs.RateController;
+using Application_Layer.Models.SendDTO.RateController;
 using Application_Layer.Services;
+using Ardalis.Result;
+using Ardalis.Result.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,50 +12,57 @@ namespace WebAPI.Controllers;
 [Route("[controller]")]
 public class RatesController(IRateService rateService) : ControllerBase
 {
+    [TranslateResultToActionResult]
     [HttpGet("GetUserRates")]
-    public async Task<IActionResult> GetAllRates(string userId, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<RateResponse>>> GetAllRates(string userId, int pageNumber = 1, int pageSize = 10)
     {
-        var result = await rateService.GetUserRates(userId,pageNumber,pageSize);
-        if (!result.Succeeded) return BadRequest(result.Errors);
-        return Ok(result);
+        return await rateService.GetUserRates(userId,pageNumber,pageSize);
+        
     }
+    
+    
+    [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
     [HttpGet("GetMyRates")]
-    public async Task<IActionResult> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<RateResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
     {
-        var result = await rateService.GetMyRates(placeId,pageNumber,pageSize);
-        if (!result.Succeeded) return BadRequest(result.Errors);
-        return Ok(result);
+        return await rateService.GetMyRates(placeId,pageNumber,pageSize);
+        
     }
+    
+    
+    [TranslateResultToActionResult]
     [HttpGet("GetRate/{rateId}")]
-    public async Task<IActionResult> GetRate(string rateId)
+    public async Task<Result<RateResponse>> GetRate(string rateId)
     {
-        var result = await rateService.GetRate(rateId);
-        if (!result.Succeeded) return BadRequest(result.Errors);
-        return Ok(result);
+        return await rateService.GetRate(rateId);
     }
+    
+    
+    [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
     [HttpPost("AddRate")]
-    public async Task<IActionResult> AddRate([FromBody]RateRequest model)
+    public async Task<Result<RateResponse>> AddRate([FromBody]RateRequest model)
     {
-        var result = await rateService.AddRate(model);
-        if(!result.Succeeded) return BadRequest(result.Errors);
-        return StatusCode(201);
+        return await rateService.AddRate(model);
     }
+    
+    
+    [TranslateResultToActionResult]
     [Authorize(Roles = "User,Admin")]
     [HttpPatch("UpdateRate/{rateId}")]
-    public async Task<IActionResult> EditRate(int rateId, RateEditRequest model)
+    public async Task<Result<RateEditRequest>> EditRate(int rateId, RateEditRequest model)
     {
-        var result = await rateService.EditRate(rateId, model);
-        if(!result.Succeeded)return  BadRequest(result.Errors);
-        return Ok(model);
+        return await rateService.EditRate(rateId, model);
     }
+    
+    
+    [TranslateResultToActionResult]
     [Authorize(Roles = "User,Admin")]
     [HttpDelete("DeleteRate/{rateId}")]
-    public async Task<IActionResult> DeleteRate(int rateId)
+    public async Task<Result> DeleteRate(int rateId)
     {
-        var result = await rateService.DeleteRate(rateId);
-        if(!result.Succeeded) return BadRequest(result.Errors);
-        return NoContent();
+        return await rateService.DeleteRate(rateId);
+        
     }
 }

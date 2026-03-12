@@ -1,23 +1,25 @@
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.PlaceController;
 using Application_Layer.Models.SendDTO.PlaceController;
+using Ardalis.Result;
 using Domain_Layer.Enums;
 
 namespace Application_Layer.Services;
 
 public interface IPlaceService
 {
-    Task<ApiResult<List<MainPage>>> SearchPlaces(string searchQuery);
+    Task<Result<List<MainPage>>> SearchPlaces(string searchQuery);
     
-    Task<ApiResult<List<MainPage>>> RecommendedPlacesAsync(string? categoryName, int pageNumber, int pageSize);
+    Task<Result<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId);
     
-    Task<ApiResult<List<MainPage>>> HighestRatingPlacesAsync(string? categoryName,int pageNumber, int pageSize);
+    Task<Result<List<MainPage>>> RecommendedPlacesAsync(string? categoryName, int pageNumber, int pageSize);
     
-    Task<ApiResult<List<MainPage>>> NewestPlacesAsync(string? categoryName,int pageNumber, int pageSize);
+    Task<Result<List<MainPage>>> HighestRatingPlacesAsync(string? categoryName, int pageNumber, int pageSize);
     
-    Task<ApiResult<List<CategoryPageDTO>>> GetCategoryPlaces(CategoriesPageRequest model);
+    Task<Result<List<MainPage>>> NewestPlacesAsync(string? categoryName,int pageNumber, int pageSize);
     
-    Task<ApiResult<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId);
+    Task<Result<List<CategoryPageDto>>> GetCategoryPlaces(CategoriesPageRequest model);
     
-    Task<ApiResult<PlaceRatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int page, int pageSize);
+    
+    Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int pageNumber, int pageSize);
 }

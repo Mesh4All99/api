@@ -1,11 +1,11 @@
-using Application_Layer.Models;
 using Application_Layer.Models.SendDTO.FavouriteController;
+using Ardalis.Result;
 
 namespace Application_Layer.Services;
 
 public interface IFavouriteService
 {
-    Task<ApiResult<List<UserFavourites>>> GetFavourites(int pageNumber, int pageSize);
-    Task<ApiResult<string>> AddToFavourite(int placeId);
-    Task<ApiResult<string>> RemoveFromFavourite(int placeId);
+    Task<Result<List<UserFavourites>>> GetFavourites(int pageNumber, int pageSize);
+    Task<Result> AddToFavourite(int placeId);
+    Task<Result<string>> RemoveFromFavourite(int placeId);
 }

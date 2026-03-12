@@ -1,25 +1,21 @@
-using Application_Layer.Models;
 using Application_Layer.Models.SendDTO.FavouriteController;
+using Ardalis.Result;
 using Domain_Layer.Entities;
 using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services.Impl;
 
-public class FavouriteService(IHttpContextAccessor contextAccessor, UserManager<User> userManager, ApplicationDbContext context, ICurrentUserService currentUser) :IFavouriteService
+public class FavouriteService(ApplicationDbContext context, ICurrentUserService currentUser) :IFavouriteService
 {
-    public async Task<ApiResult<List<UserFavourites>>> GetFavourites(int pageNumber, int pageSize)
+    public async Task<Result<List<UserFavourites>>> GetFavourites(int pageNumber, int pageSize)
     {
         var user = await currentUser.GetUserAsync();
-        if (user == null)
-            return ApiResult<List<UserFavourites>>.Failure(new List<string>
-                { "الرجاء تسجيل الدخول لكي تتمكن من روية المفضلة." });
+        if (user == null) return Result<List<UserFavourites>>.Unauthorized("Authentication required.");
         if (user.Status == UserStatus.PendingDeletion)
         {
-            return ApiResult<List<UserFavourites>>.Failure(new List<string> {"لايمكنك روية المفضلة إلا بعد إعادة تنشيط الحساب"});
+            return Result<List<UserFavourites>>.Forbidden("Account is deactivated. Reactivate to view favorites.");
         }
         var places = await context.Favourites
             .Where(x => x.UserId == user.Id)
@@ -31,49 +27,58 @@ public class FavouriteService(IHttpContextAccessor contextAccessor, UserManager<
                 City = x.Place.City,
                 Location = x.Place.Address!,
                 FavouritedAt = x.FavouritedAt,
-            }).Take((pageNumber - 1) * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
+            }).Skip((pageNumber - 1) * pageSize).Take(pageSize).AsNoTracking().ToListAsync();
         
-        return ApiResult<List<UserFavourites>>.Success(places);
+        return Result<List<UserFavourites>>.Success(places);
     }
 
-    public async Task<ApiResult<string>> AddToFavourite(int placeId)
+    public async Task<Result> AddToFavourite(int placeId)
     {
         var user = await currentUser.GetUserAsync();
-        if (user == null)  return ApiResult<string>.Failure(new List<string>
-            { "الشخص المطلوب غير موجود" });
-        var place = context.Places.FirstOrDefault(x => x.PlaceId == placeId);
-        var favourite = context.Favourites.Where(x =>x.UserId == user.Id)
-            .FirstOrDefault(x => x.PlaceId == placeId);
-        
-        if (place == null) return ApiResult<string>.Failure(new List<string> { "لم يتم إجاد المحل" });
+        if (user == null) return Result.Unauthorized();
+    
+        var placeExists = await context.Places.AnyAsync(x => x.PlaceId == placeId);
+        if (!placeExists) 
+            return Result.NotFound("The requested place was not found.");
 
-        if (favourite != null) return ApiResult<string>.Failure(new List<string> { "هذا المحل مضاف بالفعل!" });
-        context.Favourites.Add(new Favourite
+        var isAlreadyFavourite = await context.Favourites
+            .AnyAsync(x => x.UserId == user.Id && x.PlaceId == placeId);
+
+        if (isAlreadyFavourite) 
+            return Result.Conflict("This place is already in your favourites.");
+
+        var newFavourite = new Favourite
         {
             PlaceId = placeId,
             UserId = user.Id,
-            FavouritedAt = DateTime.UtcNow,
-            User =  user,
-            Place = place
-        });
-        if (await context.SaveChangesAsync() <= 0)
-            return ApiResult<string>.Failure(new List<string> { "لم يتم إضافة المحل للمفضلة" });
-        return ApiResult<string>.Success("");
+            FavouritedAt = DateTime.UtcNow
+        };
+    
+        context.Favourites.Add(newFavourite);
+    
+        if (await context.SaveChangesAsync() > 0)
+        {
+            return Result.Success(); 
+        }
+
+        return Result.Error("An error occurred while adding to favourites.");
     }
 
-    public async Task<ApiResult<string>> RemoveFromFavourite(int placeId)
+    public async Task<Result<string>> RemoveFromFavourite(int placeId)
     {
         var user = await currentUser.GetUserAsync();
-        if (user == null)  return ApiResult<string>.Failure(new List<string>
-            { "الشخص المطلوب غير موجود" });
+        if (user == null) return Result<string>.Unauthorized("Authentication required.");
+        
         var place = await context.Favourites.Where(x => x.PlaceId == placeId)
             .FirstOrDefaultAsync(x => x.UserId == user.Id);
-        if (place == null) return ApiResult<string>.Failure(new List<string> { "لم يتم إجاد المحل إما ان المحل نفسه قد حذف او انك حذفت المحل من المفضلة بالفعل!" });
+        
+        if (place == null) 
+            return Result.NotFound("The requested place was not found.");
         
         context.Favourites.Remove(place);
         
         if (await context.SaveChangesAsync() <= 0)
-            return ApiResult<string>.Failure(new List<string> { "لم يتم حذف المحل للمفضلة" });
-        return ApiResult<string>.Success("");
+            return Result<string>.Error("Could not save to database.");
+        return Result<string>.Success("Deleted from favourites successfully");
     }
 }

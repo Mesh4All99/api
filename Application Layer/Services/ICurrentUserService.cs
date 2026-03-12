@@ -6,5 +6,5 @@ public interface ICurrentUserService
 {
     Task<User?> GetUserAsync();
     string? GetUserId();
-    bool? IsAuthenticatedAsync();
+    bool IsAuthenticatedAsync();
 }

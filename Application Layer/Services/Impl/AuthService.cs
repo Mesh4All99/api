@@ -1,7 +1,7 @@
 using Application_Layer.Helper;
-using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.AuthController;
 using Application_Layer.Models.SendDTO;
+using Ardalis.Result;
 using Domain_Layer.Entities;
 using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -30,13 +30,14 @@ public class AuthService : IAuthService
         _urlProvider = urlProvider;
         _emailSender = emailSender;
     }
-    public async Task<ApiResult<IdentityResult>> CreateUserAsync(RegisterDTO user)
+    public async Task<Result> CreateUserAsync(RegisterDto user)
     {
         var baseUrl = _urlProvider.GetBaseUrl();
         
         // Getting RoleName
         var roleName = user.UserType.ToString();
-        var role = await _roleManager.Roles.FirstAsync(r => r.Name == roleName);
+        var role = await _roleManager.Roles.FirstOrDefaultAsync(r => r.Name == roleName);
+        if(role == null) return Result.Error("Invalid user type provided.");
         var roleId = role.Id;
         
         // Creating User
@@ -49,49 +50,44 @@ public class AuthService : IAuthService
             Status = UserStatus.Active,
             DeviceToken = user.DeviceToken
         };
-        // Validating user Result
+        
         var result = await _userManager.CreateAsync(createdUser, user.Password);
-        if (!result.Succeeded) return ApiResult<IdentityResult>
-            .Failure(new List<string>{result.Errors.First().Description});
+        if (!result.Succeeded) 
+            return Result.Invalid(result.Errors.Select(e => new ValidationError(e.Description)).ToList());
         
-        var roleResult = await _userManager.AddToRoleAsync(createdUser, roleName);
-
-        if (!roleResult.Succeeded) return ApiResult<IdentityResult>.Failure(new List<string>{result.Errors.First().Description});
-        
+        await _userManager.AddToRoleAsync(createdUser, roleName);
         await _emailSender.SendConfirmationEmailAsync(createdUser);
         
-        return ApiResult<IdentityResult>.Success(result);
+        return Result.Success();
     }
 
-    public async Task<ApiResult<TokenDto>> LoginAsync(LoginDto model)
+    public async Task<Result<TokenDto>> LoginAsync(LoginDto model)
     {
-
-        var baseUrl = _urlProvider.GetBaseUrl();
+        var user = await _userManager.Users
+            .Include(r => r.Role)
+            .FirstOrDefaultAsync(x => x.Email == model.Email);
         
-        var user = await _userManager.Users.Include(r => r.Role).FirstOrDefaultAsync(x => x.Email == model.Email);
-        if (user == null) return ApiResult<TokenDto>.Failure(new List<string>{"لم يتم إجاد المستخدم"});
-        var verified = await _userManager.CheckPasswordAsync(user, model.Password);
-        if (!verified) return ApiResult<TokenDto>.Failure(new List<string> { "أسم المستخدم او كلمة المرور خاطئة" });
-        
-        var confirmed = await _userManager.IsEmailConfirmedAsync(user);
-        if (!confirmed)
+        if (user == null || !await _userManager.CheckPasswordAsync(user, model.Password))
         {
-            return ApiResult<TokenDto>.Failure(new List<string> { "يرجى تأكيد البريد الإلكتروني، ثم عاود مجدداً" });
+            return Result.Unauthorized("Invalid email or password.");
+        }
+        
+        if (!await _userManager.IsEmailConfirmedAsync(user))
+        {
+            return Result.Forbidden("Your email is not confirmed. Please check your inbox.");
         }
         
         if (user.Status == UserStatus.PendingDeletion)
         {
-            return ApiResult<TokenDto>.Failure(new List<string>
-            {
-                "لقد قمت بتعطيل حسابك سابقاً. أذا اردت إعادة تنشيك حسابك الرجاء قم بزيارة الرابط التالي",
-                $"{baseUrl}/UserSettings/Reactivate"
-            });
+            var baseUrl = _urlProvider.GetBaseUrl();
+            return Result.Forbidden($"Account is deactivated. To reactivate, visit: {baseUrl}/UserSettings/Reactivate");
         }
+        
         var token = JwtHelper.AccessToken(user, _conf);
         
         var refreshExpire = DateTime.UtcNow.AddDays(7);
         
-        var refreshToken = new RefreshTokenEntity()
+        var refreshToken = new RefreshTokenEntity
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
@@ -100,74 +96,116 @@ public class AuthService : IAuthService
         };
         _context.RefreshTokens.Add(refreshToken);
         await _context.SaveChangesAsync();
-        return ApiResult<TokenDto>.Success(new TokenDto {AccessToken =  token.AccessToken, AccessTokenExpiresInSec = token.ExpiresIn, RefreshToken = refreshToken.Token, RefreshTokenExpiresDateTime = refreshExpire});
+        
+        return Result.Success(new TokenDto 
+        {
+            RoleName = user.Role.Name!,
+            AccessToken = token.AccessToken, 
+            AccessTokenExpiresInSec = token.ExpiresIn, 
+            RefreshToken = refreshToken.Token, 
+            RefreshTokenExpiresDateTime = refreshExpire
+        });
     }
 
-    public async Task<ApiResult<TokenDto>> RefreshToken(string refreshToken)
+    public async Task<Result<TokenDto>> RefreshToken(string refreshToken)
     {
-        RefreshTokenEntity? refreshTokens = await _context.RefreshTokens
+        var storedToken = await _context.RefreshTokens
             .Include(r => r.User)
             .ThenInclude(r => r.Role)
             .FirstOrDefaultAsync(x => x.Token == refreshToken);
-        if (refreshTokens is null || refreshTokens.ExpiresOnUtc <= DateTime.UtcNow)
+        
+        if (storedToken is null || storedToken.ExpiresOnUtc <= DateTime.UtcNow)
         {
-            return ApiResult<TokenDto>.Failure(new List<string> { "لقد انتهت مدة صلاحية التوكين" });
+            return Result.Unauthorized("Session expired. Please login again.");
         }
 
-        var token = JwtHelper.AccessToken(refreshTokens.User, _conf);
-        refreshTokens.Token = new JwtHelper().RefreshToken();
+        var token = JwtHelper.AccessToken(storedToken.User, _conf);
+        storedToken.Token = new JwtHelper().RefreshToken();
         var refreshExpire = DateTime.UtcNow.AddDays(7);
-        refreshTokens.ExpiresOnUtc = refreshExpire;
+        storedToken.ExpiresOnUtc = refreshExpire;
 
         await _context.SaveChangesAsync();
-        return ApiResult<TokenDto>.Success(new TokenDto
-            { AccessToken = token.AccessToken, AccessTokenExpiresInSec = token.ExpiresIn,RefreshToken = refreshTokens.Token,RefreshTokenExpiresDateTime = refreshExpire});
+        return Result<TokenDto>.Success(new TokenDto
+        {
+            RoleName = storedToken.User.Role.Name!,
+            AccessToken = token.AccessToken,
+            AccessTokenExpiresInSec = token.ExpiresIn,
+            RefreshToken = storedToken.Token,
+            RefreshTokenExpiresDateTime = refreshExpire
+        });
     }
 
     // طلب نسيت كلمة المرور إلى الايميل
-    public async Task<ApiResult<string>> ForgetPasswordAsync(ForgetPasswordDto model)
+    public async Task<Result> ForgetPasswordAsync(ForgetPasswordDto model)
     {
-        var user = await _userManager.FindByEmailAsync(model.Email!);
-        if (user == null) return ApiResult<string>.Failure(new List<string>{ "لم يتم إجاد المستخدم المطلوب" });
+        var user = await _userManager.FindByEmailAsync(model.Email);
 
+        if (user == null) 
+        {
+            return Result.Success(); 
+        }
         await _emailSender.SendForgotPasswordEmailAsync(user);
-        return ApiResult<string>.Success("");
+    
+        return Result.Success();
     }
     // إعادة تعين كلمة المرور من الطلب بالايميل.
-    public async Task<ApiResult<IdentityResult>> ResetPasswordAsync(PasswordResetDto model)
+    public async Task<Result> ResetPasswordAsync(PasswordResetDto model)
     {
         var user = await _userManager.FindByEmailAsync(model.Email!);
-        if (user == null) return ApiResult<IdentityResult>.Failure(new List<string>{"لم يتم إجاد المستخدم المطلوب" });
-        var result = await _userManager.ResetPasswordAsync(user,model.Token!, model.Password!);
-        return ApiResult<IdentityResult>.Success(result);
+
+        if (user == null)
+            return Result.NotFound("The user account associated with this email was not found.");
+
+        var result = await _userManager.ResetPasswordAsync(user, model.Token!, model.Password!);
+
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors.Select(e => new ValidationError(e.Description)).ToList();
+            return Result.Invalid(errors);
+        }
+
+        return Result.Success();
     }
 
-    public async Task<ApiResult<bool>> IsEmailVerified(isEmailVerifiedDto model)
-    {
-        var user = await _userManager.FindByEmailAsync(model.email);
-        if (user == null) return ApiResult<bool>.Failure(new List<string> { "المستخدم غير موجود" });
-        var result = await _userManager.IsEmailConfirmedAsync(user!);
-        return ApiResult<bool>.Success(result);
-    }
-    public async Task<ApiResult<IdentityResult>> EmailConfirm(string email, string token)
+    public async Task<Result<bool>> IsEmailVerified(string email)
     {
         var user = await _userManager.FindByEmailAsync(email);
-        if (user == null) return ApiResult<IdentityResult>.Failure(new List<string>{"لم نتمكن من إجاد المستخدم"});
+        if(user == null) return Result.NotFound("The user account associated with this email was not found.");
+        
+        var result = await _userManager.IsEmailConfirmedAsync(user);
+        return Result<bool>.Success(result);
+    }
+    public async Task<Result> EmailConfirm(string email, string token)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null) return Result.NotFound("The user account associated with this email was not found.");
+        
+        if (user.EmailConfirmed)
+            return Result.Success();
+        
         var result = await _userManager.ConfirmEmailAsync(user, token);
-        if (!result.Succeeded) return ApiResult<IdentityResult>.Failure(new List<string>{"عملية التحقق لم تتم" });
-        return ApiResult<IdentityResult>.Success(result);
+    
+        if (!result.Succeeded)
+        {
+            return Result.Invalid(new ValidationError("The confirmation link is invalid or has expired."));
+        }
+        return Result.Success();
     }
 
-    public async Task<ApiResult<string>> ResendEmailConfirmation(string email)
+    public async Task<Result> ResendEmailConfirmation(string email)
     {
         var user = await _userManager.FindByEmailAsync(email);
-        if (user == null) return ApiResult<string>.Failure(new List<string> {"لم يتم إجاد المستخدم المطلوب بالاي دي المعطى"});
+  
+        if (user == null) 
+            return Result.Success(); 
 
         if (user.EmailConfirmed)
         {
-            return ApiResult<string>.Failure(new List<string> { "هذا الحساب قد تم تفعيله." });
+            return Result.Conflict("This account is already verified.");
         }
+
         await _emailSender.SendConfirmationEmailAsync(user);
-        return ApiResult<string>.Success("تم إرسال الطلب.");
+    
+        return Result.Success();
     }
 }

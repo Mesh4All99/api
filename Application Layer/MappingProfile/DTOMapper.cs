@@ -17,7 +17,7 @@ public static class DtoMapper
         };
     }
 
-    public static Category MapCategoryDtoToCategory(this AddCategoryModelDto model)
+    public static Category MapCategoryDtoToCategory(this AddCategoryRequest model)
     {
         return new Category()
         {

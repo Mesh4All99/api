@@ -1,24 +1,19 @@
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.PlaceController;
 using Application_Layer.Models.SendDTO.PlaceController;
+using Ardalis.Result;
 using Domain_Layer.Enums;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services.Impl;
 
-public class PlaceService : IPlaceService
+public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
 {
-    private readonly ApplicationDbContext _dbContext;
-
-    public PlaceService(ApplicationDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
     // بحث عن محل
-    public async Task<ApiResult<List<MainPage>>> SearchPlaces(string searchQuery)
+    public async Task<Result<List<MainPage>>> SearchPlaces(string searchQuery)
     {
-        var query = await _dbContext.Places
+        var query = await dbContext.Places
             .Where(x => x.State == PlaceStatus.Active)
             .Where(x => x.PlaceName.ToLower().Trim().Contains(searchQuery.ToLower().Trim()))
             .Select(x => new MainPage
@@ -35,15 +30,15 @@ public class PlaceService : IPlaceService
             .AsNoTracking()
             .AsSplitQuery()
             .ToListAsync();
-        return ApiResult<List<MainPage>>.Success(query);
+        return Result<List<MainPage>>.Success(query);
     }
 
-    public async Task<ApiResult<List<MainPage>>> RecommendedPlacesAsync(string? categoryName,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<MainPage>>> RecommendedPlacesAsync(string? categoryName, int pageNumber, int pageSize)
     {
         int minReviews = 5;
         double defaultRating = 3.0;
 
-        var mainQuery = _dbContext.Places
+        var mainQuery = dbContext.Places
             .AsNoTracking()
             .Where(p => p.State == PlaceStatus.Active);
 
@@ -82,13 +77,13 @@ public class PlaceService : IPlaceService
                 AverageRating = x.AverageRating.ToString("F1"),
                 TotalReviews = x.RatingCount,
             }).ToListAsync();
-        return ApiResult<List<MainPage>>.Success(final);
+        return Result<List<MainPage>>.Success(final);
     }
 
     // الأعلى تقيماً
-    public async Task<ApiResult<List<MainPage>>> HighestRatingPlacesAsync(string? categoryName, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<MainPage>>> HighestRatingPlacesAsync(string? categoryName, int pageNumber = 1, int pageSize = 10)
     {
-        var mainQuery = _dbContext.Places
+        var mainQuery = dbContext.Places
             .AsNoTracking()
             .Where(p => p.State == PlaceStatus.Active);
 
@@ -108,7 +103,7 @@ public class PlaceService : IPlaceService
             AverageRating = p.Rates.Any() ? p.Rates.Average(r => r.RateValue) : 0,
             p.CreatedAt
         });
-        return ApiResult<List<MainPage>>.Success(await secondQuery
+        return Result<List<MainPage>>.Success(await secondQuery
             .OrderByDescending(x=>x.AverageRating)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
@@ -125,9 +120,9 @@ public class PlaceService : IPlaceService
     }
 
     // المحلات الاجدد
-    public async Task<ApiResult<List<MainPage>>> NewestPlacesAsync(string? categoryName,int pageNumber, int pageSize)
+    public async Task<Result<List<MainPage>>> NewestPlacesAsync(string? categoryName, int pageNumber, int pageSize)
     {
-        var mainQuery = _dbContext.Places
+        var mainQuery = dbContext.Places
             .AsNoTracking()
             .Where(p => p.State == PlaceStatus.Active);
 
@@ -147,7 +142,7 @@ public class PlaceService : IPlaceService
             AverageRating = p.Rates.Any() ? p.Rates.Average(r => r.RateValue) : 0,
             p.CreatedAt
         });
-        return ApiResult<List<MainPage>>.Success(await secondQuery
+        return Result<List<MainPage>>.Success(await secondQuery
             .OrderByDescending(x=>x.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
@@ -163,9 +158,9 @@ public class PlaceService : IPlaceService
             }).ToListAsync());
     }
     // الحصول على محلات فئة معينة بالإضافة إلى القدرة على فلترة المحلات عن طريق الفئات الخاصة + فلاتر عامة.
-    public async Task<ApiResult<List<CategoryPageDTO>>> GetCategoryPlaces(CategoriesPageRequest model)
+    public async Task<Result<List<CategoryPageDto>>> GetCategoryPlaces(CategoriesPageRequest model)
     {
-        var mainRequest = _dbContext.Places
+        var mainRequest = dbContext.Places
             .Where(x => x.State == PlaceStatus.Active)
             .Select(n => new
             {
@@ -175,7 +170,7 @@ public class PlaceService : IPlaceService
                 n.CreatedAt,
                 AverageRating = n.Rates.Average(r => r.RateValue),
                 TotalReviews = n.Rates.Count,
-                ImageUrl = n.Images!.Any() ? n.Images!.Select(x => x.ImageUrl).ToList() : new List<string>(),
+                ImageUrl = n.Images.Any() ? n.Images!.Select(x => x.ImageUrl).ToList() : new List<string>(),
                 n.SubCategory,
                 n.SubCategory.Category,
             }).AsQueryable();
@@ -202,7 +197,7 @@ public class PlaceService : IPlaceService
         };
 
         var getPlaces = await filterPlaces
-            .Select(o => new CategoryPageDTO
+            .Select(o => new CategoryPageDto
             {
                 Id = o.Id,
                 Name = o.Name,
@@ -210,15 +205,14 @@ public class PlaceService : IPlaceService
                 AverageRating = o.AverageRating,
                 TotalReviews = o.TotalReviews,
                 ImageUrl = o.ImageUrl
-            }).AsNoTracking().AsSplitQuery().ToListAsync();
-        getPlaces = getPlaces.Skip((model.PageNumber -1) * model.PageNumber).Take(model.PageSize).ToList();
+            }).AsNoTracking().Skip((model.PageNumber -1) * model.PageNumber).Take(model.PageSize).ToListAsync();
         
-        return  ApiResult<List<CategoryPageDTO>>.Success(getPlaces);
+        return  Result<List<CategoryPageDto>>.Success(getPlaces);
     }
     
-    public async Task<ApiResult<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId)
+    public async Task<Result<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId)
     {
-        var data = await _dbContext.Places
+        var data = await dbContext.Places
             .AsNoTracking()
             .Where(x => x.PlaceId == placeId)
             .Select(x => new DetailsOfPlaceSectionDto
@@ -237,15 +231,15 @@ public class PlaceService : IPlaceService
             .FirstOrDefaultAsync();
         if (data == null)
         {
-            return ApiResult<DetailsOfPlaceSectionDto>.Failure(new List<string>{"لم يتم إجاد المحل المطلوب"});   
+            return Result<DetailsOfPlaceSectionDto>.NotFound();
         }
-        return ApiResult<DetailsOfPlaceSectionDto>.Success(data);
+        return Result<DetailsOfPlaceSectionDto>.Success(data);
     }
 
-    public async Task<ApiResult<PlaceRatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int page = 1, int pageSize = 10)
+    public async Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int pageNumber = 1, int pageSize = 10)
     {
         // حساب عدد كل نجمة
-        var placeData = await _dbContext.Places
+        var ratesData = await dbContext.Places
             .Where(r => r.PlaceId == placeId)
             .Select(x => new
             {
@@ -258,47 +252,50 @@ public class PlaceService : IPlaceService
                 AverageRating = x.Rates.Any() ? x.Rates.Average(r => r.RateValue) : 0
             }).FirstOrDefaultAsync();
 
-        if (placeData == null) return ApiResult<PlaceRatesDto>.Failure(new List<string>{"لم يتم إجاد التقيم المطلوب"});
+        if (ratesData == null) return Result<PlaceRatesDto>.NotFound();
 
-        // الحصول على الملاحظات + معلومات كل مستخدم
-        var notesQuery = _dbContext.Rates
+        
+        // الحصول على التقييمات + معلومات كل مستخدم
+        var ratesQuery = dbContext.Rates
             .Include(x => x.User)
             .Where(r => r.PlaceId == placeId && !string.IsNullOrWhiteSpace(r.Note));
         
-        notesQuery = filter switch
+        // فلتر الملاحظات
+        ratesQuery = filter switch
         {
-            CommentFilter.HighestRating => notesQuery.OrderByDescending(r => r.RateValue),
-            CommentFilter.LowestRating => notesQuery.OrderBy(r => r.RateValue),
-            CommentFilter.Earliest => notesQuery.OrderBy(r => r.CreatedAt),
-            CommentFilter.Latest => notesQuery.OrderByDescending(r => r.CreatedAt),
-            _ => notesQuery.OrderByDescending(r => r.CreatedAt)
+            CommentFilter.HighestRating => ratesQuery.OrderByDescending(r => r.RateValue),
+            CommentFilter.LowestRating => ratesQuery.OrderBy(r => r.RateValue),
+            CommentFilter.Earliest => ratesQuery.OrderBy(r => r.CreatedAt),
+            CommentFilter.Newest => ratesQuery.OrderByDescending(r => r.CreatedAt),
+            _ => ratesQuery.OrderByDescending(r => r.CreatedAt)
         };
-
-        var notesList = await notesQuery
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
-        
-        return ApiResult<PlaceRatesDto>.Success(new PlaceRatesDto
+            
+            var pagedNotes = await ratesQuery
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .Select(r => new UserRate
+                {
+                    UserName = r.User.UserName!,
+                    Rate = r.RateValue,
+                    Note = r.Note,
+                    CreatedAt = r.CreatedAt,
+                    UserImage = r.User.Avatar!
+                })
+                .ToListAsync();
+       
+        return Result<PlaceRatesDto>.Success(new PlaceRatesDto
         {
-            AverageRating = placeData.AverageRating,
-            NotesCount = placeData.TotalNotes,
+            AverageRating = ratesData.AverageRating,
+            NotesCount = ratesData.TotalNotes,
             OneToFiveRating = new OneToFiveRating
             {
-                FiveStar = placeData.FiveStar,
-                FourStar = placeData.FourStar,
-                ThreeStar = placeData.ThreeStar,
-                TwoStar = placeData.TwoStar,
-                OneStar = placeData.OneStar
+                FiveStar = ratesData.FiveStar,
+                FourStar = ratesData.FourStar,
+                ThreeStar = ratesData.ThreeStar,
+                TwoStar = ratesData.TwoStar,
+                OneStar = ratesData.OneStar
             },
-            Rates = notesList.Select(r => new UserRate()
-            {
-                UserName = r.User.UserName!,
-                Rate = r.RateValue,
-                Note =  r.Note,
-                CreatedAt =  r.CreatedAt,
-                UserImage = r.User.Avatar!
-            }).ToList(),
+            Rates = pagedNotes,
         });
     }
 }

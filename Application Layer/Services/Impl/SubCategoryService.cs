@@ -1,6 +1,6 @@
-using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.SubcategoryController;
 using Application_Layer.Models.SendDTO.subcategory;
+using Ardalis.Result;
 using Domain_Layer.Entities;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
@@ -9,7 +9,7 @@ namespace Application_Layer.Services.Impl;
 
 public class SubCategoryService(ApplicationDbContext context) : ISubCategoryService
 {
-    public async Task<ApiResult<List<CategorySubCategoryResponse>>> GetAllCategoriesWithSubCategories(int pageNumber, int pageSize)
+    public async Task<Result<List<CategorySubCategoryResponse>>> GetAllCategoriesWithSubCategories(int pageNumber, int pageSize)
     {
         var result = await context.Categories.AsNoTracking()
             .Include(x => x.SubCategories)
@@ -23,10 +23,10 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
                     SubCategoryName = x.Name
                 }).ToList()
             }).Skip((pageNumber - 1) * pageSize).Take(pageSize).AsSplitQuery().ToListAsync();
-        return ApiResult<List<CategorySubCategoryResponse>>.Success(result);
+        return Result<List<CategorySubCategoryResponse>>.Success(result);
     }
 
-    public async Task<ApiResult<List<SubCategoryResponse>>> GetSubCategories(int categoryId, int pageNumber, int pageSize)
+    public async Task<Result<List<SubCategoryResponse>>> GetSubCategories(int categoryId, int pageNumber, int pageSize)
     {
         var subCategories = await context.SubCategories
             .Include(x => x.Category)
@@ -37,65 +37,79 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
                 SubCategoryName = x.Name
             }).AsNoTracking().AsSplitQuery().Skip((pageNumber - 1) * pageSize).Take(pageSize)
             .ToListAsync();
-        return  ApiResult<List<SubCategoryResponse>>.Success(subCategories);
+        return  Result<List<SubCategoryResponse>>.Success(subCategories);
     }
 
-    public async Task<ApiResult<AddSubCategoryRequest>> AddSubCategory(AddSubCategoryRequest request)
+    public async Task<Result<AddSubCategoryRequest>> AddSubCategory(AddSubCategoryRequest request)
     {
         var category = await context.Categories.FindAsync(request.CategoryId);
         if (category == null)
-            ApiResult<AddSubCategoryRequest>.Failure(new List<string> { "لا يوجد فئة بالاي دي المدخل" });
+            Result<AddSubCategoryRequest>.NotFound($"Category with ID {request.CategoryId} not found.");
         
-        var subcategory = context.SubCategories.Where(x => x.Name.Contains(request.SubCategoryName));
-        
-        if (subcategory.Any()) return ApiResult<AddSubCategoryRequest>.Failure(new List<string> {"المحل مضاف بالفعل!"});
-        context.SubCategories.Add(new SubCategory
+        var subCategoryExists = await context.SubCategories
+            .AnyAsync(x => x.Name.Trim().ToLower() == request.SubCategoryName.Trim().ToLower());
+
+        if (subCategoryExists) 
+        {
+            return Result.Conflict("This sub-category name already exists.");
+        }
+
+        var newSubCategory = new SubCategory
         {
             CategoryId = request.CategoryId,
-            Name =  request.SubCategoryName,
-        });
-        if (await context.SaveChangesAsync() <= 0)
-            return ApiResult<AddSubCategoryRequest>.Failure(new List<string> { "لم يتم حفظ الفئة الخصة" });
-        await context.SaveChangesAsync();
+            Name = request.SubCategoryName,
+        };
 
-        return ApiResult<AddSubCategoryRequest>.Success(request);
+        context.SubCategories.Add(newSubCategory);
+
+        var saveResult = await context.SaveChangesAsync() > 0;
+        if (!saveResult)
+        {
+            return Result.Error("An error occurred while saving the sub-category.");
+        }
+
+        return Result.Success(request);
     }
 
-    public async Task<ApiResult<UpdateSubCategoryRequest>> UpdateSubCategory(int subCategoryId,int categoryId,string? newName)
+    public async Task<Result<UpdateSubCategoryRequest>> UpdateSubCategory(int subCategoryId, int categoryId,
+        string? newName)
     {
         var subcategory = await context.SubCategories.FindAsync(subCategoryId);
-        if (subcategory == null) return ApiResult<UpdateSubCategoryRequest>.Failure(new List<string> {"لم يتم إجاد الصنف الخاص المطلوب"});
+        if (subcategory == null)
+        {
+            return Result.NotFound("The requested sub-category was not found.");
+        }
+
+        var categoryExists = await context.Categories.AnyAsync(i => i.CategoryId == categoryId);
+        if (!categoryExists)
+        {
+            return Result.Invalid(new ValidationError("The provided Category ID does not exist."));
+        }
+        
         if (!string.IsNullOrWhiteSpace(newName))
         {
             subcategory.Name = newName;
         }
-
-        var categoryIds = await context.Categories.Select(i => i.CategoryId).ToListAsync();
-        if (!categoryIds.Contains(categoryId))
-        {
-            return ApiResult<UpdateSubCategoryRequest>.Failure(new List<string> { "الاي دي المعطى لايحمل أي فئة عامة" });
-        }
         subcategory.CategoryId = categoryId;
 
-        if (await context.SaveChangesAsync() <= 0)
-            return ApiResult<UpdateSubCategoryRequest>.Failure(new List<string> { "لم يتم حفظ البيانات الجديدة" });
         await context.SaveChangesAsync();
-        return ApiResult<UpdateSubCategoryRequest>.Success(new UpdateSubCategoryRequest
+
+        return Result.Success(new UpdateSubCategoryRequest
         {
             CategoryId = categoryId,
-            SubCategoryName = newName
+            SubCategoryName = subcategory.Name 
         });
     }
 
-    public async Task<ApiResult<string>> DeleteSubCategory(int subCategoryId)
+    public async Task<Result> DeleteSubCategory(int subCategoryId)
     {
         var subcategory = await context.SubCategories.FindAsync(subCategoryId);
         if (subcategory == null)
-            return ApiResult<string>.Failure(new List<string> { "لم يتم إجاد الفئة الخاصة بذلك الاي دي " });
+            return Result.NotFound("The requested sub-category was not found.");
         context.SubCategories.Remove(subcategory);
         if (await context.SaveChangesAsync() <= 0)
-            return ApiResult<string>.Failure(new List<string> { "لم ينجح الحذف" });
+            return Result.Error("Could not save to database.");
         await context.SaveChangesAsync();
-        return ApiResult<string>.Success("");
+        return Result.Success();
     }
 }

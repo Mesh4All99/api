@@ -7,6 +7,9 @@ public class UrlProvider(IHttpContextAccessor httpContextAccessor) : IUrlProvide
     public string GetBaseUrl()
     {
         var request = httpContextAccessor.HttpContext?.Request;
-        return request != null ? $"{request.Scheme}://{request.Host}" : string.Empty;
+    
+        return request != null 
+            ? $"{request.Scheme}://{request.Host}{request.PathBase}" 
+            : "/"; 
     }
 }
