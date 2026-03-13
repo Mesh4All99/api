@@ -14,8 +14,9 @@ public class PhonesConfigurations : IEntityTypeConfiguration<PhoneNumber>
             .HasMaxLength(10)
             .ValueGeneratedNever();
         
-        builder.HasOne(p => p.PlaceDetails)
-            .WithMany();
+        builder.HasOne(p => p.Place)
+            .WithMany(p => p.Phones)
+            .HasForeignKey(p => p.PlaceId);
 
 
     }

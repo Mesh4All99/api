@@ -7,30 +7,30 @@ namespace Application_Layer.MappingProfile;
 
 public static class DtoMapper
 {
-    public static MainPage MapToPlaceDto(this PlaceDetails model)
+    public static MainPage MapToPlaceDto(this Place model)
     {
         return new MainPage
         {
-            Id = model.PlaceDetailsId,
+            Id = model.PlaceId,
             Name = model.PlaceName,
             CategoryName = model.Type,
             Address =  model.Address!,
-            AverageRating = model.Place!.Rates.Any() ? model.Place.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
+            AverageRating = model.Rates.Any() ? model.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
             ImageUrl = model.Images!.Any() ? model.Images!.Select(x => x.ImageUrl).FirstOrDefault(): "",
-            TotalReviews = model.Place.Rates.Count
+            TotalReviews = model.Rates.Count
         };
     }
 
-    public static CategoriesPageDto MapToCategoriesPageRequest(this PlaceDetails model)
+    public static CategoriesPageDto MapToCategoriesPageRequest(this Place model)
     {
         return new CategoriesPageDto
         {
-            Id = model.PlaceDetailsId,
+            Id = model.PlaceId,
             Name = model.PlaceName,
             Address = model.Address,
-            AverageRating = model.Place!.Rates.Any() ? model.Place.Rates.Average(r => r.RateValue) : 0.0,
+            AverageRating = model.Rates.Any() ? model.Rates.Average(r => r.RateValue) : 0.0,
             ImageUrl = model.Images.Any() ? model.Images.ToList() : new(),
-            TotalReviews = model.Place.Rates.Count
+            TotalReviews = model.Rates.Count
         };
     }
 

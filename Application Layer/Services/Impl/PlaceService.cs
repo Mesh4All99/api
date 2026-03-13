@@ -19,17 +19,17 @@ public class PlaceService : IPlaceService
     // بحث عن محل
     public async Task<ApiResult<List<MainPage>>> SearchPlaces(string searchQuery)
     {
-        var query = await _dbContext.PlaceDetails
-            .Where(x => x.Place!.State == PlaceStatus.Active)
+        var query = await _dbContext.Places
+            .Where(x => x.State == PlaceStatus.Active)
             .Where(x => x.PlaceName.ToLower().Trim().Contains(searchQuery.ToLower().Trim()))
             .Select(x => new MainPage
             {
-                Id = x.Place!.PlaceId,
+                Id = x.PlaceId,
                 Name = x.PlaceName,
                 Address = x.Address,
-                TotalReviews = x.Place.Rates.Count,
+                TotalReviews = x.Rates.Count,
                 AverageRating =
-                    x.Place.Rates.Any() ? x.Place.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
+                    x.Rates.Any() ? x.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
                 CategoryName = x.SubCategory.Category.CategoryName,
                 ImageUrl = x.Images!.FirstOrDefault()!.ImageUrl,
             })
@@ -50,22 +50,22 @@ public class PlaceService : IPlaceService
 
         if (!string.IsNullOrEmpty(categoryName))
         {
-            mainQuery = mainQuery.Where(p => p.PlaceDetails!.Type.ToLower().Contains(categoryName.ToLower()));
+            mainQuery = mainQuery.Where(p => p.Type.ToLower().Contains(categoryName.ToLower()));
         }
 
         var secondQuery = mainQuery.Select(p => new
         {
-            p.PlaceDetailsId,
-            p.PlaceDetails!.PlaceName,
-            p.PlaceDetails.Type,
-            p.PlaceDetails.Address,
-            ImageUrl = p.PlaceDetails.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
+            p.PlaceId,
+            p.PlaceName,
+            p.Type,
+            p.Address,
+            ImageUrl = p.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
             RatingCount = p.Rates.Count,
             AverageRating = p.Rates.Any() ? p.Rates.Average(r => r.RateValue) : 0,
             p.CreatedAt
         }).Select(x => new
         {
-            x.PlaceDetailsId,x.PlaceName, x.ImageUrl, x.Type, x.Address, x.CreatedAt, x.AverageRating, x.RatingCount,
+            x.PlaceId,x.PlaceName, x.ImageUrl, x.Type, x.Address, x.CreatedAt, x.AverageRating, x.RatingCount,
             Score = (x.AverageRating * x.RatingCount + defaultRating * minReviews)
                     / (x.RatingCount + minReviews)
         }).OrderByDescending(x=>x.Score);
@@ -75,7 +75,7 @@ public class PlaceService : IPlaceService
             .Take(pageSize)
             .Select(x => new MainPage
             {
-                Id = x.PlaceDetailsId,
+                Id = x.PlaceId,
                 Name = x.PlaceName,
                 CategoryName = x.Type,
                 Address = x.Address,
@@ -95,16 +95,16 @@ public class PlaceService : IPlaceService
 
         if (!string.IsNullOrEmpty(categoryName))
         {
-            mainQuery = mainQuery.Where(p => p.PlaceDetails!.Type.ToLower().Contains(categoryName.ToLower()));
+            mainQuery = mainQuery.Where(p => p.Type.ToLower().Contains(categoryName.ToLower()));
         }
 
         var secondQuery = mainQuery.Select(p => new
         {
-            p.PlaceDetailsId,
-            p.PlaceDetails!.PlaceName,
-            p.PlaceDetails.Type,
-            p.PlaceDetails.Address,
-            ImageUrl = p.PlaceDetails.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
+            p.PlaceId,
+            p.PlaceName,
+            p.Type,
+            p.Address,
+            ImageUrl = p.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
             RatingCount = p.Rates.Count,
             AverageRating = p.Rates.Any() ? p.Rates.Average(r => r.RateValue) : 0,
             p.CreatedAt
@@ -115,7 +115,7 @@ public class PlaceService : IPlaceService
             .Take(pageSize)
             .Select(x => new MainPage
             {
-                Id = x.PlaceDetailsId,
+                Id = x.PlaceId,
                 Name = x.PlaceName,
                 CategoryName = x.Type,
                 Address = x.Address,
@@ -134,16 +134,16 @@ public class PlaceService : IPlaceService
 
         if (!string.IsNullOrEmpty(categoryName))
         {
-            mainQuery = mainQuery.Where(p => p.PlaceDetails!.Type.ToLower().Contains(categoryName.ToLower()));
+            mainQuery = mainQuery.Where(p => p.Type.ToLower().Contains(categoryName.ToLower()));
         }
 
         var secondQuery = mainQuery.Select(p => new
         {
-            p.PlaceDetailsId,
-            p.PlaceDetails!.PlaceName,
-            p.PlaceDetails.Type,
-            p.PlaceDetails.Address,
-            ImageUrl = p.PlaceDetails.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
+            p.PlaceId,
+            p.PlaceName,
+            p.Type,
+            p.Address,
+            ImageUrl = p.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
             RatingCount = p.Rates.Count,
             AverageRating = p.Rates.Any() ? p.Rates.Average(r => r.RateValue) : 0,
             p.CreatedAt
@@ -154,7 +154,7 @@ public class PlaceService : IPlaceService
             .Take(pageSize)
             .Select(x => new MainPage
             {
-                Id = x.PlaceDetailsId,
+                Id = x.PlaceId,
                 Name = x.PlaceName,
                 CategoryName = x.Type,
                 Address = x.Address,
@@ -167,10 +167,10 @@ public class PlaceService : IPlaceService
     // الحصول على محلات فئة معينة بالإضافة إلى القدرة على فلترة المحلات عن طريق الفئات الخاصة + فلاتر عامة.
     public async Task<ApiResult<List<CategoriesPageDto>>> GetCategoryPlacesWithFilter(CategoriesPageRequest model)
     {
-        var query = _dbContext.PlaceDetails.Include(x => x.Place)
+        var query = _dbContext.Places
             .AsNoTracking()
             .AsSplitQuery()
-            .Where(x => x.SubCategory.CategoryId == model.CategoryId && x.Place!.State == PlaceStatus.Active)
+            .Where(x => x.SubCategory.CategoryId == model.CategoryId && x.State == PlaceStatus.Active)
             .AsQueryable();
         if (model.SubCategoryId.HasValue)
         {
@@ -181,9 +181,9 @@ public class PlaceService : IPlaceService
         {
             var result = model.SortingOptions switch
             {
-                SortingOptions.HighestRating => query.OrderByDescending(x => x.Place!.Rates.Average(r => r.RateValue)),
-                SortingOptions.MostReviewed => query.OrderByDescending(x => x.Place!.Rates.Count),
-                SortingOptions.Newest => query.OrderByDescending(x => x.Place!.CreatedAt)
+                SortingOptions.HighestRating => query.OrderByDescending(x => x.Rates.Average(r => r.RateValue)),
+                SortingOptions.MostReviewed => query.OrderByDescending(x => x.Rates.Count),
+                SortingOptions.Newest => query.OrderByDescending(x => x.CreatedAt)
             };
             return ApiResult<List<CategoriesPageDto>>.Success(await result.Select(x => x.MapToCategoriesPageRequest()).ToListAsync());
         }
@@ -198,15 +198,15 @@ public class PlaceService : IPlaceService
             .Where(x => x.PlaceId == placeId)
             .Select(x => new DetailsOfPlaceSectionDto()
             {
-                Id = x.PlaceDetailsId,
-                Name = x.PlaceDetails!.PlaceName,
+                Id = x.PlaceId,
+                Name = x.PlaceName,
                 TotalReviews = x.Rates.Count,
                 AvgRating = x.Rates.Any() ? x.Rates.Average(avg => avg.RateValue) : 0,
-                WorkingDays = x.PlaceDetails.WorkingHours,
-                Description = x.PlaceDetails.Description,
-                Address = x.PlaceDetails.Address,
-                Contacts = x.PlaceDetails.Phones.Select(p => p.Number).ToList()!,
-                ImgUrls = x.PlaceDetails.Images!.Select(i => i.ImageUrl).ToList()!,
+                WorkingDays = x.WorkingHours,
+                Description = x.Description,
+                Address = x.Address,
+                Contacts = x.Phones.Select(p => p.Number).ToList()!,
+                ImgUrls = x.Images!.Select(i => i.ImageUrl).ToList()!,
             })
             .AsSplitQuery()
             .FirstOrDefaultAsync();

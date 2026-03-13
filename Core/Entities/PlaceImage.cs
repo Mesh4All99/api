@@ -5,6 +5,6 @@ public record PlaceImage()
     public int PlaceImageId { get; init; }
     public string ImageUrl { get; set; } = null!;
     //PlaceDetails Relationship M: 1
-    public int PlaceDetailsId { get; set; }
-    public PlaceDetails PlaceDetails { get; set; } = null!;
+    public int PlaceId { get; set; }
+    public Place Place { get; set; } = null!;
 }

@@ -29,21 +29,21 @@ public static class DatabaseSeed
         ];
         foreach (var role in rolesToAdd)
         {
-            if (! await roleManager.RoleExistsAsync(role.Name!))
+            if (!await roleManager.RoleExistsAsync(role.Name!))
             {
                 await roleManager.CreateAsync(role);
-            }   
+            }
         }
         await context.SaveChangesAsync();
 
         // Categories Seed
-        
+
         var names = new ArrayOfNames();
         if (!context.Categories.Any())
         {
             foreach (var placeName in names.Names)
             {
-                if (context.Categories.Any(x => x.CategoryName == placeName)){continue;}
+                if (context.Categories.Any(x => x.CategoryName == placeName)) { continue; }
                 var categories = new List<Category>()
                 {
                     new()
