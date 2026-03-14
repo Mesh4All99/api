@@ -19,6 +19,7 @@ public static class ApplicationDependencyInjection
 
     private static void AddServices(this IServiceCollection services)
     {
+        // Scoped Lifetime
         services.AddHttpContextAccessor();
         services.AddScoped<IAuthService,AuthService>();
         services.AddScoped<IEmailService, EmailService>();
@@ -33,7 +34,13 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IEmailSender, EmailSender>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         
+        // singleton lifetime
+        services.AddSingleton<IEmailQueue, EmailQueue>();
+        
+        // transient lifetime
+        
         // background services
+        services.AddHostedService<EmailBackgroundWorker>();
         services.AddHostedService<UserCleanupService>();
     }
 

@@ -1,4 +1,3 @@
-using Application_Layer.Models;
 using Microsoft.AspNetCore.Http;
 using Application_Layer.Models.ReciveDTOs.UsersettingsController;
 using Ardalis.Result;
@@ -6,6 +5,7 @@ using Domain_Layer.Entities;
 using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services.Impl;
@@ -17,17 +17,17 @@ public class UserSettingsService : IUserSettingsService
     private readonly IWebHostEnvironment _env;
     private readonly ICurrentUserService _currentUser;
     private readonly IUrlProvider _urlProvider;
-    private readonly IEmailSender _emailSender;
+    private readonly IEmailQueue _emailQueue;
 
     public UserSettingsService(UserManager<User> userManager,ICurrentUserService currentUserService, ApplicationDbContext context,
-        IWebHostEnvironment env, IUrlProvider urlProvider, IEmailSender emailSender)
+        IWebHostEnvironment env, IUrlProvider urlProvider, IEmailQueue emailQueue)
     {
         _currentUser = currentUserService;
         _userManager = userManager;
         _context = context;
         _env = env;
         _urlProvider = urlProvider;
-        _emailSender = emailSender;
+        _emailQueue = emailQueue;
     }
     public async Task<Result<string>> ChangePasswordAsync(ChangePasswordDto model)
     {
@@ -138,7 +138,11 @@ public class UserSettingsService : IUserSettingsService
         {
             return Result.Error("An error occurred while updating the account status.");
         }
-        await _emailSender.DeactivateAccountAsync(user);
+        _emailQueue.Enqueue(async sp =>
+        {
+            var emailSenderService = sp.GetRequiredService<IEmailSender>();
+            await emailSenderService.DeactivateAccountAsync(user);
+        });
         
         return Result.Success();
     }
@@ -154,7 +158,11 @@ public class UserSettingsService : IUserSettingsService
         user.Status = UserStatus.Active;
         await _context.SaveChangesAsync();
         
-        await _emailSender.ReactivateAccountAsync(user);
+        _emailQueue.Enqueue(async sp =>
+        {
+            var emailSenderService = sp.GetRequiredService<IEmailSender>();
+            await emailSenderService.ReactivateAccountAsync(user);
+        });
         
         return Result.Success();
     }

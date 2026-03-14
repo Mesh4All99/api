@@ -48,7 +48,7 @@ public class CategoryService(ApplicationDbContext context) : ICategoryService
         }
 
         if (context.Categories.Any(x => x.CategoryName == newName))
-            return Result<string>.Conflict("This category is already added.");
+            return Result<string>.Conflict("This category is already exists.");
 
         result.CategoryName = newName;
         await context.SaveChangesAsync();

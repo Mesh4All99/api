@@ -1,4 +1,3 @@
-using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.PlaceController;
 using Application_Layer.Models.SendDTO.PlaceController;
 using Ardalis.Result;
@@ -11,11 +10,11 @@ namespace Application_Layer.Services.Impl;
 public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
 {
     // بحث عن محل
-    public async Task<Result<List<MainPage>>> SearchPlaces(string searchQuery)
+    public async Task<Result<List<MainPage>>> SearchPlaces(string searchString)
     {
         var query = await dbContext.Places
             .Where(x => x.State == PlaceStatus.Active)
-            .Where(x => x.PlaceName.ToLower().Trim().Contains(searchQuery.ToLower().Trim()))
+            .Where(x => x.PlaceName.ToLower().Trim().Contains(searchString.ToLower().Trim()))
             .Select(x => new MainPage
             {
                 Id = x.PlaceId,
@@ -50,7 +49,7 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
         var secondQuery = mainQuery.Select(p => new
         {
             p.PlaceId,
-            p!.PlaceName,
+            p.PlaceName,
             p.SubCategory.Category.CategoryName,
             p.Address,
             ImageUrl = p.Images!.Select(x => x.ImageUrl).FirstOrDefault(),
@@ -170,7 +169,7 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
                 n.CreatedAt,
                 AverageRating = n.Rates.Average(r => r.RateValue),
                 TotalReviews = n.Rates.Count,
-                ImageUrl = n.Images.Any() ? n.Images!.Select(x => x.ImageUrl).ToList() : new List<string>(),
+                ImageUrl = n.Images.Any() ? n.Images.Select(x => x.ImageUrl).ToList() : new List<string>(),
                 n.SubCategory,
                 n.SubCategory.Category,
             }).AsQueryable();

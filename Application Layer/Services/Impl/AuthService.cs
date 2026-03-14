@@ -7,6 +7,7 @@ using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services.Impl;
@@ -18,17 +19,17 @@ public class AuthService : IAuthService
     private readonly ApplicationDbContext _context;
     private readonly IConfiguration _conf;
     private readonly IUrlProvider _urlProvider;
-    private readonly IEmailSender  _emailSender;
+    private readonly IEmailQueue _emailQueue;
 
     public AuthService(UserManager<User> userManager, RoleManager<Role> roleManager,
-        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailSender emailSender)
+        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue)
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _context = context;
         _conf = conf;
         _urlProvider = urlProvider;
-        _emailSender = emailSender;
+        _emailQueue = emailQueue;
     }
     public async Task<Result> CreateUserAsync(RegisterDto user)
     {
@@ -56,7 +57,11 @@ public class AuthService : IAuthService
             return Result.Invalid(result.Errors.Select(e => new ValidationError(e.Description)).ToList());
         
         await _userManager.AddToRoleAsync(createdUser, roleName);
-        await _emailSender.SendConfirmationEmailAsync(createdUser);
+        _emailQueue.Enqueue(async sp =>
+        {
+            var emailSenderService = sp.GetRequiredService<IEmailSender>();
+            await emailSenderService.SendConfirmationEmailAsync(createdUser);
+        });
         
         return Result.Success();
     }
@@ -144,7 +149,12 @@ public class AuthService : IAuthService
         {
             return Result.Success(); 
         }
-        await _emailSender.SendForgotPasswordEmailAsync(user);
+        
+        _emailQueue.Enqueue(async sp =>
+        {
+            var emailSenderService = sp.GetRequiredService<IEmailSender>();
+            await emailSenderService.SendForgotPasswordEmailAsync(user);
+        });
     
         return Result.Success();
     }
@@ -154,7 +164,9 @@ public class AuthService : IAuthService
         var user = await _userManager.FindByEmailAsync(model.Email!);
 
         if (user == null)
+        {
             return Result.NotFound("The user account associated with this email was not found.");
+        }
 
         var result = await _userManager.ResetPasswordAsync(user, model.Token!, model.Password!);
 
@@ -203,9 +215,12 @@ public class AuthService : IAuthService
         {
             return Result.Conflict("This account is already verified.");
         }
-
-        await _emailSender.SendConfirmationEmailAsync(user);
-    
+        
+        _emailQueue.Enqueue(async sp =>
+        {
+            var emailSenderService = sp.GetRequiredService<IEmailSender>();
+            await emailSenderService.SendConfirmationEmailAsync(user);
+        });
         return Result.Success();
     }
 }
