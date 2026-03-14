@@ -1,9 +1,9 @@
-﻿using MailKit.Net.Smtp;
-using MailKit.Security;
+﻿using Application_Layer.Common.Email;
+using MailKit.Net.Smtp;
 using MimeKit;
-using N_Tier.Application.Common.Email;
+using N_Tier.Application.Services;
 
-namespace N_Tier.Application.Services.Impl;
+namespace Application_Layer.Services.Impl;
 
 public class EmailService(SmtpSettings smtpSettings) : IEmailService
 {

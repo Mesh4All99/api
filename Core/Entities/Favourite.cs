@@ -2,9 +2,9 @@ namespace Domain_Layer.Entities;
 
 public record Favourite
 {
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime FavouritedAt { get; set; } = DateTime.UtcNow;
     // Relationships
-    public string IdentityUserId { get; set; } = null!;
+    public string UserId { get; set; } = null!;
     public int PlaceId { get; set; }
     // Navigations
     public User User { get; set; } = null!;

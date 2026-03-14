@@ -1,0 +1,145 @@
+using Application_Layer.MappingProfile;
+using Application_Layer.Models;
+using Application_Layer.Models.ReciveDTOs.RateController;
+using Application_Layer.Models.SendDTO.RateController;
+using Ardalis.Result;
+using Domain_Layer.Entities;
+using Domain_Layer.Enums;
+using Microsoft.EntityFrameworkCore;
+using Persistence_Layer.Persistence;
+
+namespace Application_Layer.Services.Impl;
+
+public class RateService(ApplicationDbContext context, ICurrentUserService currentUserService, IUrlProvider urlProvider) : IRateService
+{
+    public async Task<Result<List<RateResponse>>> GetUserRates(string userId, int pageNumber = 1, int pageSize = 10)
+    {
+        var rates = await context.Rates.Include(x => x.Place)
+            .ThenInclude(x => x.User)
+            .Where(x => x.UserId == userId)
+            .Where(x => x.User.Status == UserStatus.Active)
+            .Select(x => new RateResponse
+            {
+                RateId = x.RateId,
+                PlaceId = x.PlaceId,
+                PlaceName = x.Place.PlaceName,
+                RateValue = x.RateValue,
+                CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
+                Note = x.Note
+            }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        return Result<List<RateResponse>>.Success(rates);
+    }
+    public async Task<Result<List<RateResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
+    {
+        var user = await currentUserService.GetUserAsync();
+        
+        var rates = context.Rates.Include(x => x.User)
+            .Where(x => x.UserId == user!.Id)
+            .Where(x => x.User.Status == UserStatus.Active);
+        if (placeId != null)
+        {
+            rates = rates.Where(p => p.PlaceId == placeId);
+        }
+
+        var myRates = await rates.Select(x => new RateResponse
+        {
+            RateId = x.RateId,
+            PlaceId = x.PlaceId,
+            PlaceName = x.Place.PlaceName,
+            RateValue = x.RateValue,
+            CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
+            Note = x.Note
+        }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        return Result<List<RateResponse>>.Success(myRates);
+
+    }
+
+    public async Task<Result<RateResponse>> GetRate(string rateId)
+    {
+        var rate =  await context.Rates.Include(x => x.Place)
+            .ThenInclude(x=> x.User)
+            .Where(x=>x.User.Status == UserStatus.Active)
+            .FirstOrDefaultAsync(x => x.RateId.ToString() == rateId);
+        if (rate == null) return Result<RateResponse>.NotFound();
+        
+        return Result<RateResponse>.Success(rate.MapToRateResponse());
+    }
+    public async Task<Result<RateResponse>> AddRate(RateRequest model)
+    {
+        if (!currentUserService.IsAuthenticatedAsync())
+        {
+            return Result<RateResponse>.Unauthorized();
+        }
+        
+        var user = await currentUserService.GetUserAsync();
+
+        var placeExists = await context.Places.AnyAsync(p => p.PlaceId == model.PlaceId);
+        if (!placeExists) 
+        {
+            return Result.NotFound("The requested place was not found.");
+        }
+        
+        var hasAlreadyRated = await context.Rates
+            .AnyAsync(x => x.PlaceId == model.PlaceId && x.UserId == user!.Id);
+
+        if (hasAlreadyRated)
+        {
+            return Result.Conflict("You have already rated this place. Please edit or delete your existing rate.");
+        }
+        context.Rates.Add(new Rate
+         {
+             UserId = user!.Id,
+             RateValue = model.RateValue,
+             Note =  model.Note,
+             CreatedAt = DateTime.UtcNow,
+             PlaceId = model.PlaceId,
+         });
+        var saveResult = await context.SaveChangesAsync() > 0;
+        if (!saveResult)
+        {
+            return Result.Error("An error occurred while saving your rating. Please try again later.");
+        }
+
+        return Result.Success(new RateResponse
+        {
+            PlaceId = model.PlaceId,
+            RateValue = model.RateValue,
+            Note = model.Note,
+        });
+    }
+    public async Task<Result<RateEditRequest>> EditRate(int rateId, RateEditRequest model)
+    {
+        var rate = await context.Rates.FindAsync(rateId);
+    
+        if (rate == null)
+        {
+            return Result.NotFound($"Rate with ID {rateId} not found.");
+        }
+
+        rate.Note = model.Note;
+        rate.RateValue = model.RateValue;
+        
+        
+        var changes = await context.SaveChangesAsync();
+    
+        if (changes <= 0)
+        {
+            return Result.Error("Could not save to database.");
+        }
+
+        return Result.Success(model);
+    }
+    public async Task<Result> DeleteRate(int rateId)
+    {
+        var rate = await context.Rates.FindAsync(rateId);
+        if (rate == null)
+            return Result.NotFound($"Rate with ID {rateId} not found.");
+        
+        
+        context.Rates.Remove(rate);
+        if (await context.SaveChangesAsync() <= 0)
+            return Result.Error("Could not save to database.");
+        await context.SaveChangesAsync();
+        return Result.Success();
+    }
+}

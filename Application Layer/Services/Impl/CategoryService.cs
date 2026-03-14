@@ -148,11 +148,11 @@ namespace Application_Layer.Services.Impl
             {
                 _context.Categories.Remove(category);
                 await _context.SaveChangesAsync();
-                return ApiResponse<string>.Success("تم الحذف بنجاح", "تم الحذف بنجاح");
+                return ApiResponse<string>.Success("�� ����� �����", "�� ����� �����");
             }
             else
             {
-                return ApiResponse<string>.Error(System.Net.HttpStatusCode.NotFound, "لم يتم العثور على بيانات");
+                return ApiResponse<string>.Error(System.Net.HttpStatusCode.NotFound, "�� ��� ������ ��� ������");
             }
 
         }

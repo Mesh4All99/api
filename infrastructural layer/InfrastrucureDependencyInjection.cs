@@ -35,14 +35,6 @@ public static class InfrastrucureDependencyInjection
             {
                 options.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
             });
-            
-           //  var folder = Environment.SpecialFolder.LocalApplicationData;
-           //  var path = Environment.GetFolderPath(folder);
-           // var dbPath = Path.Join(path, "test0.db");
-           // opt.UseSqlite($"Data Source={dbPath};", options =>
-           // {
-           //     options.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
-           // });
         });
     }
 
@@ -66,10 +58,10 @@ public static class InfrastrucureDependencyInjection
                     options.Password.RequireDigit = true;
                     options.Password.RequireLowercase = true;
                     options.Password.RequireUppercase = true;
-                    options.Password.RequiredLength = 6;
+                    options.Password.RequiredLength = 8;
         
                     options.User.AllowedUserNameCharacters =
-                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
+                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ ";
                     options.User.RequireUniqueEmail = true;
                 });
 

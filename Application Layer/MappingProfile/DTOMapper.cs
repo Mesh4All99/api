@@ -1,6 +1,7 @@
 using Application_Layer.Models.ReciveDTOs.CategoryController;
 using Application_Layer.Models.SendDTO.CategoryController;
 using Application_Layer.Models.SendDTO.PlaceController;
+using Application_Layer.Models.SendDTO.RateController;
 using Domain_Layer.Entities;
 
 namespace Application_Layer.MappingProfile;
@@ -43,7 +44,7 @@ public static class DtoMapper
         };
     }
 
-    public static Category MapCategoryDtoToCategory(this AddCategoryModelDto model)
+    public static Category MapCategoryDtoToCategory(this AddCategoryRequest model)
     {
         return new Category()
         {
@@ -51,15 +52,16 @@ public static class DtoMapper
         };
     }
 
-    public static UserRate MapToUserRate(this Rate model)
+    public static RateResponse MapToRateResponse(this Rate model)
     {
-        return new UserRate()
+        return new RateResponse
         {
-            UserName = model.User.UserName!,
-            Rate = model.RateValue,
-            Note = model.Note,
-            CreatedAt = model.CreatedAt,
-            UserImage = model.User.Avatar!
+            RateId =  model.RateId,
+            PlaceId = model.PlaceId,
+            RateValue =  model.RateValue,
+            Note =  model.Note,
+            PlaceName = model.Place.PlaceName,
+            CreatedAt = model.CreatedAt.ToString("O"),
         };
     }
 }

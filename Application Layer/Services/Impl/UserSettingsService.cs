@@ -1,7 +1,9 @@
 using Application_Layer.Models;
 using Microsoft.AspNetCore.Http;
 using Application_Layer.Models.ReciveDTOs.UsersettingsController;
+using Ardalis.Result;
 using Domain_Layer.Entities;
+using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Persistence_Layer.Persistence;
@@ -11,106 +13,149 @@ namespace Application_Layer.Services.Impl;
 public class UserSettingsService : IUserSettingsService
 {
     private readonly UserManager<User> _userManager;
-    private readonly IHttpContextAccessor _contextAccessor;
     private readonly ApplicationDbContext _context;
     private readonly IWebHostEnvironment _env;
+    private readonly ICurrentUserService _currentUser;
+    private readonly IUrlProvider _urlProvider;
+    private readonly IEmailSender _emailSender;
 
-    public UserSettingsService(UserManager<User> userManager,  IHttpContextAccessor contextAccessor, ApplicationDbContext context,
-        IWebHostEnvironment env)
+    public UserSettingsService(UserManager<User> userManager,ICurrentUserService currentUserService, ApplicationDbContext context,
+        IWebHostEnvironment env, IUrlProvider urlProvider, IEmailSender emailSender)
     {
+        _currentUser = currentUserService;
         _userManager = userManager;
-        this._contextAccessor = contextAccessor;
         _context = context;
         _env = env;
+        _urlProvider = urlProvider;
+        _emailSender = emailSender;
     }
-    public async Task<ApiResult<string>> ChangePasswordAsync(ChangePasswordDto model)
+    public async Task<Result<string>> ChangePasswordAsync(ChangePasswordDto model)
     {
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        var user = await _userManager.GetUserAsync(claimsPrincipal);
+        var user = await _currentUser.GetUserAsync();
         if (user == null)
         {
-            return ApiResult<string>.Failure(new List<string>() {"لم نتمكن من إجاد الشخص المطلوب تأكد مرة اخرى وعاود المحاولة"});
+            return Result.Unauthorized("User session has expired. Please login again.");
         }
         var result = await _userManager.ChangePasswordAsync(user,model.OldPassword,model.NewPassword);
-        if (!result.Succeeded) return ApiResult<string>.Failure(new List<string>(){"لم نتمكن من تغير كلمة السر"});
-        return ApiResult<string>.Success("");
+        
+        if (!result.Succeeded) 
+        {
+            var validationErrors = result.Errors
+                .Select(e => new ValidationError { Identifier = e.Code, ErrorMessage = e.Description })
+                .ToList();
+
+            return Result.Invalid(validationErrors);
+        }
+        return Result.Success();
     }
 
-    public async Task<ApiResult<string>> ChangeProfile(UserProfileChangeDto model)
+    public async Task<Result<string>> ChangeProfile(UserProfileChangeDto model)
     {
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        var user = await _userManager.GetUserAsync(claimsPrincipal);
-        if (model.UserName != null)
+        var user = await _currentUser.GetUserAsync();
+        if (!string.IsNullOrWhiteSpace(model.UserName))
         {
             user?.UserName = model.UserName;
         }
 
-        if (model.Bio != null)
+        if (!string.IsNullOrWhiteSpace(model.Bio))
         {
             user?.Bio = model.Bio;
         }
 
-        if (model.UserName != null && model.Bio != null)
+        if (!string.IsNullOrWhiteSpace(model.UserName) && !string.IsNullOrWhiteSpace(model.UserName))
         {
             user?.UserName = model.UserName;
             user?.Bio = model.Bio;
         }
 
         await _context.SaveChangesAsync();
-        return ApiResult<string>.Success("");
+        return Result.Success();
     }
     
-    // new function.
-    public async Task<ApiResult<string>> ChangeAvatar(IFormFile file)
+    public async Task<Result<string>> ChangeAvatar(IFormFile file)
     {
-        var request = _contextAccessor.HttpContext?.Request;
-
-        if (request == null) return ApiResult<string>.Failure(new List<string>() {"لم نتمكن من الحصول على الرابط الاساسي"});
-        
-        var baseUrl = $"{request.Scheme}://{request.Host}";
-        
-        var claimsPrincipal = _contextAccessor.HttpContext?.User;
-        if (claimsPrincipal == null)
-            return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من إجاد معلومات الشخص المطلوب تأكد مرة اخرى وعاود المحاولة" });
-        var user = await _userManager.GetUserAsync(claimsPrincipal);
+        var user = await _currentUser.GetUserAsync();
+    
         if (user == null)
         {
-            return ApiResult<string>.Failure(new List<string>()
-                { "لم نتمكن من تحديث الصورة الشخصية الرجاء التحدث للدعم الفني او المحاولة لاحقاً." });
+            return Result.Unauthorized("User session not found.");
+        }
+        if (file.Length == 0)
+        {
+            return Result.Invalid(new ValidationError("Please select a valid image file."));
+        }
+        
+        long maxFileSize = 1 * 1024 * 1024;
+
+        if (file.Length > maxFileSize)
+        {
+            return Result<string>.Error("File size exceeds 1MB.");
         }
 
-        if (file.Length == 0)
-            return ApiResult<string>.Failure(new List<string>() { "الرجاء اختيار صورة." });
-
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-        var fileExtention = Path.GetExtension(file.FileName).ToLower();
-        if (!allowedExtensions.Contains(fileExtention))
-            return ApiResult<string>.Failure(new List<string>() {"امتداد الملف غير مسموح، اختر احد الامتدادات المسموحة."});
+        var fileExtension = Path.GetExtension(file.FileName).ToLower();
+    
+        if (!allowedExtensions.Contains(fileExtension))
+        {
+            return Result.Invalid(new ValidationError("File extension not allowed. Please use .jpg, .jpeg, or .png."));
+        }
 
-
-        string uploadsFolder = Path.Combine(_env.WebRootPath,$"images/{user.Email}");
+        string uploadsFolder = Path.Combine(_env.WebRootPath, $"images/{user.Email}");
         if (!Directory.Exists(uploadsFolder))
+        {
             Directory.CreateDirectory(uploadsFolder);
-        
-        string uniqueFileName = $"{DateTime.Now.Year}{DateTime.Now.Month}{DateTime.Now.Day}{DateTime.Now.Hour}{DateTime.Now.Minute}{DateTime.Now.Second}{DateTime.Now.Millisecond}{DateTime.Now.Microsecond}.{file.FileName.Split(".")[1]}";
+        }
+
+        string uniqueFileName = $"{Guid.NewGuid()}{fileExtension}";
         string filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
         await using (var fileStream = new FileStream(filePath, FileMode.Create))
         {
-             await file.CopyToAsync(fileStream);
+            await file.CopyToAsync(fileStream);
         }
-        
-        user.Avatar= Path.Combine(baseUrl,$"images/{user.Email}/{uniqueFileName}");
+
+        var baseUrl = _urlProvider.GetBaseUrl();
+        var avatarUrl = $"{baseUrl}/images/{user.Email}/{uniqueFileName}";
+    
+        user.Avatar = avatarUrl;
         await _context.SaveChangesAsync();
 
-        return ApiResult<string>.Success("");
+        return Result.Success(avatarUrl);
     }
-    
+
+    public async Task<Result> Deactivate()
+    {
+        var user = await _currentUser.GetUserAsync();
+        if (user == null)
+        {
+            return Result.Unauthorized("User session not found.");
+        }
+        user.DeletedAt = DateTime.UtcNow;
+        user.Status = UserStatus.PendingDeletion;
+        
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            return Result.Error("An error occurred while updating the account status.");
+        }
+        await _emailSender.DeactivateAccountAsync(user);
+        
+        return Result.Success();
+    }
+
+    public async Task<Result> Reactivate(string email)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null)
+        {
+            return Result.Unauthorized("User session not found.");
+        }
+        user.DeletedAt = null;
+        user.Status = UserStatus.Active;
+        await _context.SaveChangesAsync();
+        
+        await _emailSender.ReactivateAccountAsync(user);
+        
+        return Result.Success();
+    }
 }

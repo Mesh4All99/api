@@ -31,7 +31,7 @@ public class AppUserConfig : IEntityTypeConfiguration<User>
         // Favourites Relationships
         builder.HasMany(m => m.Favourites)
             .WithOne(m => m.User)
-            .HasForeignKey(fk => fk.IdentityUserId)
+            .HasForeignKey(fk => fk.UserId)
             .IsRequired();
         // Rates Relationship
         builder.HasMany(m => m.Rates)

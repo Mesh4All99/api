@@ -3,7 +3,7 @@ using Domain_Layer.Enums;
 
 namespace Application_Layer.Models.ReciveDTOs.AuthController;
 
-public record RegisterDTO
+public record RegisterDto
 {
     [Required(ErrorMessage = "عفواً، اسم المستخدم مطلوب")]
     public string Username { get; set; } = null!;

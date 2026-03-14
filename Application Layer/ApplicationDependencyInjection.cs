@@ -1,11 +1,11 @@
-﻿using Application_Layer.Services;
+﻿using Application_Layer.Common.Email;
+using Application_Layer.Services;
+using Application_Layer.Services.BackgroundServices;
 using Application_Layer.Services.Impl;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using N_Tier.Application.Common.Email;
 using N_Tier.Application.Services;
-using N_Tier.Application.Services.Impl;
 
 namespace Application_Layer;
 
@@ -19,6 +19,7 @@ public static class ApplicationDependencyInjection
 
     private static void AddServices(this IServiceCollection services)
     {
+        services.AddHttpContextAccessor();
         services.AddScoped<IAuthService,AuthService>();
         services.AddScoped<IEmailService, EmailService>();
         services.AddScoped<ITemplateService, TemplateService>();

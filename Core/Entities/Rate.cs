@@ -5,9 +5,9 @@ namespace Domain_Layer.Entities;
 public record Rate
 {
     public int RateId { get; set; }
-    [Range(1,5)]
+    [Range(1,5, ErrorMessage = "لايمكن ان يكون اكثر من 5 و اقل من 1")]
     public sbyte RateValue { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string? Note { get; set; }
     //Place Relationship M:1
     public int PlaceId { get; set; }

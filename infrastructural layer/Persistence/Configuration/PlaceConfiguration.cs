@@ -19,7 +19,7 @@ public class PlaceConfiguration : IEntityTypeConfiguration<Place>
     
 
         builder.HasMany(r => r.Rates)
-            .WithOne()
+            .WithOne(r => r.Place)
             .HasForeignKey(r => r.PlaceId)
             .IsRequired();
 

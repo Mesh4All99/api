@@ -83,16 +83,16 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.Favourite", b =>
                 {
-                    b.Property<string>("IdentityUserId")
+                    b.Property<string>("UserId")
                         .HasColumnType("text");
 
                     b.Property<int>("PlaceId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("FavouritedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("IdentityUserId", "PlaceId");
+                    b.HasKey("UserId", "PlaceId");
 
                     b.HasIndex("PlaceId");
 
@@ -118,7 +118,6 @@ namespace Persistence_Layer.Migrations
             modelBuilder.Entity("Domain_Layer.Entities.Place", b =>
                 {
                     b.Property<int>("PlaceId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PlaceId"));
@@ -177,7 +176,7 @@ namespace Persistence_Layer.Migrations
                     b.Property<int>("SubCategoryId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Type")
+                    b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -365,6 +364,9 @@ namespace Persistence_Layer.Migrations
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DeviceToken")
@@ -598,15 +600,15 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.Favourite", b =>
                 {
-                    b.HasOne("Domain_Layer.Entities.User", "User")
-                        .WithMany("Favourites")
-                        .HasForeignKey("IdentityUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Domain_Layer.Entities.Place", "Place")
                         .WithMany("FavouritedBy")
                         .HasForeignKey("PlaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain_Layer.Entities.User", "User")
+                        .WithMany("Favourites")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
