@@ -15,7 +15,8 @@ public class PhonesConfigurations : IEntityTypeConfiguration<PhoneNumber>
             .ValueGeneratedNever();
         
         builder.HasOne(p => p.Place)
-            .WithMany();
+            .WithMany(p => p.Phones)
+            .HasForeignKey(p => p.PlaceId);
 
 
     }

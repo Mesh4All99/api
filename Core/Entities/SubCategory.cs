@@ -9,4 +9,5 @@ public record SubCategory
     //
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
+    public ICollection<Place> Place{ get; } = new List<Place>();
 }
