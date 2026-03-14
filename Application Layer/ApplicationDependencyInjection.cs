@@ -32,6 +32,17 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IRequestService, RequestService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+        services.AddScoped<IFavouriteService, FavouriteService>();
+        services.AddScoped<IRateService, RateService>();
+        services.AddScoped<ISubCategoryService, SubCategoryService>();
+        services.AddScoped<IUrlProvider, UrlProvider>();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<IEmailSender, EmailSender>();
+
+
+
+
+
     }
 
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)

@@ -5,7 +5,7 @@ using Ardalis.Result.AspNetCore;
 using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Mvc;
 
-namespace WebAPI.Controllers;
+namespace WebAPI.Controllers.Customer;
 
 [ApiController]
 [Route("[controller]")]

@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Persistence_Layer.Migrations
 {
     /// <inheritdoc />
-    public partial class allfortables : Migration
+    public partial class TapleForAllMigrtion : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -71,6 +71,7 @@ namespace Persistence_Layer.Migrations
                     Bio = table.Column<string>(type: "text", nullable: true),
                     Status = table.Column<int>(type: "integer", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     Avatar = table.Column<string>(type: "text", nullable: true),
                     RoleId = table.Column<string>(type: "text", nullable: false),
                     UserName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
@@ -273,12 +274,16 @@ namespace Persistence_Layer.Migrations
                 name: "Places",
                 columns: table => new
                 {
-                    PlaceId = table.Column<int>(type: "integer", nullable: false),
-                    State = table.Column<int>(type: "integer", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    PlaceId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     PlaceName = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: true),
-                    WorkingHours = table.Column<string>(type: "text", nullable: false),
+                    WorkingHours = table.Column<string>(type: "text", nullable: true),
+                    City = table.Column<int>(type: "integer", nullable: false),
+                    Address = table.Column<string>(type: "text", nullable: true),
+                    Email = table.Column<string>(type: "text", nullable: true),
+                    State = table.Column<int>(type: "integer", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     StreetName = table.Column<string>(type: "text", nullable: false),
                     NearestLandmark = table.Column<string>(type: "text", nullable: false),
                     Latitude = table.Column<double>(type: "double precision", nullable: false),
@@ -286,9 +291,6 @@ namespace Persistence_Layer.Migrations
                     OpeningTime = table.Column<TimeSpan>(type: "interval", nullable: true),
                     ClosingTime = table.Column<TimeSpan>(type: "interval", nullable: true),
                     Type = table.Column<string>(type: "text", nullable: false),
-                    City = table.Column<int>(type: "integer", nullable: false),
-                    Address = table.Column<string>(type: "text", nullable: true),
-                    Email = table.Column<string>(type: "text", nullable: true),
                     RequestId = table.Column<int>(type: "integer", nullable: false),
                     CategoryId = table.Column<int>(type: "integer", nullable: false),
                     CommericalRegisterationId = table.Column<int>(type: "integer", nullable: false),
@@ -317,8 +319,8 @@ namespace Persistence_Layer.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Places_Requests_PlaceId",
-                        column: x => x.PlaceId,
+                        name: "FK_Places_Requests_RequestId",
+                        column: x => x.RequestId,
                         principalTable: "Requests",
                         principalColumn: "RequestId",
                         onDelete: ReferentialAction.Cascade);
@@ -334,16 +336,16 @@ namespace Persistence_Layer.Migrations
                 name: "Favourites",
                 columns: table => new
                 {
-                    IdentityUserId = table.Column<string>(type: "text", nullable: false),
+                    UserId = table.Column<string>(type: "text", nullable: false),
                     PlaceId = table.Column<int>(type: "integer", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    FavouritedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Favourites", x => new { x.IdentityUserId, x.PlaceId });
+                    table.PrimaryKey("PK_Favourites", x => new { x.UserId, x.PlaceId });
                     table.ForeignKey(
-                        name: "FK_Favourites_AspNetUsers_IdentityUserId",
-                        column: x => x.IdentityUserId,
+                        name: "FK_Favourites_AspNetUsers_UserId",
+                        column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -506,6 +508,12 @@ namespace Persistence_Layer.Migrations
                 name: "IX_Places_CommericalRegisterationId",
                 table: "Places",
                 column: "CommericalRegisterationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Places_RequestId",
+                table: "Places",
+                column: "RequestId",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Places_SubCategoryId",

@@ -14,9 +14,7 @@ public record Place
     public PlaceStatus State { get; set; } =  PlaceStatus.Active;
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
 
-    public string PlaceName { get; set; } = null!;
-    public string? Description { get; set; }
-    public string WorkingHours { get; set; }
+
     public string StreetName { get; set; }
     public string NearestLandmark { get; set; }
 
@@ -27,10 +25,7 @@ public record Place
     public TimeSpan? ClosingTime { get; set; }
 
     public string Type { get; set; } = null!;
-    public City City { get; set; }
-
-    public string? Address { get; set; }
-    public string? Email { get; set; }
+   
 
 
 
@@ -60,13 +55,5 @@ public record Place
     public string UserId { get; set; } = null!;
     public User User { get; set; } = null!;
     // CommericalRegisteration Relationship
-    public int CommericalRegisterationId { get; set; }
-    public CommericalRegisteration CommericalRegisteration { get; set; } = null!;
-    // PhoneNumber Relationship
-    public ICollection<PhoneNumber> Phones { get; set; } = new List<PhoneNumber>();
-    // Images Relationship ?1:M 
-    public ICollection<PlaceImage> Images { get; set; } = new List<PlaceImage>();
-    // Sub-Categories RelationShip ?M:1
-    public int SubCategoryId { get; set; }
-    public SubCategory SubCategory { get; set; } = null!;
+ 
 }
