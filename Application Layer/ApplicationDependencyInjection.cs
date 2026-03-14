@@ -19,6 +19,7 @@ public static class ApplicationDependencyInjection
 
     private static void AddServices(this IServiceCollection services)
     {
+        // Scoped Lifetime
         services.AddHttpContextAccessor();
         services.AddScoped<IAuthService,AuthService>();
         services.AddScoped<IEmailService, EmailService>();
@@ -26,6 +27,21 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IPlaceService, PlaceService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IRateService, RateService>();
+        services.AddScoped<IFavouriteService, FavouriteService>();
+        services.AddScoped<ISubCategoryService, SubCategoryService>();
+        services.AddScoped<IUrlProvider, UrlProvider>();
+        services.AddScoped<IEmailSender, EmailSender>();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+        
+        // singleton lifetime
+        services.AddSingleton<IEmailQueue, EmailQueue>();
+        
+        // transient lifetime
+        
+        // background services
+        services.AddHostedService<EmailBackgroundWorker>();
+        services.AddHostedService<UserCleanupService>();
         services.AddScoped<IStoreManagementService, StoreManagementService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();

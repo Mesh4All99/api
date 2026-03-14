@@ -32,6 +32,8 @@ namespace Application_Layer.Services.Impl
 
         }
 
+        if (context.Categories.Any(x => x.CategoryName == newName))
+            return Result<string>.Conflict("This category is already exists.");
 
 
 

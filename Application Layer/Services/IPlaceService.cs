@@ -8,7 +8,7 @@ namespace Application_Layer.Services;
 
 public interface IPlaceService
 {
-    Task<Result<List<MainPage>>> SearchPlaces(string searchQuery);
+    Task<Result<List<MainPage>>> SearchPlaces(string searchString);
     
     Task<Result<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId);
     
