@@ -26,13 +26,13 @@ public class JwtHelper
                 new Claim(ClaimTypes.Role, user.Role.Name!),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email!)
             ]),
-            Expires =  expireDate,
-            Issuer =  conf["JwtConfig:ValidIssuer"],
+            Expires = expireDate,
+            Issuer = conf["JwtConfig:ValidIssuer"],
             Audience = conf["JwtConfig:ValidAudiences"],
-            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key),SecurityAlgorithms.HmacSha256Signature)
+            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
         };
         var token = tokenHandler.CreateToken(tokenDescriptor);
-        
+
         return new AccessTokenDto
         {
             AccessToken = tokenHandler.WriteToken(token),

@@ -42,6 +42,12 @@ public static class ApplicationDependencyInjection
         // background services
         services.AddHostedService<EmailBackgroundWorker>();
         services.AddHostedService<UserCleanupService>();
+        services.AddScoped<IStoreManagementService, StoreManagementService>();
+        services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
+        services.AddScoped<IRequestService, RequestService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IAdminDashboardService, AdminDashboardService>();
     }
 
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)

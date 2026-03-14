@@ -18,8 +18,8 @@ public class CommericalConfigurations : IEntityTypeConfiguration<CommericalRegis
             .IsRequired();
         
         builder.Property(c => c.ImagePath).IsRequired();
-        //place relationship
-        builder.HasMany(d => d.Places)
+        //placeDetails relationship
+        builder.HasMany(d => d.Place)
             .WithOne(p => p.CommericalRegisteration)
             .HasForeignKey(d => d.CommericalRegisterationId)
             .IsRequired();
