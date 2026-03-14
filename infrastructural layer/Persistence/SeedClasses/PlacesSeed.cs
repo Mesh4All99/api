@@ -31,7 +31,7 @@ public static class PlacesSeed
     //            State = RequestStates.Accepted,
     //            UserId = owner.First().Id,
     //        };
-    //        var details = new Place()
+    //        var details = new Places()
     //        {
     //            PlaceName = "بيتزا هاوس",
     //            Description = "مطعم لتقديم مختلف انواع البيتزا في المكلا",
@@ -65,7 +65,7 @@ public static class PlacesSeed
     //            Phones = { new PhoneNumber() { Number = "730733409" } },
     //        };
 
-    //        var newPlace = new Place()
+    //        var newPlace = new Places()
     //        {
     //            CreatedAt = DateTime.UtcNow.AddYears(-5).AddMonths(-5).AddDays(-27),
     //            Rates =
@@ -93,7 +93,7 @@ public static class PlacesSeed
     //                UserId = owner.ElementAt(i % owner.Count()).Id,
     //                State = RequestStates.Accepted
     //            };
-    //            var newDetails = new Place()
+    //            var newDetails = new Places()
     //            {
     //                PlaceName = shopName,
     //                Description = $"{categoryName} متميز في محافظة حضرموت، مديرية {currentCity}.",
@@ -123,7 +123,7 @@ public static class PlacesSeed
     //                }
     //            };
 
-    //            var place = new Place()
+    //            var place = new Places()
     //            {
     //                CreatedAt = DateTime.UtcNow,
     //                UserId = owner.ElementAt(i % owner.Count()).Id,

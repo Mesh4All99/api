@@ -9,7 +9,7 @@ public record Rate
     public sbyte RateValue { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string? Note { get; set; }
-    //Place Relationship M:1
+    //Places Relationship M:1
     public int PlaceId { get; set; }
     public Place Place { get; set; } = null!;
     // User Relationship

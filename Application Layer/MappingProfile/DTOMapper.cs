@@ -22,18 +22,7 @@ public static class DtoMapper
         };
     }
 
-    public static CategoriesPageDto MapToCategoriesPageRequest(this Place model)
-    {
-        return new CategoriesPageDto
-        {
-            Id = model.PlaceId,
-            Name = model.PlaceName,
-            Address = model.Address,
-            AverageRating = model.Rates.Any() ? model.Rates.Average(r => r.RateValue) : 0.0,
-            ImageUrl = model.Images.Any() ? model.Images.ToList() : new(),
-            TotalReviews = model.Rates.Count
-        };
-    }
+  
 
     public static SendCategoriesDto MapToSendAllCategoriesDto(this Category model)
     {
