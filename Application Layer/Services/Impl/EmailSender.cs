@@ -1,4 +1,5 @@
 using Application_Layer.Common.Email;
+using Application_Layer.Helper;
 using Application_Layer.Templates;
 using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -17,7 +18,7 @@ public class EmailSender(UserManager<User> userManager, IUrlProvider urlProvider
             { "token", token },
             { "email", user.Email },
         };
-        string url = $"{urlProvider.GetBaseUrl()}/Auth/EmailConfirm";
+        var url = Path.Combine(urlProvider.GetBaseUrl(),Routing.Authentication.EmailVerified);
         var encodedToken = QueryHelpers.AddQueryString(url, param);
         
         var emailBody = templateService.ReplaceInTemplate(await templateService.GetTemplateAsync(TemplateConstants.ConfirmEmail),new Dictionary<string, string> { { "{UserUserName}", user.UserName! }, { "{Token}",encodedToken } });
@@ -30,9 +31,9 @@ public class EmailSender(UserManager<User> userManager, IUrlProvider urlProvider
         var param = new Dictionary<string, string?>
         {
             { "token", token },
-            { "email", user.Email! },
+            { "email", user.Email },
         };
-        var url = $"{urlProvider.GetBaseUrl()}/Auth/ResetPassword";
+        var url = Path.Combine(urlProvider.GetBaseUrl(),Routing.Authentication.ResetPassword);
         var callback = QueryHelpers.AddQueryString(url, param);
         
         var emailBody = templateService.ReplaceInTemplate(await templateService.GetTemplateAsync(TemplateConstants.ForgetEmailTemp),new Dictionary<string, string> { { "{UserUserName}", user.UserName! }, { "{Token}",callback } });

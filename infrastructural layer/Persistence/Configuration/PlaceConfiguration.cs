@@ -2,6 +2,8 @@ using Domain_Layer.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
+namespace Persistence_Layer.Persistence.Configuration;
+
 public class PlaceConfiguration : IEntityTypeConfiguration<Place>
 {
     public void Configure(EntityTypeBuilder<Place> builder)
@@ -14,9 +16,6 @@ public class PlaceConfiguration : IEntityTypeConfiguration<Place>
             .HasForeignKey<Place>(p => p.RequestId)
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
-
-
-    
 
         builder.HasMany(r => r.Rates)
             .WithOne(r => r.Place)

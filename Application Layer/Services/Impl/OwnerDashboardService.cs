@@ -223,16 +223,16 @@ namespace Application_Layer.Services.Impl
                 var request = _context.Requests.Select(x => new Domain_Layer.Entities.Request
                 {
                     UserId = user.Id,
+                    // هنا مفروض مايتم تمرير الاوبجيكت كامل عشان مايصير ريفرينس لووب من الجيسون،
+                    // المفروض يتم تمرير الـUserId فقط وهو موجود بالفعل.
                     User = user,
                     State = RequestStates.Pending,
                     CreatedAt = DateTime.UtcNow,
                     Place = new Place
                     {
-
-
                         UserId = user.Id,
+                        // نفس الكلام هنا.
                         User = user,
-
                         PlaceName = dto.PlaceName,
                         StreetName = dto.StreetName,
                         City = dto.EnCity,
@@ -240,7 +240,7 @@ namespace Application_Layer.Services.Impl
                         NearestLandmark = dto.NearestLandmark,
                         Latitude = dto.Latitude,
                         Longitude = dto.Longitude,
-                        CategoryId = dto.MainCategoryId,
+                        //CategoryId = dto.MainCategoryId,
                         SubCategoryId = dto.SubCategoryId,
                         Description = dto.Description,
                         OpeningTime = dto.OpeningTime,
@@ -248,11 +248,7 @@ namespace Application_Layer.Services.Impl
                         WorkingHours = $"{dto.OpeningTime} - {dto.ClosingTime}",
                         CommericalRegisterationId = commercial.Id,
                         Type = dto.Type,
-
-
                     }
-
-
                 }).FirstOrDefault();
 
                 if (dto.Images != null && dto.Images.Any())
@@ -321,7 +317,7 @@ namespace Application_Layer.Services.Impl
             findPlace.PlaceName = dto.PlaceName;
             findPlace.Address = dto.Address;
             findPlace.Longitude = dto.Longitude;
-            findPlace.CategoryId = dto.MainCategoryId;
+            findPlace.SubCategory.Category!.CategoryId = dto.MainCategoryId;
             findPlace.Description = dto.Description;
             findPlace.City = dto.EnCity;
             findPlace.ClosingTime = dto.ClosingTime;

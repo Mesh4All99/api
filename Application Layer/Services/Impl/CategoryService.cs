@@ -1,7 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.CategoryController;
 using Application_Layer.Models.ReciveDTOs.CategoryDTOs;
-using Application_Layer.Models.ReciveDTOs.StoreDTOs;
 using Domain_Layer.Entities;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
@@ -11,16 +10,12 @@ namespace Application_Layer.Services.Impl
 {
     public class CategoryService : ICategoryService
     {
+        private readonly ApplicationDbContext _context;
 
-        public readonly ApplicationDbContext _context;
         public CategoryService(ApplicationDbContext context)
         {
             _context = context;
         }
-
-
-
-
         public IQueryable<Category> CategoryFilter(IQueryable<Category> query, string search)
         {
 
@@ -29,13 +24,10 @@ namespace Application_Layer.Services.Impl
 
             return query.Where(x => EF.Functions.Like(x.CategoryName, $"%{search}%"));
 
-
         }
-
-        if (context.Categories.Any(x => x.CategoryName == newName))
-            return Result<string>.Conflict("This category is already exists.");
-
-
+        // if (_context.Categories.Any(x => x.CategoryName == newName))
+        // return Result<string>.Conflict("This category is already exists.");
+        
 
         public async Task<ApiResponse<CategoryListResponse>> GetCategoryAllAsync(string? search)
         {
@@ -47,9 +39,9 @@ namespace Application_Layer.Services.Impl
                 query = CategoryFilter(query, search);
             }
 
-            var TotalCount = await query.CountAsync();
+            var totalCount = await query.CountAsync();
 
-            if (TotalCount == 0)
+            if (totalCount == 0)
             {
                 return ApiResponse<CategoryListResponse>.Error(
                     System.Net.HttpStatusCode.NotFound,
@@ -82,13 +74,6 @@ namespace Application_Layer.Services.Impl
 
 
         }
-
-
-
-
-
-
-
 
         public async Task<ApiResponse<CreateCategoryDto>> CreateCategory(CreateCategoryDto dto)
         {

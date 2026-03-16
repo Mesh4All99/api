@@ -37,8 +37,10 @@ public record Place
     public ICollection<Rate> Rates { get; } = new List<Rate>();
     // Favourites Relationship 1:M
     public List<Favourite> FavouritedBy { get; set; } = new();
-    public int CategoryId { get; set; }
-    public Category Category { get; set; } = null!;
+    
+    // place has only relation with subcategory not a category
+    //public int CategoryId { get; set; }
+    //public Category Category { get; set; } = null!;
 
     public int CommericalRegisterationId { get; set; }
     public CommericalRegisteration CommericalRegisteration { get; set; } = null!;

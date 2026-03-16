@@ -54,7 +54,7 @@ namespace Application_Layer.Services.Impl
                     Id = x.PlaceId,
                     Name = x.PlaceName == null ? "unknow" : x.PlaceName,
                     OwnerName = x.User != null ? x.User.UserName : "",
-                    Category = x.Category.CategoryName.ToString(),
+                    //Category = x.Category.CategoryName.ToString(),
 
                     ImageUrl =
                               x.Images
