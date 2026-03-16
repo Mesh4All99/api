@@ -118,15 +118,12 @@ namespace Persistence_Layer.Migrations
             modelBuilder.Entity("Domain_Layer.Entities.Place", b =>
                 {
                     b.Property<int>("PlaceId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PlaceId"));
 
                     b.Property<string>("Address")
                         .HasColumnType("text");
 
-                    b.Property<int>("CategoryId")
+                    b.Property<int?>("CategoryId")
                         .HasColumnType("integer");
 
                     b.Property<int>("City")
@@ -193,9 +190,6 @@ namespace Persistence_Layer.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("CommericalRegisterationId");
-
-                    b.HasIndex("RequestId")
-                        .IsUnique();
 
                     b.HasIndex("SubCategoryId");
 
@@ -625,11 +619,9 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.Place", b =>
                 {
-                    b.HasOne("Domain_Layer.Entities.Category", "Category")
+                    b.HasOne("Domain_Layer.Entities.Category", null)
                         .WithMany("Place")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CategoryId");
 
                     b.HasOne("Domain_Layer.Entities.CommericalRegisteration", "CommericalRegisteration")
                         .WithMany("Place")
@@ -639,7 +631,7 @@ namespace Persistence_Layer.Migrations
 
                     b.HasOne("Domain_Layer.Entities.Request", "Request")
                         .WithOne("Place")
-                        .HasForeignKey("Domain_Layer.Entities.Place", "RequestId")
+                        .HasForeignKey("Domain_Layer.Entities.Place", "PlaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -654,8 +646,6 @@ namespace Persistence_Layer.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Category");
 
                     b.Navigation("CommericalRegisteration");
 

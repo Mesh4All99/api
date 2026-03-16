@@ -1,3 +1,4 @@
+using System.Globalization;
 using Application_Layer.Models.SendDTO.FavouriteController;
 using Ardalis.Result;
 using Domain_Layer.Entities;
@@ -18,12 +19,17 @@ public class FavouriteService(ApplicationDbContext context, ICurrentUserService 
             return Result<List<UserFavourites>>.Forbidden("Account is deactivated. Reactivate to view favorites.");
         }
         var places = await context.Favourites
+            .Include(x => x.Place)
+            .ThenInclude(x => x.SubCategory)
             .Where(x => x.UserId == user.Id)
             .OrderByDescending(x =>x.FavouritedAt)
             .Select(x => new UserFavourites
             {
                 PlaceId = x.PlaceId,
                 PlaceName = x.Place.PlaceName,
+                Subcategory = x.Place.SubCategory.Name,
+                Images = x.Place.Images!.Any() ? x.Place.Images!.Select(n => n.ImageUrl).ToList() : new List<string>(),
+                AverageRating = x.Place.Rates.Average(r => r.RateValue).ToString("F1"),
                 City = x.Place.City,
                 Location = x.Place.Address!,
                 FavouritedAt = x.FavouritedAt,

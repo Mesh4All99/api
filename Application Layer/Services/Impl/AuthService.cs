@@ -22,7 +22,7 @@ public class AuthService : IAuthService
     private readonly IEmailQueue _emailQueue;
 
     public AuthService(UserManager<User> userManager, RoleManager<Role> roleManager,
-        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue)
+        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue,IEmailSender emailSender)
     {
         _userManager = userManager;
         _roleManager = roleManager;
@@ -57,12 +57,12 @@ public class AuthService : IAuthService
             return Result.Invalid(result.Errors.Select(e => new ValidationError(e.Description)).ToList());
         
         await _userManager.AddToRoleAsync(createdUser, roleName);
-        _emailQueue.Enqueue(async sp =>
-        {
+         _emailQueue.Enqueue(async sp =>
+         {
             var emailSenderService = sp.GetRequiredService<IEmailSender>();
-            await emailSenderService.SendConfirmationEmailAsync(createdUser);
-        });
-        
+             await emailSenderService.SendConfirmationEmailAsync(createdUser);
+         });
+         
         return Result.Success();
     }
 

@@ -1,4 +1,3 @@
-
 using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.AuthController;
 using Application_Layer.Models.SendDTO;
@@ -8,17 +7,19 @@ using Ardalis.Result.AspNetCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace WebAPI.Controllers;
+namespace WebAPI.Controllers.Common;
 
-
+[ApiController]
 public class AuthController(IAuthService authService) : ControllerBase
 {
+    
     [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.Register)]
     public async Task<Ardalis.Result.Result<IdentityResult>> CreateUser([FromBody] RegisterDto user)
     {
         return await authService.CreateUserAsync(user);
     }
+    
 
     [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.Login)]

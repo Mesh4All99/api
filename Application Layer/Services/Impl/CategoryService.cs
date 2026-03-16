@@ -12,16 +12,12 @@ namespace Application_Layer.Services.Impl
 {
     public class CategoryService : ICategoryService
     {
+        private readonly ApplicationDbContext _context;
 
-        public readonly ApplicationDbContext _context;
         public CategoryService(ApplicationDbContext context)
         {
             _context = context;
         }
-
-
-
-
         public IQueryable<Category> CategoryFilter(IQueryable<Category> query, string search)
         {
 
@@ -29,7 +25,6 @@ namespace Application_Layer.Services.Impl
                 return query;
 
             return query.Where(x => EF.Functions.Like(x.CategoryName, $"%{search}%"));
-
 
         }
 
@@ -45,9 +40,9 @@ namespace Application_Layer.Services.Impl
                 query = CategoryFilter(query, search);
             }
 
-            var TotalCount = await query.CountAsync();
+            var totalCount = await query.CountAsync();
 
-            if (TotalCount == 0)
+            if (totalCount == 0)
             {
                 return Ardalis.Result.Result<CategoryListResponse>.NotFound(
                     

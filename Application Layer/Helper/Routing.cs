@@ -93,15 +93,15 @@
 
         public static class Authentication
         {
-            public const string Prefix = ApiPrefix + "auth";
-
+            private const string Prefix = ApiPrefix + "Auth";
+            
             public const string Register = Prefix + "/register";
             public const string Login = Prefix + "/login";
             public const string RefreshToken = Prefix + "/refresh-token";
             public const string ForgetPassword = Prefix + "/forget-password";
             public const string ResetPassword = Prefix + "/reset-password";
             public const string IsEmailVerified = Prefix + "/is-email-verified";
-            public const string EmailVerified = Prefix + "/email-verified";
+            public const string EmailVerified = Prefix + "/EmailConfirm";
         }
     }
 }
