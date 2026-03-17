@@ -8,11 +8,11 @@ public record Location
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     
+    public int DirectorateId { get; set; }
     public int DistrictId { get; set; }
-    public int NeighborhoodId { get; set; }
     public int PlaceId { get; set; }
 
 
+    public Directorate Directorate { get; set; } = null!;
     public District District { get; set; } = null!;
-    public Neighborhood Neighborhood { get; set; } = null!;
 }
