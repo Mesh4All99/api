@@ -15,5 +15,4 @@ public record Location
 
     public District District { get; set; } = null!;
     public Neighborhood Neighborhood { get; set; } = null!;
-    public Place Place { get; set; } = null!;
 }

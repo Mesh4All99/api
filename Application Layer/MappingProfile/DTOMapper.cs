@@ -14,7 +14,7 @@ public static class DtoMapper
         {
             Id = model.PlaceId,
             Name = model.PlaceName,
-            CategoryName = model.Type,
+            CategoryName = model.SubCategory.Category.CategoryName,
             Address =  model.Address!,
             AverageRating = model.Rates.Any() ? model.Rates.Average(r => r.RateValue).ToString("F1") : "0.0",
             ImageUrl = model.Images!.Any() ? model.Images!.Select(x => x.ImageUrl).FirstOrDefault(): "",
