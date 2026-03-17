@@ -13,16 +13,19 @@ public record Place
     public string? Email { get; set; }
     public PlaceStatus State { get; set; } =  PlaceStatus.Active;
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
-
-
+    
+    // موجودة بالLocation
     public string StreetName { get; set; }
     public string NearestLandmark { get; set; }
 
     public double Latitude { get; set; }
     public double Longitude { get; set; }
+    
+    //
 
     public TimeSpan? OpeningTime { get; set; }
     public TimeSpan? ClosingTime { get; set; }
+    public List<DayOfWeek> WeekendDays { get; set; } = [DayOfWeek.Friday];
 
     public string Type { get; set; } = null!;
    
@@ -42,13 +45,19 @@ public record Place
     //public int CategoryId { get; set; }
     //public Category Category { get; set; } = null!;
 
+    // CommericalRegisteration Relationship
     public int CommericalRegisterationId { get; set; }
     public CommericalRegisteration CommericalRegisteration { get; set; } = null!;
+    
+    
     // PhoneNumber Relationship
     public ICollection<PhoneNumber> Phones { get; set; } = new List<PhoneNumber>();
+    
 
     // Images Relationship ?1:M 
     public ICollection<PlaceImage>? Images { get; set; }
+    
+    
     // Sub-Categories RelationShip ?M:1
     public int SubCategoryId { get; set; }
     public SubCategory SubCategory { get; set; } = null!;
@@ -56,6 +65,7 @@ public record Place
 // User Relationship M:?1
     public string UserId { get; set; } = null!;
     public User User { get; set; } = null!;
-    // CommericalRegisteration Relationship
- 
+    
+    // Location relationship
+    public Location Location { get; set; } = null!;
 }

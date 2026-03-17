@@ -7,6 +7,9 @@ namespace Persistence_Layer.Persistence;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<User>(options)
 {
+    public DbSet<Location> Locations { get; set; }
+    public DbSet<District> Districts { get; set; }
+    public DbSet<Neighborhood> Neighborhoods { get; set; }
     public DbSet<Category> Categories { get; set; }
     public DbSet<SubCategory>  SubCategories { get; set; }
     public DbSet<CommericalRegisteration> Registerations { get; set; }

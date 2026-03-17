@@ -81,6 +81,23 @@ namespace Persistence_Layer.Migrations
                     b.ToTable("Registerations");
                 });
 
+            modelBuilder.Entity("Domain_Layer.Entities.District", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Districts");
+                });
+
             modelBuilder.Entity("Domain_Layer.Entities.Favourite", b =>
                 {
                     b.Property<string>("UserId")
@@ -97,6 +114,67 @@ namespace Persistence_Layer.Migrations
                     b.HasIndex("PlaceId");
 
                     b.ToTable("Favourites");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.Location", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DistrictId")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("NearestLandmark")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("NeighborhoodId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PlaceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DistrictId");
+
+                    b.HasIndex("NeighborhoodId");
+
+                    b.HasIndex("PlaceId")
+                        .IsUnique();
+
+                    b.ToTable("Locations");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.Neighborhood", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DistrictId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DistrictId");
+
+                    b.ToTable("Neighborhoods");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PhoneNumber", b =>
@@ -181,6 +259,10 @@ namespace Persistence_Layer.Migrations
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.PrimitiveCollection<int[]>("WeekendDays")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
 
                     b.Property<string>("WorkingHours")
                         .HasColumnType("text");
@@ -606,6 +688,44 @@ namespace Persistence_Layer.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain_Layer.Entities.Location", b =>
+                {
+                    b.HasOne("Domain_Layer.Entities.District", "District")
+                        .WithMany()
+                        .HasForeignKey("DistrictId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain_Layer.Entities.Neighborhood", "Neighborhood")
+                        .WithMany()
+                        .HasForeignKey("NeighborhoodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain_Layer.Entities.Place", "Place")
+                        .WithOne("Location")
+                        .HasForeignKey("Domain_Layer.Entities.Location", "PlaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("District");
+
+                    b.Navigation("Neighborhood");
+
+                    b.Navigation("Place");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.Neighborhood", b =>
+                {
+                    b.HasOne("Domain_Layer.Entities.District", "District")
+                        .WithMany()
+                        .HasForeignKey("DistrictId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("District");
+                });
+
             modelBuilder.Entity("Domain_Layer.Entities.PhoneNumber", b =>
                 {
                     b.HasOne("Domain_Layer.Entities.Place", "Place")
@@ -798,6 +918,9 @@ namespace Persistence_Layer.Migrations
                     b.Navigation("FavouritedBy");
 
                     b.Navigation("Images");
+
+                    b.Navigation("Location")
+                        .IsRequired();
 
                     b.Navigation("Phones");
 
