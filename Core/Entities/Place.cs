@@ -12,14 +12,10 @@ public record Place
     public string? Email { get; set; }
     public PlaceStatus State { get; set; } =  PlaceStatus.Active;
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
-
     public TimeSpan? OpeningTime { get; set; }
     public TimeSpan? ClosingTime { get; set; }
     public List<DayOfWeek> WeekendDays { get; set; } = [DayOfWeek.Friday];
-   
-
-
-
+    
 
     //Request Relationship 1:1
     public int RequestId { get; set; }
@@ -27,7 +23,7 @@ public record Place
     // Rates Relationship 1:M
     public ICollection<Rate> Rates { get; } = new List<Rate>();
     // Favourites Relationship 1:M
-    public List<Favourite> FavouritedBy { get; set; } = new();
+    public List<Favourite> FavouritedBy { get; set; } = new List<Favourite>();
 
     // CommericalRegisteration Relationship
     public int CommericalRegisterationId { get; set; }

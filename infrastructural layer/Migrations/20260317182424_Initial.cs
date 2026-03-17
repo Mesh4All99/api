@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Persistence_Layer.Migrations
 {
     /// <inheritdoc />
-    public partial class TapleForAllMigrtion : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -39,6 +39,19 @@ namespace Persistence_Layer.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Categories", x => x.CategoryId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Directorates",
+                columns: table => new
+                {
+                    DirectorateId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Name = table.Column<string>(type: "text", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Directorates", x => x.DirectorateId);
                 });
 
             migrationBuilder.CreateTable(
@@ -117,6 +130,26 @@ namespace Persistence_Layer.Migrations
                         column: x => x.CategoryId,
                         principalTable: "Categories",
                         principalColumn: "CategoryId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Districts",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    DirectorateId = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Districts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Districts_Directorates_DirectorateId",
+                        column: x => x.DirectorateId,
+                        principalTable: "Directorates",
+                        principalColumn: "DirectorateId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -274,28 +307,22 @@ namespace Persistence_Layer.Migrations
                 name: "Places",
                 columns: table => new
                 {
-                    PlaceId = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    PlaceId = table.Column<int>(type: "integer", nullable: false),
                     PlaceName = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: true),
                     WorkingHours = table.Column<string>(type: "text", nullable: true),
-                    City = table.Column<int>(type: "integer", nullable: false),
                     Address = table.Column<string>(type: "text", nullable: true),
                     Email = table.Column<string>(type: "text", nullable: true),
                     State = table.Column<int>(type: "integer", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    StreetName = table.Column<string>(type: "text", nullable: false),
-                    NearestLandmark = table.Column<string>(type: "text", nullable: false),
-                    Latitude = table.Column<double>(type: "double precision", nullable: false),
-                    Longitude = table.Column<double>(type: "double precision", nullable: false),
                     OpeningTime = table.Column<TimeSpan>(type: "interval", nullable: true),
                     ClosingTime = table.Column<TimeSpan>(type: "interval", nullable: true),
-                    Type = table.Column<string>(type: "text", nullable: false),
+                    WeekendDays = table.Column<int[]>(type: "integer[]", nullable: false),
                     RequestId = table.Column<int>(type: "integer", nullable: false),
-                    CategoryId = table.Column<int>(type: "integer", nullable: false),
                     CommericalRegisterationId = table.Column<int>(type: "integer", nullable: false),
                     SubCategoryId = table.Column<int>(type: "integer", nullable: false),
-                    UserId = table.Column<string>(type: "text", nullable: false)
+                    UserId = table.Column<string>(type: "text", nullable: false),
+                    CategoryId = table.Column<int>(type: "integer", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -310,8 +337,7 @@ namespace Persistence_Layer.Migrations
                         name: "FK_Places_Categories_CategoryId",
                         column: x => x.CategoryId,
                         principalTable: "Categories",
-                        principalColumn: "CategoryId",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "CategoryId");
                     table.ForeignKey(
                         name: "FK_Places_Registerations_CommericalRegisterationId",
                         column: x => x.CommericalRegisterationId,
@@ -319,8 +345,8 @@ namespace Persistence_Layer.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Places_Requests_RequestId",
-                        column: x => x.RequestId,
+                        name: "FK_Places_Requests_PlaceId",
+                        column: x => x.PlaceId,
                         principalTable: "Requests",
                         principalColumn: "RequestId",
                         onDelete: ReferentialAction.Cascade);
@@ -351,6 +377,42 @@ namespace Persistence_Layer.Migrations
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Favourites_Places_PlaceId",
+                        column: x => x.PlaceId,
+                        principalTable: "Places",
+                        principalColumn: "PlaceId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Locations",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    NearestLandmark = table.Column<string>(type: "text", nullable: false),
+                    Latitude = table.Column<double>(type: "double precision", nullable: false),
+                    Longitude = table.Column<double>(type: "double precision", nullable: false),
+                    DirectorateId = table.Column<int>(type: "integer", nullable: false),
+                    DistrictId = table.Column<int>(type: "integer", nullable: false),
+                    PlaceId = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Locations", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Locations_Directorates_DirectorateId",
+                        column: x => x.DirectorateId,
+                        principalTable: "Directorates",
+                        principalColumn: "DirectorateId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Locations_Districts_DistrictId",
+                        column: x => x.DistrictId,
+                        principalTable: "Districts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Locations_Places_PlaceId",
                         column: x => x.PlaceId,
                         principalTable: "Places",
                         principalColumn: "PlaceId",
@@ -485,9 +547,30 @@ namespace Persistence_Layer.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Districts_DirectorateId",
+                table: "Districts",
+                column: "DirectorateId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Favourites_PlaceId",
                 table: "Favourites",
                 column: "PlaceId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Locations_DirectorateId",
+                table: "Locations",
+                column: "DirectorateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Locations_DistrictId",
+                table: "Locations",
+                column: "DistrictId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Locations_PlaceId",
+                table: "Locations",
+                column: "PlaceId",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_PhoneNumbers_PlaceId",
@@ -508,12 +591,6 @@ namespace Persistence_Layer.Migrations
                 name: "IX_Places_CommericalRegisterationId",
                 table: "Places",
                 column: "CommericalRegisterationId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Places_RequestId",
-                table: "Places",
-                column: "RequestId",
-                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Places_SubCategoryId",
@@ -590,6 +667,9 @@ namespace Persistence_Layer.Migrations
                 name: "Favourites");
 
             migrationBuilder.DropTable(
+                name: "Locations");
+
+            migrationBuilder.DropTable(
                 name: "PhoneNumbers");
 
             migrationBuilder.DropTable(
@@ -602,7 +682,13 @@ namespace Persistence_Layer.Migrations
                 name: "RefreshTokens");
 
             migrationBuilder.DropTable(
+                name: "Districts");
+
+            migrationBuilder.DropTable(
                 name: "Places");
+
+            migrationBuilder.DropTable(
+                name: "Directorates");
 
             migrationBuilder.DropTable(
                 name: "Registerations");

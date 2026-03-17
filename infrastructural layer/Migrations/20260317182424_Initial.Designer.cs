@@ -12,8 +12,8 @@ using Persistence_Layer.Persistence;
 namespace Persistence_Layer.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260317165834_commented old Place properties")]
-    partial class commentedoldPlaceproperties
+    [Migration("20260317182424_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -84,6 +84,23 @@ namespace Persistence_Layer.Migrations
                     b.ToTable("Registerations");
                 });
 
+            modelBuilder.Entity("Domain_Layer.Entities.Directorate", b =>
+                {
+                    b.Property<int>("DirectorateId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("DirectorateId"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("DirectorateId");
+
+                    b.ToTable("Directorates");
+                });
+
             modelBuilder.Entity("Domain_Layer.Entities.District", b =>
                 {
                     b.Property<int>("Id")
@@ -92,11 +109,16 @@ namespace Persistence_Layer.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("DirectorateId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DirectorateId");
 
                     b.ToTable("Districts");
                 });
@@ -127,6 +149,9 @@ namespace Persistence_Layer.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("DirectorateId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("DistrictId")
                         .HasColumnType("integer");
 
@@ -140,44 +165,19 @@ namespace Persistence_Layer.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("NeighborhoodId")
-                        .HasColumnType("integer");
-
                     b.Property<int>("PlaceId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DistrictId");
+                    b.HasIndex("DirectorateId");
 
-                    b.HasIndex("NeighborhoodId");
+                    b.HasIndex("DistrictId");
 
                     b.HasIndex("PlaceId")
                         .IsUnique();
 
                     b.ToTable("Locations");
-                });
-
-            modelBuilder.Entity("Domain_Layer.Entities.Neighborhood", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("DistrictId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DistrictId");
-
-                    b.ToTable("Neighborhoods");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.PhoneNumber", b =>
@@ -651,6 +651,17 @@ namespace Persistence_Layer.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain_Layer.Entities.District", b =>
+                {
+                    b.HasOne("Domain_Layer.Entities.Directorate", "Directorate")
+                        .WithMany("Neighborhoods")
+                        .HasForeignKey("DirectorateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Directorate");
+                });
+
             modelBuilder.Entity("Domain_Layer.Entities.Favourite", b =>
                 {
                     b.HasOne("Domain_Layer.Entities.Place", "Place")
@@ -672,15 +683,15 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.Location", b =>
                 {
-                    b.HasOne("Domain_Layer.Entities.District", "District")
+                    b.HasOne("Domain_Layer.Entities.Directorate", "Directorate")
                         .WithMany()
-                        .HasForeignKey("DistrictId")
+                        .HasForeignKey("DirectorateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Domain_Layer.Entities.Neighborhood", "Neighborhood")
+                    b.HasOne("Domain_Layer.Entities.District", "District")
                         .WithMany()
-                        .HasForeignKey("NeighborhoodId")
+                        .HasForeignKey("DistrictId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -690,18 +701,7 @@ namespace Persistence_Layer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("District");
-
-                    b.Navigation("Neighborhood");
-                });
-
-            modelBuilder.Entity("Domain_Layer.Entities.Neighborhood", b =>
-                {
-                    b.HasOne("Domain_Layer.Entities.District", "District")
-                        .WithMany()
-                        .HasForeignKey("DistrictId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Directorate");
 
                     b.Navigation("District");
                 });
@@ -891,6 +891,11 @@ namespace Persistence_Layer.Migrations
             modelBuilder.Entity("Domain_Layer.Entities.CommericalRegisteration", b =>
                 {
                     b.Navigation("Place");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.Directorate", b =>
+                {
+                    b.Navigation("Neighborhoods");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Place", b =>
