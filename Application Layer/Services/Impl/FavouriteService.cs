@@ -30,7 +30,6 @@ public class FavouriteService(ApplicationDbContext context, ICurrentUserService 
                 Subcategory = x.Place.SubCategory.Name,
                 Images = x.Place.Images!.Any() ? x.Place.Images!.Select(n => n.ImageUrl).ToList() : new List<string>(),
                 AverageRating = x.Place.Rates.Average(r => r.RateValue).ToString("F1"),
-                City = x.Place.City,
                 Location = x.Place.Address!,
                 FavouritedAt = x.FavouritedAt,
             }).Skip((pageNumber - 1) * pageSize).Take(pageSize).AsNoTracking().ToListAsync();

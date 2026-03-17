@@ -204,9 +204,6 @@ namespace Persistence_Layer.Migrations
                     b.Property<int?>("CategoryId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("City")
-                        .HasColumnType("integer");
-
                     b.Property<TimeSpan?>("ClosingTime")
                         .HasColumnType("interval");
 
@@ -222,16 +219,6 @@ namespace Persistence_Layer.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("text");
 
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("NearestLandmark")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<TimeSpan?>("OpeningTime")
                         .HasColumnType("interval");
 
@@ -245,16 +232,8 @@ namespace Persistence_Layer.Migrations
                     b.Property<int>("State")
                         .HasColumnType("integer");
 
-                    b.Property<string>("StreetName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<int>("SubCategoryId")
                         .HasColumnType("integer");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("text");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -702,7 +681,7 @@ namespace Persistence_Layer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Domain_Layer.Entities.Place", "Place")
+                    b.HasOne("Domain_Layer.Entities.Place", null)
                         .WithOne("Location")
                         .HasForeignKey("Domain_Layer.Entities.Location", "PlaceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -711,8 +690,6 @@ namespace Persistence_Layer.Migrations
                     b.Navigation("District");
 
                     b.Navigation("Neighborhood");
-
-                    b.Navigation("Place");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.Neighborhood", b =>

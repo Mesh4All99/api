@@ -235,12 +235,12 @@ namespace Application_Layer.Services.Impl
                         // نفس الكلام هنا.
                         User = user,
                         PlaceName = dto.PlaceName,
-                        StreetName = dto.StreetName,
-                        City = dto.EnCity,
+                        //StreetName = dto.StreetName,
+                        //City = dto.EnCity,
                         Address = dto.Address,
-                        NearestLandmark = dto.NearestLandmark,
-                        Latitude = dto.Latitude,
-                        Longitude = dto.Longitude,
+                        //NearestLandmark = dto.NearestLandmark,
+                        //Latitude = dto.Latitude,
+                        //Longitude = dto.Longitude,
                         //CategoryId = dto.MainCategoryId,
                         SubCategoryId = dto.SubCategoryId,
                         Description = dto.Description,
@@ -248,7 +248,7 @@ namespace Application_Layer.Services.Impl
                         ClosingTime = dto.ClosingTime,
                         WorkingHours = $"{dto.OpeningTime} - {dto.ClosingTime}",
                         CommericalRegisterationId = commercial.Id,
-                        Type = dto.Type,
+                        //Type = dto.Type,
                     }
                 }).FirstOrDefault();
 
@@ -317,15 +317,15 @@ namespace Application_Layer.Services.Impl
 
             findPlace.PlaceName = dto.PlaceName;
             findPlace.Address = dto.Address;
-            findPlace.Longitude = dto.Longitude;
+            //findPlace.Longitude = dto.Longitude;
             findPlace.SubCategory.Category!.CategoryId = dto.MainCategoryId;
             findPlace.Description = dto.Description;
-            findPlace.City = dto.EnCity;
+            //findPlace.City = dto.EnCity;
             findPlace.ClosingTime = dto.ClosingTime;
             findPlace.SubCategoryId = dto.SubCategoryId;
-            findPlace.Latitude = dto.Latitude;
-            findPlace.StreetName = dto.StreetName;
-            findPlace.NearestLandmark = dto.NearestLandmark;
+            //findPlace.Latitude = dto.Latitude;
+            //findPlace.StreetName = dto.StreetName;
+            //findPlace.NearestLandmark = dto.NearestLandmark;
             findPlace.OpeningTime = dto.OpeningTime;
 
             commercial.CrNumber = dto.CommercialRegisterNumber;

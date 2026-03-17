@@ -33,14 +33,14 @@ public static class PlacesSeed
             var newPlace = new Place()
             {
                 PlaceName = "بيتزا هاوس",
-                StreetName = "شارع الاسكان",
+                //StreetName = "شارع الاسكان",
                 Description = "مطعم لتقديم مختلف انواع البيتزا في المكلا",
                 Address = "المكلا، فوه المساكن",
-                NearestLandmark = "400 كيلو متر",
-                City = City.Mukalla,
+                //NearestLandmark = "400 كيلو متر",
+                //City = City.Mukalla,
                 Email = "qwerty@gmail.com",
                 SubCategoryId = 62,
-                Type = "خاص",
+                //Type = "خاص",
                 WorkingHours = "8 صباحا حتى 10 مساءً",
                 CreatedAt = DateTime.UtcNow.AddYears(-5).AddMonths(-5).AddDays(-27),
                 Request = request,
