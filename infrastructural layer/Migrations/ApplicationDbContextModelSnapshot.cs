@@ -83,17 +83,17 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.Directorate", b =>
                 {
-                    b.Property<int>("DirectorateId")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("DirectorateId"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("DirectorateId");
+                    b.HasKey("Id");
 
                     b.ToTable("Directorates");
                 });
@@ -198,9 +198,6 @@ namespace Persistence_Layer.Migrations
                     b.Property<int>("PlaceId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Address")
-                        .HasColumnType("text");
-
                     b.Property<int?>("CategoryId")
                         .HasColumnType("integer");
 
@@ -242,9 +239,6 @@ namespace Persistence_Layer.Migrations
                     b.PrimitiveCollection<int[]>("WeekendDays")
                         .IsRequired()
                         .HasColumnType("integer[]");
-
-                    b.Property<string>("WorkingHours")
-                        .HasColumnType("text");
 
                     b.HasKey("PlaceId");
 

@@ -15,7 +15,7 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
 
         // Location
         public string StreetName { get; set; } = null!;
-        public City EnCity { get; set; }
+        //public City EnCity { get; set; }
         public string Address { get; set; }
         public string? NearestLandmark { get; set; }
 

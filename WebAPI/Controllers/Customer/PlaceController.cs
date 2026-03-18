@@ -14,40 +14,42 @@ public class PlaceController(IPlaceService placeService) : ControllerBase
 {
     [HttpGet("Search/{placeName}")]
     [TranslateResultToActionResult]
-    public async Task<Result<List<MainPage>>> SearchPlaces(string placeName)
+    public async Task<Result<List<PlaceDto>>> SearchPlaces(string placeName)
     {
         return await placeService.SearchPlaces(placeName);
     }
     
     [TranslateResultToActionResult]
     [HttpGet("Get/{placeId:int}")]
-    public async Task<Result<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId)
+    public async Task<Result<PlaceDto>> SearchPlaceById(int placeId)
     {
-        return await placeService.GetPlaceBasicInfo(placeId);
+        return await placeService.SearchPlaceById(placeId);
     }
-
+    
     [TranslateResultToActionResult]
     [HttpGet("recommendations")]
-    public async Task<Result<List<MainPage>>> RecommendedPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<PlaceDto>>> RecommendedPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
         return await placeService.RecommendedPlacesAsync(categoryName, pageNumber, pageSize);
     }
-
+    
     [HttpGet("HighestRating")]
     [TranslateResultToActionResult]
-    public async Task<Result<List<MainPage>>> HighestRatingPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<PlaceDto>>> HighestRatingPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
         return await placeService.HighestRatingPlacesAsync(categoryName, pageNumber, pageSize);
     }
+    
     [TranslateResultToActionResult]
     [HttpGet("NewestRating")]
-    public async Task<Result<List<MainPage>>> NewestRatingPlace(string? categoryName,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<PlaceDto>>> NewestRatingPlace(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
         return await placeService.NewestPlacesAsync(categoryName, pageNumber, pageSize);
     }
+    
     [TranslateResultToActionResult]
     [HttpPost("GetCategoryPlaces")]
-    public async Task<Result<List<CategoryPageDto>>> GetCategoryPlaces(CategoriesPageRequest model)
+    public async Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model)
     {
         return await placeService.GetCategoryPlaces(model);
     }

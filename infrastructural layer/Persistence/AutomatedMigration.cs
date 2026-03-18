@@ -17,7 +17,9 @@ public static class AutomatedMigration
         var userManager = services.GetRequiredService<UserManager<User>>();
         
         var roleManager = services.GetRequiredService<RoleManager<Role>>();
-        
+
+
+        await DirectoratesAndDistricts.SeedDatabaseAsync(context);
         await DatabaseSeed.SeedDatabaseAsync(context, userManager, roleManager);
         await UsersDatabaseSeed.SeedDatabaseAsync(context, userManager, roleManager);
         await PlacesSeed.SeedDatabaseAsync(context,userManager);

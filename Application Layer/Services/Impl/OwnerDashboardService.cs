@@ -237,7 +237,7 @@ namespace Application_Layer.Services.Impl
                         PlaceName = dto.PlaceName,
                         //StreetName = dto.StreetName,
                         //City = dto.EnCity,
-                        Address = dto.Address,
+                        //Address = dto.Address,
                         //NearestLandmark = dto.NearestLandmark,
                         //Latitude = dto.Latitude,
                         //Longitude = dto.Longitude,
@@ -246,7 +246,7 @@ namespace Application_Layer.Services.Impl
                         Description = dto.Description,
                         OpeningTime = dto.OpeningTime,
                         ClosingTime = dto.ClosingTime,
-                        WorkingHours = $"{dto.OpeningTime} - {dto.ClosingTime}",
+                        //WorkingHours = $"{dto.OpeningTime} - {dto.ClosingTime}",
                         CommericalRegisterationId = commercial.Id,
                         //Type = dto.Type,
                     }
@@ -316,7 +316,7 @@ namespace Application_Layer.Services.Impl
                     .NotFound( "السجل التجاري غير موجود");
 
             findPlace.PlaceName = dto.PlaceName;
-            findPlace.Address = dto.Address;
+            //findPlace.Address = dto.Address;
             //findPlace.Longitude = dto.Longitude;
             findPlace.SubCategory.Category!.CategoryId = dto.MainCategoryId;
             findPlace.Description = dto.Description;
