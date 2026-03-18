@@ -232,13 +232,13 @@ namespace Persistence_Layer.Migrations
                     b.Property<int>("SubCategoryId")
                         .HasColumnType("integer");
 
+                    b.PrimitiveCollection<int[]>("UnavailableAt")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.PrimitiveCollection<int[]>("WeekendDays")
-                        .IsRequired()
-                        .HasColumnType("integer[]");
 
                     b.HasKey("PlaceId");
 

@@ -12,7 +12,7 @@ public record Place
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
     public TimeOnly? OpeningTime { get; set; }
     public TimeOnly? ClosingTime { get; set; }
-    public List<DayOfWeek> WeekendDays { get; set; } = [DayOfWeek.Friday];
+    public List<WeekDays> UnavailableAt { get; set; } = [WeekDays.الجمعة];
     
 
     //Request Relationship 1:1

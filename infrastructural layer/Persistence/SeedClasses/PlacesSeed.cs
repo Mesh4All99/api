@@ -23,7 +23,7 @@ public static class PlacesSeed
                 Latitude = 5.051651654,
                 Longitude = 14.1561651,
                 DirectorateId = 1,
-                DistrictId = 3,
+                DistrictId = 4,
                 NearestLandmark = "جامعة حضرموت المساكن",
             };
             var newPlace = new Place
@@ -34,7 +34,7 @@ public static class PlacesSeed
                 ClosingTime = new TimeOnly(23,00),
                 Email = "qwerty@gmail.com",
                 CreatedAt = DateTime.UtcNow.AddYears(-5).AddMonths(-5).AddDays(-27),
-                WeekendDays = [DayOfWeek.Friday],
+                UnavailableAt = [WeekDays.الجمعة],
                 Request = request,
                 SubCategoryId = 62,
                 UserId = owner.First().Id,
