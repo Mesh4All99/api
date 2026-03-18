@@ -10,8 +10,8 @@ public record Place
     public string? Email { get; set; }
     public PlaceStatus State { get; set; } =  PlaceStatus.Active;
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
-    public TimeSpan? OpeningTime { get; set; }
-    public TimeSpan? ClosingTime { get; set; }
+    public TimeOnly? OpeningTime { get; set; }
+    public TimeOnly? ClosingTime { get; set; }
     public List<DayOfWeek> WeekendDays { get; set; } = [DayOfWeek.Friday];
     
 

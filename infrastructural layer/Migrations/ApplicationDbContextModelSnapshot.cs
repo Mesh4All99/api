@@ -201,8 +201,8 @@ namespace Persistence_Layer.Migrations
                     b.Property<int?>("CategoryId")
                         .HasColumnType("integer");
 
-                    b.Property<TimeSpan?>("ClosingTime")
-                        .HasColumnType("interval");
+                    b.Property<TimeOnly?>("ClosingTime")
+                        .HasColumnType("time without time zone");
 
                     b.Property<int>("CommericalRegisterationId")
                         .HasColumnType("integer");
@@ -216,8 +216,8 @@ namespace Persistence_Layer.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("text");
 
-                    b.Property<TimeSpan?>("OpeningTime")
-                        .HasColumnType("interval");
+                    b.Property<TimeOnly?>("OpeningTime")
+                        .HasColumnType("time without time zone");
 
                     b.Property<string>("PlaceName")
                         .IsRequired()
