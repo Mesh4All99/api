@@ -30,7 +30,7 @@ public static class PlacesSeed
             {
                 PlaceName = "بيتزا هاوس",
                 Description = "مطعم لتقديم مختلف انواع البيتزا في المكلا",
-                OpeningTime = new TimeOnly(8,00),
+                OpeningTime = new TimeOnly(8,00), // يمثل 24 ساعدة من الساعة 8 صباحا وحتى 11 مساءً.
                 ClosingTime = new TimeOnly(23,00),
                 Email = "qwerty@gmail.com",
                 CreatedAt = DateTime.UtcNow.AddYears(-5).AddMonths(-5).AddDays(-27),
