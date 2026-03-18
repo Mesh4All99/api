@@ -7,8 +7,6 @@ public record Place
     public int PlaceId { get; set; }
     public string PlaceName { get; set; } = null!;
     public string? Description { get; set; }
-    public string? WorkingHours { get; set; }
-    public string? Address { get; set; }
     public string? Email { get; set; }
     public PlaceStatus State { get; set; } =  PlaceStatus.Active;
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
@@ -56,7 +54,8 @@ public record Place
     /*
      public string StreetName { get; set; }
     public string NearestLandmark { get; set; }
-
+    public string Address {get;set;}
+    public string WorkingHours {get;set;}
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public string Type { get; set; } = null!;

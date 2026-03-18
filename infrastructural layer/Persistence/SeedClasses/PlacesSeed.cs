@@ -8,49 +8,57 @@ public static class PlacesSeed
 {
     public static async Task SeedDatabaseAsync(ApplicationDbContext context, UserManager<User> userManager)
     {
-        if(!context.Places.Any() && !context.Requests.Any())
+        if(!context.Places.Any())
         {
-            var cities = Enum.GetValues(typeof(City)).Cast<City>().ToList();
-            var categories = new[]
-            {
-                "مطعم", "كافيه", "صيدلية", "سوبر ماركت", "محل جوالات", "معرض سيارات", "مخبز هدي", "حلويات", "ورشة صيانة",
-                "فندق"
-            };
-            var shopNames = new[]
-                { "الأحقاف", "حضرموت", "الخير", "الساحل", "المنارة", "الغناء", "شبام", "النور", "الريان", "الوفاء" };
-
-            var rnd = new Random();
             var owner = userManager.Users.Where(x => x.Role.Name!.ToLower() == "user");
             var user = userManager.Users.Where(x => x.Role.Name!.ToLower() == "owner");
-            var subcategories = context.SubCategories.ToList();
-
-            var request = new Request()
+            var request = new Request
             {
                 CreatedAt = DateTime.UtcNow.AddHours(-1),
                 State = RequestStates.Accepted,
                 UserId = owner.First().Id,
             };
-            var newPlace = new Place()
+            var location = new Location
+            {
+                Latitude = 5.051651654,
+                Longitude = 14.1561651,
+                DirectorateId = 1,
+                DistrictId = 3,
+                NearestLandmark = "جامعة حضرموت المساكن",
+            };
+            var newPlace = new Place
             {
                 PlaceName = "بيتزا هاوس",
-                //StreetName = "شارع الاسكان",
                 Description = "مطعم لتقديم مختلف انواع البيتزا في المكلا",
-                Address = "المكلا، فوه المساكن",
-                //NearestLandmark = "400 كيلو متر",
-                //City = City.Mukalla,
+                OpeningTime = new TimeSpan(8,0,0),
+                ClosingTime = new TimeSpan(10,0,0),
                 Email = "qwerty@gmail.com",
-                SubCategoryId = 62,
-                //Type = "خاص",
-                WorkingHours = "8 صباحا حتى 10 مساءً",
                 CreatedAt = DateTime.UtcNow.AddYears(-5).AddMonths(-5).AddDays(-27),
+                WeekendDays = new List<DayOfWeek>(),
                 Request = request,
-                UserId = user.First().Id,
+                SubCategoryId = 62,
+                UserId = owner.First().Id,
+                Location = location,
                 Rates =
                 {
-                    new Rate()
+                    new Rate
                     {
-                        CreatedAt = DateTime.UtcNow.AddHours(-1), User = user.First()!, UserId = user.First().Id,
+                        CreatedAt = DateTime.UtcNow.AddHours(-1), 
+                        User = user.First(), UserId = user.First().Id,
                         Note = "المكان رائع ويستحق الزيارة المتكررة.", RateValue = 5
+                    },
+                    new Rate
+                    {
+                        CreatedAt = DateTime.UtcNow.AddHours(-2), 
+                        User = user.First(),
+                        UserId = user.ElementAt(2).Id,
+                        Note = "جيد يحتاج إلى مراعاة الاسعار و فتح فرع جديد بسبب الزحمة الزادئة", RateValue = 3
+                    },
+                    new Rate
+                    {
+                        CreatedAt = DateTime.UtcNow.AddDays(-1), 
+                        User = user.First(), UserId = user.ElementAt(3).Id,
+                        Note = "ممتاز، ولكن ليس الافضل", RateValue = 4
                     }
                 },
                 CommericalRegisteration = new CommericalRegisteration()

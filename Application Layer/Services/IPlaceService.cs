@@ -8,18 +8,17 @@ namespace Application_Layer.Services;
 
 public interface IPlaceService
 {
-    Task<Result<List<MainPage>>> SearchPlaces(string searchString);
+    Task<Result<List<PlaceDto>>> SearchPlaces(string searchString);
     
-    Task<Result<DetailsOfPlaceSectionDto>> GetPlaceBasicInfo(int placeId);
+    Task<Result<PlaceDto>> SearchPlaceById(int placeId);
     
-    Task<Result<List<MainPage>>> RecommendedPlacesAsync(string? categoryName, int pageNumber, int pageSize);
+    Task<Result<List<PlaceDto>>> RecommendedPlacesAsync(string? categoryName, int pageNumber, int pageSize);
     
-    Task<Result<List<MainPage>>> HighestRatingPlacesAsync(string? categoryName, int pageNumber, int pageSize);
+    Task<Result<List<PlaceDto>>> HighestRatingPlacesAsync(string? categoryName, int pageNumber, int pageSize);
     
-    Task<Result<List<MainPage>>> NewestPlacesAsync(string? categoryName,int pageNumber, int pageSize);
+    Task<Result<List<PlaceDto>>> NewestPlacesAsync(string? categoryName,int pageNumber, int pageSize);
     
-    Task<Result<List<CategoryPageDto>>> GetCategoryPlaces(CategoriesPageRequest model);
-    
+    Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model);
     
     Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int pageNumber, int pageSize);
 }

@@ -1,40 +1,31 @@
 using System.ComponentModel.DataAnnotations;
+using Domain_Layer.Enums;
 
 namespace Application_Layer.Models.SendDTO.PlaceController;
 
-public record MainPage
+public record PlaceDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;
-    public string? ImageUrl { get; set; }
-    [Required(ErrorMessage = "الرجاء إدخال نوع")]
+    public string? Description { get; set; }
+    public string? Email { get; set; }
     public string CategoryName { get; set; } = null!;
-    public string? Address { get; set; }
-    public string AverageRating { get; set; } = "0";
-    public int TotalReviews { get; set; }
-}
-public record CategoryPageDto
-{
-    public int? Id { get; set; }
-    public string Name { get; set; } = null!;
+    public string SubCategoryName { get; set; } = null!;
+    public PlaceStatus State { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public TimeSpan? OpeningTime { get; set; }
+    public TimeSpan? ClosingTime { get; set; }
+    public List<DayOfWeek> WeekendDays { get; set; } = [];
+    public string? NearestLandMark { get; set; }
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
     public List<string> ImageUrl { get; set; } = [];
-    public string? Address { get; set; }
-    public double AverageRating { get; set; }
-    public int TotalReviews { get; set; }
+    public List<string> Contacts { get; set; } = [];
+    public string AverageRate { get; set; } = null!;
+    public string RateCount { get; set; } = null!;
+
 }
 
-public record DetailsOfPlaceSectionDto
-{
-    public int Id { get; set; }
-    public string Name { get; set; } = null!;
-    public int TotalReviews { get; set; }
-    public double AvgRating { get; set; }
-    public string? Description { get; set; }
-    public string? WorkingDays { get; set; }
-    public string? Address { get; set; }
-    public List<string?> Contacts { get; set; } = [];
-    public List<string?> ImgUrls { get; set; } = [];
-}
 public record PlaceRatesDto
 {
     public OneToFiveRating OneToFiveRating { get; set; } = null!;
