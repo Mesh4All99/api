@@ -15,10 +15,11 @@ public record PlaceDto
     public DateTime CreatedAt { get; set; }
     public TimeOnly? OpeningTime { get; set; }
     public TimeOnly? ClosingTime { get; set; }
-    public List<DayOfWeek> WeekendDays { get; set; } = [];
+    public List<WeekDays> UnavailableAt { get; set; } = [];
     public string? NearestLandMark { get; set; }
     public double Latitude { get; set; }
     public double Longitude { get; set; }
+    public string DistrictName { get; set; } = null!;
     public List<string> ImageUrl { get; set; } = [];
     public List<string> Contacts { get; set; } = [];
     public string AverageRate { get; set; } = null!;
