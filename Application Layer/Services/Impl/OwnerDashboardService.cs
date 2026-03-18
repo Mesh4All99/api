@@ -215,11 +215,7 @@ namespace Application_Layer.Services.Impl
                     _context.Registerations.Add(commercial);
                     await _context.SaveChangesAsync();
                 }
-
-
-
-
-
+                
 
                 var request = _context.Requests.Select(x => new Domain_Layer.Entities.Request
                 {
@@ -244,8 +240,8 @@ namespace Application_Layer.Services.Impl
                         //CategoryId = dto.MainCategoryId,
                         SubCategoryId = dto.SubCategoryId,
                         Description = dto.Description,
-                        OpeningTime = dto.OpeningTime,
-                        ClosingTime = dto.ClosingTime,
+                        //OpeningTime = dto.OpeningTime, => timeOnly Object
+                        //ClosingTime = dto.ClosingTime, => timeOnly object
                         //WorkingHours = $"{dto.OpeningTime} - {dto.ClosingTime}",
                         CommericalRegisterationId = commercial.Id,
                         //Type = dto.Type,
@@ -321,12 +317,12 @@ namespace Application_Layer.Services.Impl
             findPlace.SubCategory.Category!.CategoryId = dto.MainCategoryId;
             findPlace.Description = dto.Description;
             //findPlace.City = dto.EnCity;
-            findPlace.ClosingTime = dto.ClosingTime;
+            //findPlace.ClosingTime = dto.ClosingTime; // => TimeOnly object
             findPlace.SubCategoryId = dto.SubCategoryId;
             //findPlace.Latitude = dto.Latitude;
             //findPlace.StreetName = dto.StreetName;
             //findPlace.NearestLandmark = dto.NearestLandmark;
-            findPlace.OpeningTime = dto.OpeningTime;
+            //findPlace.OpeningTime = dto.OpeningTime; => TimeOnly Object
 
             commercial.CrNumber = dto.CommercialRegisterNumber;
             commercial.EntityName = dto.CompanyName;

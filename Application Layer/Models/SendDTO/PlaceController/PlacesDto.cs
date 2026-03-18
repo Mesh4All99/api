@@ -13,8 +13,8 @@ public record PlaceDto
     public string SubCategoryName { get; set; } = null!;
     public PlaceStatus State { get; set; }
     public DateTime CreatedAt { get; set; }
-    public TimeSpan? OpeningTime { get; set; }
-    public TimeSpan? ClosingTime { get; set; }
+    public TimeOnly? OpeningTime { get; set; }
+    public TimeOnly? ClosingTime { get; set; }
     public List<DayOfWeek> WeekendDays { get; set; } = [];
     public string? NearestLandMark { get; set; }
     public double Latitude { get; set; }
