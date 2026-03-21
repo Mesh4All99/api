@@ -2,8 +2,6 @@ using Application_Layer.Models.ReciveDTOs.UsersettingsController;
 using Application_Layer.Services;
 using Ardalis.Result;
 using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Identity.UI.V4.Pages.Account.Manage.Internal;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers.Customer;

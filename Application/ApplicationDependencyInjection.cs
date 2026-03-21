@@ -1,6 +1,5 @@
 ﻿using Application_Layer.Common.Email;
 using Application_Layer.Services;
-using Application_Layer.Services.BackgroundServices;
 using Application_Layer.Services.Impl;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -40,8 +39,8 @@ public static class ApplicationDependencyInjection
         // transient lifetime
         
         // background services
-        services.AddHostedService<EmailBackgroundWorker>();
-        services.AddHostedService<UserCleanupService>();
+        //services.AddHostedService<EmailBackgroundWorker>();
+        //services.AddHostedService<UserCleanupService>();
     }
 
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)
