@@ -1,6 +1,9 @@
 <Solution>
-  <Project Path="Application Layer/Application Layer.csproj" />
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+  </Folder>
+  <Project Path="Application\Application.csproj" />
   <Project Path="Core\Core.csproj" />
-  <Project Path="infrastructural layer\infrastructural layer.csproj" />
+  <Project Path="infrastructural\infrastructural.csproj" />
   <Project Path="WebAPI/WebAPI.csproj" />
 </Solution>

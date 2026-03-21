@@ -2,7 +2,6 @@ using Application_Layer.Models.SendDTO.FavouriteController;
 using Application_Layer.Services;
 using Ardalis.Result;
 using Ardalis.Result.AspNetCore;
-using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers.Customer;
