@@ -7,7 +7,6 @@
       dockerfile: WebAPI/Dockerfile
     ports:
       - "5000:8080"
-      - "5001:8080"
   backend.database:
     image: postgres:latest
     container_name: backend.database

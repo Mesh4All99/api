@@ -60,7 +60,7 @@ public class AuthService : IAuthService
          _emailQueue.Enqueue(async sp =>
          {
             var emailSenderService = sp.GetRequiredService<IEmailSender>();
-             await emailSenderService.SendConfirmationEmailAsync(createdUser);
+             await emailSenderService.SendConfirmationEmailAsync(createdUser, baseUrl);
          });
          
         return Result.Success();
@@ -143,6 +143,7 @@ public class AuthService : IAuthService
     // طلب نسيت كلمة المرور إلى الايميل
     public async Task<Result> ForgetPasswordAsync(ForgetPasswordDto model)
     {
+        var baseUrl = _urlProvider.GetBaseUrl();
         var user = await _userManager.FindByEmailAsync(model.Email);
 
         if (user == null) 
@@ -153,7 +154,7 @@ public class AuthService : IAuthService
         _emailQueue.Enqueue(async sp =>
         {
             var emailSenderService = sp.GetRequiredService<IEmailSender>();
-            await emailSenderService.SendForgotPasswordEmailAsync(user);
+            await emailSenderService.SendForgotPasswordEmailAsync(user, baseUrl);
         });
     
         return Result.Success();
@@ -206,6 +207,7 @@ public class AuthService : IAuthService
 
     public async Task<Result> ResendEmailConfirmation(string email)
     {
+        var baseUrl = _urlProvider.GetBaseUrl();
         var user = await _userManager.FindByEmailAsync(email);
   
         if (user == null) 
@@ -219,7 +221,7 @@ public class AuthService : IAuthService
         _emailQueue.Enqueue(async sp =>
         {
             var emailSenderService = sp.GetRequiredService<IEmailSender>();
-            await emailSenderService.SendConfirmationEmailAsync(user);
+            await emailSenderService.SendConfirmationEmailAsync(user, baseUrl);
         });
         return Result.Success();
     }

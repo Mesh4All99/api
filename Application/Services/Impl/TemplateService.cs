@@ -1,5 +1,3 @@
-﻿using System.Reflection;
-
 namespace Application_Layer.Services.Impl;
 
 public class TemplateService : ITemplateService
@@ -8,10 +6,8 @@ public class TemplateService : ITemplateService
 
     public TemplateService()
     {
-        var projectPath = Directory.GetParent(Directory.GetCurrentDirectory()).FullName;
-        var templateProject = Assembly.GetExecutingAssembly().GetName().Name;
-
-        _templatesPath = Path.Combine(projectPath, templateProject, "Templates");
+        _templatesPath = Path.Combine(AppContext.BaseDirectory, "Templates");
+        Console.WriteLine(_templatesPath);
     }
 
     public async Task<string> GetTemplateAsync(string templateName)
