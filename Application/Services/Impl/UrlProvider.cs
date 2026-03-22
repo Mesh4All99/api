@@ -11,15 +11,14 @@ public class UrlProvider(IHttpContextAccessor httpContextAccessor, IConfiguratio
     
         if (request != null)
         {
-            return $"{request.Scheme}://{request.Host}{request.PathBase}";
+            return $"{request.Scheme}://{request.Host}";
         }
         
-        // Fallback for Background Services (no HTTP context)
-        var baseUrl = configuration["BaseUrl"];
+        /*var baseUrl = configuration["BaseUrl"];
         if (!string.IsNullOrEmpty(baseUrl))
         {
             return baseUrl;
-        }
+        }*/
 
         throw new InvalidOperationException("Cannot determine BaseUrl. HTTP Context is null and 'BaseUrl' is not set in configuration.");
     }

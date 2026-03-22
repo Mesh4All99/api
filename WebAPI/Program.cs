@@ -40,8 +40,6 @@ app.MapScalarApiReference("docs", opt =>
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseHttpsRedirection();
-
 app.UseStaticFiles();
 
 

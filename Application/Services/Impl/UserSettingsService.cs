@@ -125,6 +125,7 @@ public class UserSettingsService : IUserSettingsService
 
     public async Task<Result> Deactivate()
     {
+        var baseUrl = _urlProvider.GetBaseUrl();
         var user = await _currentUser.GetUserAsync();
         if (user == null)
         {
@@ -141,7 +142,7 @@ public class UserSettingsService : IUserSettingsService
         _emailQueue.Enqueue(async sp =>
         {
             var emailSenderService = sp.GetRequiredService<IEmailSender>();
-            await emailSenderService.DeactivateAccountAsync(user);
+            await emailSenderService.DeactivateAccountAsync(user, baseUrl);
         });
         
         return Result.Success();
@@ -149,6 +150,7 @@ public class UserSettingsService : IUserSettingsService
 
     public async Task<Result> Reactivate(string email)
     {
+        var baseUrl = _urlProvider.GetBaseUrl();
         var user = await _userManager.FindByEmailAsync(email);
         if (user == null)
         {
@@ -161,7 +163,7 @@ public class UserSettingsService : IUserSettingsService
         _emailQueue.Enqueue(async sp =>
         {
             var emailSenderService = sp.GetRequiredService<IEmailSender>();
-            await emailSenderService.ReactivateAccountAsync(user);
+            await emailSenderService.ReactivateAccountAsync(user, baseUrl);
         });
         
         return Result.Success();
