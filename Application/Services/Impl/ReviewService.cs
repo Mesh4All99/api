@@ -1,7 +1,8 @@
 using Application_Layer.MappingProfile;
 using Application_Layer.Models;
 using Application_Layer.Models.ReciveDTOs.RateController;
-using Application_Layer.Models.SendDTO.RateController;
+using Application_Layer.Models.ReciveDTOs.ReviewController;
+using Application_Layer.Models.SendDTO.ReviewController;
 using Ardalis.Result;
 using Domain_Layer.Entities;
 using Domain_Layer.Enums;
@@ -10,26 +11,26 @@ using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services.Impl;
 
-public class RateService(ApplicationDbContext context, ICurrentUserService currentUserService, IUrlProvider urlProvider) : IRateService
+public class ReviewService(ApplicationDbContext context, ICurrentUserService currentUserService, IUrlProvider urlProvider) : IReviewService
 {
-    public async Task<Result<List<RateResponse>>> GetUserRates(string userId, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<ReviewResponse>>> GetUserReviews(string userId, int pageNumber = 1, int pageSize = 10)
     {
         var rates = await context.Reviews.Include(x => x.Place)
             .ThenInclude(x => x.User)
             .Where(x => x.UserId == userId)
             .Where(x => x.User.Status == UserStatus.Active)
-            .Select(x => new RateResponse
+            .Select(x => new ReviewResponse
             {
-                RateId = x.ReviewId,
+                ReviewId = x.ReviewId,
                 PlaceId = x.PlaceId,
                 PlaceName = x.Place.PlaceName,
                 RateValue = x.RateValue,
                 CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
                 Note = x.Note
             }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-        return Result<List<RateResponse>>.Success(rates);
+        return Result<List<ReviewResponse>>.Success(rates);
     }
-    public async Task<Result<List<RateResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<ReviewResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
     {
         var user = await currentUserService.GetUserAsync();
         
@@ -41,34 +42,34 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
             rates = rates.Where(p => p.PlaceId == placeId);
         }
 
-        var myRates = await rates.Select(x => new RateResponse
+        var myRates = await rates.Select(x => new ReviewResponse
         {
-            RateId = x.ReviewId,
+            ReviewId = x.ReviewId,
             PlaceId = x.PlaceId,
             PlaceName = x.Place.PlaceName,
             RateValue = x.RateValue,
             CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
             Note = x.Note
         }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-        return Result<List<RateResponse>>.Success(myRates);
+        return Result<List<ReviewResponse>>.Success(myRates);
 
     }
 
-    public async Task<Result<RateResponse>> GetRate(string rateId)
+    public async Task<Result<ReviewResponse>> GetRate(string rateId)
     {
         var rate =  await context.Reviews.Include(x => x.Place)
             .ThenInclude(x=> x.User)
             .Where(x=>x.User.Status == UserStatus.Active)
             .FirstOrDefaultAsync(x => x.ReviewId.ToString() == rateId);
-        if (rate == null) return Result<RateResponse>.NotFound();
+        if (rate == null) return Result<ReviewResponse>.NotFound();
         
-        return Result<RateResponse>.Success(rate.MapToRateResponse());
+        return Result<ReviewResponse>.Success(rate.MapToRateResponse());
     }
-    public async Task<Result<RateResponse>> AddRate(RateRequest model)
+    public async Task<Result<ReviewResponse>> AddRate(ReviewRequest model)
     {
         if (!currentUserService.IsAuthenticatedAsync())
         {
-            return Result<RateResponse>.Unauthorized();
+            return Result<ReviewResponse>.Unauthorized();
         }
         
         var user = await currentUserService.GetUserAsync();
@@ -100,14 +101,14 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
             return Result.Error("An error occurred while saving your rating. Please try again later.");
         }
 
-        return Result.Success(new RateResponse
+        return Result.Success(new ReviewResponse
         {
             PlaceId = model.PlaceId,
             RateValue = model.RateValue,
             Note = model.Note,
         });
     }
-    public async Task<Result<RateEditRequest>> EditRate(int rateId, RateEditRequest model)
+    public async Task<Result<ReviewEditRequest>> EditRate(int rateId, ReviewEditRequest model)
     {
         var rate = await context.Reviews.FindAsync(rateId);
     

@@ -27,7 +27,7 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IPlaceService, PlaceService>();
         services.AddScoped<ICategoryService, CategoryService>();
-        services.AddScoped<IRateService, RateService>();
+        services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IFavouriteService, FavouriteService>();
         services.AddScoped<ISubCategoryService, SubCategoryService>();
         services.AddScoped<IUrlProvider, UrlProvider>();

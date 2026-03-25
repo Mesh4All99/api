@@ -84,7 +84,7 @@ public class ReviewReactionImplementation(ApplicationDbContext context,ICurrentU
         return Result<ReviewReactionDto>.Success(new ReviewReactionDto
             {
                 ReviewId = reviewId,
-                State = ReviewReactionStatus.Unknown,
+                State = ReviewReactionStatus.NotExists,
                 LikesCount = context.ReviewReactions.Count(r => r.Type == ReactionType.Like && r.ReviewId == reviewId),
                 DislikesCount =
                     context.ReviewReactions.Count(r => r.Type == ReactionType.Dislike && r.ReviewId == reviewId),
@@ -92,10 +92,10 @@ public class ReviewReactionImplementation(ApplicationDbContext context,ICurrentU
         );
     }
 
-    public async Task<Result<string>> EngagementType(int reviewId)
+    public async Task<Result<ReactionType>> EngagementType(int reviewId)
     {
         var user = await currentUser.GetUserAsync();
-        if (user == null) return Result<string>.Unauthorized("Authentication required.");
+        if (user == null) return Result<ReactionType>.Unauthorized("Authentication required.");
         
         // user need to be authenticated to access this endpoint and like a review. up
         
@@ -105,12 +105,12 @@ public class ReviewReactionImplementation(ApplicationDbContext context,ICurrentU
         
         if (review == null)
         {
-            return Result<string>.NotFound("Review not found.");
+            return Result<ReactionType>.NotFound("Review not found.");
         }
         var reviewReaction = context.ReviewReactions
             .FirstOrDefault(r => r.UserId == user.Id && r.ReviewId == reviewId);
-        if(reviewReaction == null) return Result<string>.NotFound("Reaction not found.");
         
-        return Result<string>.Success(reviewReaction.Type.ToString());
+        return reviewReaction == null ? Result<ReactionType>.NotFound("Reaction not found.") :
+            Result<ReactionType>.Success(reviewReaction.Type);
     }
 }

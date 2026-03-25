@@ -6,5 +6,5 @@ public enum ReviewReactionStatus
     Unliked = 2,
     Disliked = 3,
     Undisliked = 4,
-    Unknown = 5,
+    NotExists = 5,
 }

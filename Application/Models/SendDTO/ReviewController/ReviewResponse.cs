@@ -1,8 +1,8 @@
-namespace Application_Layer.Models.SendDTO.RateController;
+namespace Application_Layer.Models.SendDTO.ReviewController;
 
-public record RateResponse
+public record ReviewResponse
 {
-    public int RateId { get; set; }
+    public int ReviewId { get; set; }
     public int PlaceId { get; set; }
     public string PlaceName { get; set; } = null!;
     public sbyte RateValue { get; set; }

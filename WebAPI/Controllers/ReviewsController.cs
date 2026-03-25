@@ -1,5 +1,6 @@
 using Application_Layer.Models.ReciveDTOs.RateController;
-using Application_Layer.Models.SendDTO.RateController;
+using Application_Layer.Models.ReciveDTOs.ReviewController;
+using Application_Layer.Models.SendDTO.ReviewController;
 using Application_Layer.Services;
 using Ardalis.Result;
 using Ardalis.Result.AspNetCore;
@@ -10,13 +11,13 @@ namespace WebAPI.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class ReviewsController(IRateService rateService) : ControllerBase
+public class ReviewsController(IReviewService reviewService) : ControllerBase
 {
     [TranslateResultToActionResult]
-    [HttpGet("GetUserRates")]
-    public async Task<Result<List<RateResponse>>> GetAllRates(string userId, int pageNumber = 1, int pageSize = 10)
+    [HttpGet("GetUserReviews")]
+    public async Task<Result<List<ReviewResponse>>> GetAllRates(string userId, int pageNumber = 1, int pageSize = 10)
     {
-        return await rateService.GetUserRates(userId,pageNumber,pageSize);
+        return await reviewService.GetUserReviews(userId,pageNumber,pageSize);
         
     }
     
@@ -24,27 +25,27 @@ public class ReviewsController(IRateService rateService) : ControllerBase
     [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
     [HttpGet("GetMyRates")]
-    public async Task<Result<List<RateResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<ReviewResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
     {
-        return await rateService.GetMyRates(placeId,pageNumber,pageSize);
+        return await reviewService.GetMyRates(placeId,pageNumber,pageSize);
         
     }
     
     
     [TranslateResultToActionResult]
     [HttpGet("GetRate/{rateId}")]
-    public async Task<Result<RateResponse>> GetRate(string rateId)
+    public async Task<Result<ReviewResponse>> GetRate(string rateId)
     {
-        return await rateService.GetRate(rateId);
+        return await reviewService.GetRate(rateId);
     }
     
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
     [HttpPost("AddRate")]
-    public async Task<Result<RateResponse>> AddRate([FromBody]RateRequest model)
+    public async Task<Result<ReviewResponse>> AddRate([FromBody]ReviewRequest model)
     {
-        await rateService.AddRate(model);
+        await reviewService.AddRate(model);
         return Result.Success();
     }
     
@@ -52,9 +53,9 @@ public class ReviewsController(IRateService rateService) : ControllerBase
     [TranslateResultToActionResult]
     [Authorize(Roles = "User,Admin")]
     [HttpPatch("UpdateRate/{rateId}")]
-    public async Task<Result<RateEditRequest>> EditRate(int rateId, RateEditRequest model)
+    public async Task<Result<ReviewEditRequest>> EditRate(int rateId, ReviewEditRequest model)
     {
-        return await rateService.EditRate(rateId, model);
+        return await reviewService.EditRate(rateId, model);
     }
     
     
@@ -63,7 +64,7 @@ public class ReviewsController(IRateService rateService) : ControllerBase
     [HttpDelete("DeleteRate/{rateId}")]
     public async Task<Result> DeleteRate(int rateId)
     {
-        return await rateService.DeleteRate(rateId);
+        return await reviewService.DeleteRate(rateId);
         
     }
 }
