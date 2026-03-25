@@ -1,15 +1,15 @@
-using Application_Layer.Models.SendDTO.RateController;
+using Application_Layer.Models.SendDTO.ReviewController;
 using Domain_Layer.Entities;
 
 namespace Application_Layer.MappingProfile;
 
 public static class DtoMapper
 {
-    public static RateResponse MapToRateResponse(this Review model)
+    public static ReviewResponse MapToRateResponse(this Review model)
     {
-        return new RateResponse
+        return new ReviewResponse
         {
-            RateId =  model.ReviewId,
+            ReviewId =  model.ReviewId,
             PlaceId = model.PlaceId,
             RateValue =  model.RateValue,
             Note =  model.Note,

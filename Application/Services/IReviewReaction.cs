@@ -7,5 +7,5 @@ namespace Application_Layer.Services;
 public interface IReviewReaction
 {
     Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, ReactionType reactionType);
-    Task<Result<string>> EngagementType(int reviewId);
+    Task<Result<ReactionType>> EngagementType(int reviewId);
 }

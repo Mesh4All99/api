@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Application_Layer.Models.ReciveDTOs.RateController;
 
-public record RateRequest
+public record ReviewRequest
 {
     [Required(ErrorMessage = "الرجاء إدخال اي دي المحل.")]
     public int PlaceId { get; set; }

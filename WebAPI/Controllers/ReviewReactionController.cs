@@ -20,7 +20,7 @@ public class ReviewReactionController(IReviewReaction reviewReactionService) : C
     
     [TranslateResultToActionResult]
     [HttpPost("EngagementType/{reviewId}")]
-    public Task<Result<string>> EngagementType(int reviewId)
+    public Task<Result<ReactionType>> EngagementType(int reviewId)
     {
         return reviewReactionService.EngagementType(reviewId);
     }
