@@ -10,7 +10,7 @@ namespace WebAPI.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class RatesController(IRateService rateService) : ControllerBase
+public class ReviewsController(IRateService rateService) : ControllerBase
 {
     [TranslateResultToActionResult]
     [HttpGet("GetUserRates")]
@@ -44,7 +44,8 @@ public class RatesController(IRateService rateService) : ControllerBase
     [HttpPost("AddRate")]
     public async Task<Result<RateResponse>> AddRate([FromBody]RateRequest model)
     {
-        return await rateService.AddRate(model);
+        await rateService.AddRate(model);
+        return Result.Success();
     }
     
     

@@ -2,7 +2,7 @@ using Domain_Layer.Enums;
 
 namespace Domain_Layer.Entities;
 
-public record Category
+public class Category
 {
     public int CategoryId { get; set; }
 

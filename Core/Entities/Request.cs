@@ -2,7 +2,7 @@ using Domain_Layer.Enums;
 
 namespace Domain_Layer.Entities;
 
-public record Request
+public class Request
 {
     public int RequestId { get; init; }
     public DateTime CreatedAt { get; init; } = DateTime.UtcNow;

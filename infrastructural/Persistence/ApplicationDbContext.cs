@@ -17,9 +17,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<PhoneNumber> PhoneNumbers { get; set; }
     public DbSet<Place> Places { get; set; }
     public DbSet<PlaceImage>  PlaceImages { get; set; }
-    public DbSet<Rate>  Rates { get; set; }
+    public DbSet<Review>  Reviews { get; set; }
     public DbSet<Request>  Requests { get; set; }
     public DbSet<RefreshTokenEntity> RefreshTokens { get; set; }
+    public DbSet<ReviewReaction> ReviewReactions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

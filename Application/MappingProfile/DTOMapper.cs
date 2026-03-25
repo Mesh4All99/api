@@ -5,11 +5,11 @@ namespace Application_Layer.MappingProfile;
 
 public static class DtoMapper
 {
-    public static RateResponse MapToRateResponse(this Rate model)
+    public static RateResponse MapToRateResponse(this Review model)
     {
         return new RateResponse
         {
-            RateId =  model.RateId,
+            RateId =  model.ReviewId,
             PlaceId = model.PlaceId,
             RateValue =  model.RateValue,
             Note =  model.Note,

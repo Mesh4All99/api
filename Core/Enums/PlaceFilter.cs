@@ -1,6 +1,6 @@
 namespace Domain_Layer.Enums;
 
-public enum CommentFilter
+public enum PlaceFilter
 {
     HighestRating = 1,
     LowestRating = 2,

@@ -17,7 +17,7 @@ namespace Persistence_Layer.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("ProductVersion", "10.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -275,39 +275,6 @@ namespace Persistence_Layer.Migrations
                     b.ToTable("PlaceImages");
                 });
 
-            modelBuilder.Entity("Domain_Layer.Entities.Rate", b =>
-                {
-                    b.Property<int>("RateId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("RateId"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Note")
-                        .HasColumnType("text");
-
-                    b.Property<int>("PlaceId")
-                        .HasColumnType("integer");
-
-                    b.Property<short>("RateValue")
-                        .HasColumnType("smallint");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("RateId");
-
-                    b.HasIndex("PlaceId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Rates");
-                });
-
             modelBuilder.Entity("Domain_Layer.Entities.RefreshTokenEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -362,6 +329,65 @@ namespace Persistence_Layer.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Requests");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.Review", b =>
+                {
+                    b.Property<int>("ReviewId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ReviewId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text");
+
+                    b.Property<int>("PlaceId")
+                        .HasColumnType("integer");
+
+                    b.Property<short>("RateValue")
+                        .HasColumnType("smallint");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("ReviewId");
+
+                    b.HasIndex("PlaceId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reviews");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.ReviewReaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ReviewId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewId");
+
+                    b.HasIndex("UserId", "Type")
+                        .IsUnique();
+
+                    b.ToTable("ReviewReactions");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
@@ -758,25 +784,6 @@ namespace Persistence_Layer.Migrations
                     b.Navigation("Place");
                 });
 
-            modelBuilder.Entity("Domain_Layer.Entities.Rate", b =>
-                {
-                    b.HasOne("Domain_Layer.Entities.Place", "Place")
-                        .WithMany("Rates")
-                        .HasForeignKey("PlaceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Domain_Layer.Entities.User", "User")
-                        .WithMany("Rates")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Place");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Domain_Layer.Entities.RefreshTokenEntity", b =>
                 {
                     b.HasOne("Domain_Layer.Entities.User", "User")
@@ -797,6 +804,40 @@ namespace Persistence_Layer.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.Review", b =>
+                {
+                    b.HasOne("Domain_Layer.Entities.Place", "Place")
+                        .WithMany("Rates")
+                        .HasForeignKey("PlaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain_Layer.Entities.User", "User")
+                        .WithMany("Rates")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Place");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain_Layer.Entities.ReviewReaction", b =>
+                {
+                    b.HasOne("Domain_Layer.Entities.Review", null)
+                        .WithMany("ReviewReactions")
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain_Layer.Entities.User", null)
+                        .WithMany("ReviewReactions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
@@ -909,6 +950,11 @@ namespace Persistence_Layer.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Domain_Layer.Entities.Review", b =>
+                {
+                    b.Navigation("ReviewReactions");
+                });
+
             modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
                 {
                     b.Navigation("Places");
@@ -925,6 +971,8 @@ namespace Persistence_Layer.Migrations
                     b.Navigation("Registerations");
 
                     b.Navigation("Requests");
+
+                    b.Navigation("ReviewReactions");
                 });
 #pragma warning restore 612, 618
         }

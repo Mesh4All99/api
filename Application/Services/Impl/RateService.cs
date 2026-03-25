@@ -14,13 +14,13 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
 {
     public async Task<Result<List<RateResponse>>> GetUserRates(string userId, int pageNumber = 1, int pageSize = 10)
     {
-        var rates = await context.Rates.Include(x => x.Place)
+        var rates = await context.Reviews.Include(x => x.Place)
             .ThenInclude(x => x.User)
             .Where(x => x.UserId == userId)
             .Where(x => x.User.Status == UserStatus.Active)
             .Select(x => new RateResponse
             {
-                RateId = x.RateId,
+                RateId = x.ReviewId,
                 PlaceId = x.PlaceId,
                 PlaceName = x.Place.PlaceName,
                 RateValue = x.RateValue,
@@ -33,7 +33,7 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
     {
         var user = await currentUserService.GetUserAsync();
         
-        var rates = context.Rates.Include(x => x.User)
+        var rates = context.Reviews.Include(x => x.User)
             .Where(x => x.UserId == user!.Id)
             .Where(x => x.User.Status == UserStatus.Active);
         if (placeId != null)
@@ -43,7 +43,7 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
 
         var myRates = await rates.Select(x => new RateResponse
         {
-            RateId = x.RateId,
+            RateId = x.ReviewId,
             PlaceId = x.PlaceId,
             PlaceName = x.Place.PlaceName,
             RateValue = x.RateValue,
@@ -56,10 +56,10 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
 
     public async Task<Result<RateResponse>> GetRate(string rateId)
     {
-        var rate =  await context.Rates.Include(x => x.Place)
+        var rate =  await context.Reviews.Include(x => x.Place)
             .ThenInclude(x=> x.User)
             .Where(x=>x.User.Status == UserStatus.Active)
-            .FirstOrDefaultAsync(x => x.RateId.ToString() == rateId);
+            .FirstOrDefaultAsync(x => x.ReviewId.ToString() == rateId);
         if (rate == null) return Result<RateResponse>.NotFound();
         
         return Result<RateResponse>.Success(rate.MapToRateResponse());
@@ -79,14 +79,14 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
             return Result.NotFound("The requested place was not found.");
         }
         
-        var hasAlreadyRated = await context.Rates
+        var hasAlreadyRated = await context.Reviews
             .AnyAsync(x => x.PlaceId == model.PlaceId && x.UserId == user!.Id);
 
         if (hasAlreadyRated)
         {
             return Result.Conflict("You have already rated this place. Please edit or delete your existing rate.");
         }
-        context.Rates.Add(new Rate
+        context.Reviews.Add(new Review
          {
              UserId = user!.Id,
              RateValue = model.RateValue,
@@ -109,7 +109,7 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
     }
     public async Task<Result<RateEditRequest>> EditRate(int rateId, RateEditRequest model)
     {
-        var rate = await context.Rates.FindAsync(rateId);
+        var rate = await context.Reviews.FindAsync(rateId);
     
         if (rate == null)
         {
@@ -131,12 +131,12 @@ public class RateService(ApplicationDbContext context, ICurrentUserService curre
     }
     public async Task<Result> DeleteRate(int rateId)
     {
-        var rate = await context.Rates.FindAsync(rateId);
+        var rate = await context.Reviews.FindAsync(rateId);
         if (rate == null)
             return Result.NotFound($"Rate with ID {rateId} not found.");
         
         
-        context.Rates.Remove(rate);
+        context.Reviews.Remove(rate);
         if (await context.SaveChangesAsync() <= 0)
             return Result.Error("Could not save to database.");
         await context.SaveChangesAsync();
