@@ -1,3 +1,4 @@
+using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
 using Application_Layer.Models.SendDTO.ReviewReactionController;
 using Application_Layer.Services;
 using Ardalis.Result;
@@ -12,14 +13,14 @@ namespace WebAPI.Controllers;
 public class ReviewReactionController(IReviewReaction reviewReactionService) : ControllerBase
 {
     [TranslateResultToActionResult]
-    [HttpPost("EngageToReview/{reviewId}")]
-    public Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, ReactionType reactionType)
+    [HttpPost("{reviewId}/reaction")]
+    public Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, [FromBody] EngageToReviewDto model)
     {
-        return reviewReactionService.EngageToReview(reviewId, reactionType);
+        return reviewReactionService.EngageToReview(reviewId, model);
     }
     
     [TranslateResultToActionResult]
-    [HttpPost("EngagementType/{reviewId}")]
+    [HttpGet("EngagementType/{reviewId}")]
     public Task<Result<ReactionType>> EngagementType(int reviewId)
     {
         return reviewReactionService.EngagementType(reviewId);
