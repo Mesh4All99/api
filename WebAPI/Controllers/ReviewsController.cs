@@ -1,9 +1,12 @@
 using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.ReciveDTOs.ReviewController;
+using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
 using Application_Layer.Models.SendDTO.ReviewController;
+using Application_Layer.Models.SendDTO.ReviewReactionController;
 using Application_Layer.Services;
 using Ardalis.Result;
 using Ardalis.Result.AspNetCore;
+using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -66,5 +69,22 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     {
         return await reviewService.DeleteRate(rateId);
         
+    }
+    
+    
+    [TranslateResultToActionResult]
+    [Authorize(Roles = "User")]
+    [HttpPost("{reviewId}/reaction")]
+    public async Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, EngageToReviewDto model)
+    {
+        return await  reviewService.EngageToReview(reviewId, model);
+    }
+
+    [TranslateResultToActionResult]
+    [Authorize(Roles = "User")]
+    [HttpGet("{reviewId}/type")]
+    public async Task<Result<ReactionType>> EngagementType(int reviewId)
+    {
+        return await reviewService.EngagementType(reviewId);
     }
 }

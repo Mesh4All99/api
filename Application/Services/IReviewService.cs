@@ -1,7 +1,10 @@
 using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.ReciveDTOs.ReviewController;
+using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
 using Application_Layer.Models.SendDTO.ReviewController;
+using Application_Layer.Models.SendDTO.ReviewReactionController;
 using Ardalis.Result;
+using Domain_Layer.Enums;
 
 namespace Application_Layer.Services;
 
@@ -13,4 +16,6 @@ public interface IReviewService
     Task<Result<ReviewResponse>> AddRate(ReviewRequest model);
     Task<Result<ReviewEditRequest>> EditRate(int rateId, ReviewEditRequest model);
     Task<Result> DeleteRate(int rateId);
+    Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, EngageToReviewDto model);
+    Task<Result<ReactionType>> EngagementType(int reviewId);
 }
