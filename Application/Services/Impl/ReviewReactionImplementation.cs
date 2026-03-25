@@ -1,3 +1,4 @@
+using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
 using Application_Layer.Models.SendDTO.ReviewReactionController;
 using Ardalis.Result;
 using Domain_Layer.Entities;
@@ -9,7 +10,7 @@ namespace Application_Layer.Services.Impl;
 
 public class ReviewReactionImplementation(ApplicationDbContext context,ICurrentUserService currentUser) : IReviewReaction
 {
-    public async Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, ReactionType reactionType)
+    public async Task<Result<ReviewReactionDto>> EngageToReview(int reviewId,EngageToReviewDto model)
     {
         var user = await currentUser.GetUserAsync();
         if (user == null) return Result<ReviewReactionDto>.Unauthorized("Authentication required.");
@@ -17,7 +18,6 @@ public class ReviewReactionImplementation(ApplicationDbContext context,ICurrentU
         // user need to be authenticated to access this endpoint and like a review. up
         
         var review = context.Reviews
-            .Include(review => review.ReviewReactions)
             .FirstOrDefault(r => r.ReviewId == reviewId);
         
         if (review == null)
@@ -30,6 +30,12 @@ public class ReviewReactionImplementation(ApplicationDbContext context,ICurrentU
         var reviewReaction = context.ReviewReactions
             .FirstOrDefault(r => r.UserId == user.Id && r.ReviewId == reviewId);
         
+        var countOfReactions = await context.ReviewReactions
+            .Where(r => r.ReviewId == reviewId)
+            .GroupBy(r => r.Type)
+            .Select(g => new { Type = g.Key, Count = g.Count() })
+            .ToListAsync();
+        
         //getting the reviewReaction. Up
         
         if (reviewReaction == null)
@@ -37,57 +43,72 @@ public class ReviewReactionImplementation(ApplicationDbContext context,ICurrentU
             ReviewReaction rr = new ReviewReaction
             {
                 ReviewId = reviewId,
-                Type = reactionType,
+                Type = model.ReactionType,
                 UserId = user.Id
             };
             context.ReviewReactions.Add(rr);
             await context.SaveChangesAsync();
+            var counts = await context.ReviewReactions
+                .Where(r => r.ReviewId == reviewId)
+                .GroupBy(r => r.Type)
+                .Select(g => new { Type = g.Key, Count = g.Count() })
+                .ToListAsync();
             return Result<ReviewReactionDto>.Success(new ReviewReactionDto
             {
                 ReviewId = reviewId,
-                State = reactionType == ReactionType.Like ? ReviewReactionStatus.Liked : ReviewReactionStatus.Disliked,
-                LikesCount = context.ReviewReactions.Count(r => r.Type == ReactionType.Like && r.ReviewId == reviewId),
-                DislikesCount = context.ReviewReactions.Count(r => r.Type == ReactionType.Dislike && r.ReviewId == reviewId),
+                State = model.ReactionType == ReactionType.Like ? ReviewReactionStatus.Liked : ReviewReactionStatus.Disliked,
+                LikesCount = counts.FirstOrDefault(c => c.Type == ReactionType.Like)?.Count ?? 0,
+                DislikesCount = counts.FirstOrDefault(c => c.Type == ReactionType.Dislike)?.Count ?? 0,
             });
         }
         
         // if reviewReaction not found add one and return the State dto to the user. Up
 
-        if (reviewReaction.Type == reactionType)
+        if (reviewReaction.Type == model.ReactionType)
         {
             context.ReviewReactions.Remove(reviewReaction);
             await context.SaveChangesAsync();
+            var counts = await context.ReviewReactions
+                .Where(r => r.ReviewId == reviewId)
+                .GroupBy(r => r.Type)
+                .Select(g => new { Type = g.Key, Count = g.Count() })
+                .ToListAsync();
             return Result<ReviewReactionDto>.Success(new ReviewReactionDto
                 {
                     ReviewId = reviewId,
-                    State = reactionType == ReactionType.Like ? ReviewReactionStatus.Unliked : ReviewReactionStatus.Undisliked,
-                    LikesCount = context.ReviewReactions.Count(r => r.Type == ReactionType.Like && r.ReviewId == reviewId),
-                    DislikesCount = context.ReviewReactions.Count(r => r.Type == ReactionType.Dislike && r.ReviewId == reviewId),
+                    State = model.ReactionType == ReactionType.Like ? ReviewReactionStatus.Unliked : ReviewReactionStatus.Undisliked,
+                    LikesCount = counts.FirstOrDefault(c => c.Type == ReactionType.Like)?.Count ?? 0,
+                    DislikesCount = counts.FirstOrDefault(c => c.Type == ReactionType.Dislike)?.Count ?? 0,
                 }
             );
         }
         // what if current reviewReaction and user engagement was equal? up
-        if (reviewReaction.Type != reactionType)
+        if (reviewReaction.Type != model.ReactionType)
         {
-            reviewReaction.Type = reactionType;
+            reviewReaction.Type = model.ReactionType;
             await context.SaveChangesAsync();
+            var counts = await context.ReviewReactions
+                .Where(r => r.ReviewId == reviewId)
+                .GroupBy(r => r.Type)
+                .Select(g => new { Type = g.Key, Count = g.Count() })
+                .ToListAsync();
             return Result<ReviewReactionDto>.Success(new ReviewReactionDto
                 {
                     ReviewId = reviewId,
-                    State = reactionType == ReactionType.Like ? ReviewReactionStatus.Liked : ReviewReactionStatus.Disliked,
-                    LikesCount = context.ReviewReactions.Count(r => r.Type == ReactionType.Like && r.ReviewId == reviewId),
-                    DislikesCount = context.ReviewReactions.Count(r => r.Type == ReactionType.Dislike && r.ReviewId == reviewId),
+                    State = model.ReactionType == ReactionType.Like ? ReviewReactionStatus.Liked : ReviewReactionStatus.Disliked,
+                    LikesCount = counts.FirstOrDefault(c => c.Type == ReactionType.Like)?.Count ?? 0,
+                    DislikesCount = counts.FirstOrDefault(c => c.Type == ReactionType.Dislike)?.Count ?? 0,
                 }
             );
         }
         // what if current ReviewReaction and user engagement wasn't match ? up
+        
         return Result<ReviewReactionDto>.Success(new ReviewReactionDto
             {
                 ReviewId = reviewId,
                 State = ReviewReactionStatus.NotExists,
-                LikesCount = context.ReviewReactions.Count(r => r.Type == ReactionType.Like && r.ReviewId == reviewId),
-                DislikesCount =
-                    context.ReviewReactions.Count(r => r.Type == ReactionType.Dislike && r.ReviewId == reviewId),
+                LikesCount = countOfReactions.FirstOrDefault(c => c.Type == ReactionType.Like)?.Count ?? 0,
+                DislikesCount = countOfReactions.FirstOrDefault(c => c.Type == ReactionType.Dislike)?.Count ?? 0,
             }
         );
     }
@@ -100,7 +121,6 @@ public class ReviewReactionImplementation(ApplicationDbContext context,ICurrentU
         // user need to be authenticated to access this endpoint and like a review. up
         
         var review = context.Reviews
-            .Include(review => review.ReviewReactions)
             .FirstOrDefault(r => r.ReviewId == reviewId);
         
         if (review == null)
