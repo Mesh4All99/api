@@ -33,7 +33,6 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IUrlProvider, UrlProvider>();
         services.AddScoped<IEmailSender, EmailSender>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-        services.AddScoped<IReviewReaction, ReviewReactionImplementation>();
         // singleton lifetime
         services.AddSingleton<IEmailQueue, EmailQueue>();
         
