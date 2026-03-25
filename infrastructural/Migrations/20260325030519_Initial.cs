@@ -45,13 +45,13 @@ namespace Persistence_Layer.Migrations
                 name: "Directorates",
                 columns: table => new
                 {
-                    DirectorateId = table.Column<int>(type: "integer", nullable: false)
+                    Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Directorates", x => x.DirectorateId);
+                    table.PrimaryKey("PK_Directorates", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -149,7 +149,7 @@ namespace Persistence_Layer.Migrations
                         name: "FK_Districts_Directorates_DirectorateId",
                         column: x => x.DirectorateId,
                         principalTable: "Directorates",
-                        principalColumn: "DirectorateId",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -310,14 +310,12 @@ namespace Persistence_Layer.Migrations
                     PlaceId = table.Column<int>(type: "integer", nullable: false),
                     PlaceName = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: true),
-                    WorkingHours = table.Column<string>(type: "text", nullable: true),
-                    Address = table.Column<string>(type: "text", nullable: true),
                     Email = table.Column<string>(type: "text", nullable: true),
                     State = table.Column<int>(type: "integer", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    OpeningTime = table.Column<TimeSpan>(type: "interval", nullable: true),
-                    ClosingTime = table.Column<TimeSpan>(type: "interval", nullable: true),
-                    WeekendDays = table.Column<int[]>(type: "integer[]", nullable: false),
+                    OpeningTime = table.Column<TimeOnly>(type: "time without time zone", nullable: true),
+                    ClosingTime = table.Column<TimeOnly>(type: "time without time zone", nullable: true),
+                    UnavailableAt = table.Column<int[]>(type: "integer[]", nullable: false),
                     RequestId = table.Column<int>(type: "integer", nullable: false),
                     CommericalRegisterationId = table.Column<int>(type: "integer", nullable: false),
                     SubCategoryId = table.Column<int>(type: "integer", nullable: false),
@@ -403,7 +401,7 @@ namespace Persistence_Layer.Migrations
                         name: "FK_Locations_Directorates_DirectorateId",
                         column: x => x.DirectorateId,
                         principalTable: "Directorates",
-                        principalColumn: "DirectorateId",
+                        principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Locations_Districts_DistrictId",
@@ -458,10 +456,10 @@ namespace Persistence_Layer.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Rates",
+                name: "Reviews",
                 columns: table => new
                 {
-                    RateId = table.Column<int>(type: "integer", nullable: false)
+                    ReviewId = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     RateValue = table.Column<short>(type: "smallint", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -471,18 +469,44 @@ namespace Persistence_Layer.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Rates", x => x.RateId);
+                    table.PrimaryKey("PK_Reviews", x => x.ReviewId);
                     table.ForeignKey(
-                        name: "FK_Rates_AspNetUsers_UserId",
+                        name: "FK_Reviews_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Rates_Places_PlaceId",
+                        name: "FK_Reviews_Places_PlaceId",
                         column: x => x.PlaceId,
                         principalTable: "Places",
                         principalColumn: "PlaceId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ReviewReactions",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ReviewId = table.Column<int>(type: "integer", nullable: false),
+                    UserId = table.Column<string>(type: "text", nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ReviewReactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ReviewReactions_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_ReviewReactions_Reviews_ReviewId",
+                        column: x => x.ReviewId,
+                        principalTable: "Reviews",
+                        principalColumn: "ReviewId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -603,16 +627,6 @@ namespace Persistence_Layer.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Rates_PlaceId",
-                table: "Rates",
-                column: "PlaceId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Rates_UserId",
-                table: "Rates",
-                column: "UserId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_RefreshTokens_Token",
                 table: "RefreshTokens",
                 column: "Token",
@@ -631,6 +645,27 @@ namespace Persistence_Layer.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Requests_UserId",
                 table: "Requests",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReviewReactions_ReviewId",
+                table: "ReviewReactions",
+                column: "ReviewId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ReviewReactions_UserId_Type",
+                table: "ReviewReactions",
+                columns: new[] { "UserId", "Type" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Reviews_PlaceId",
+                table: "Reviews",
+                column: "PlaceId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Reviews_UserId",
+                table: "Reviews",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
@@ -676,19 +711,22 @@ namespace Persistence_Layer.Migrations
                 name: "PlaceImages");
 
             migrationBuilder.DropTable(
-                name: "Rates");
+                name: "RefreshTokens");
 
             migrationBuilder.DropTable(
-                name: "RefreshTokens");
+                name: "ReviewReactions");
 
             migrationBuilder.DropTable(
                 name: "Districts");
 
             migrationBuilder.DropTable(
-                name: "Places");
+                name: "Reviews");
 
             migrationBuilder.DropTable(
                 name: "Directorates");
+
+            migrationBuilder.DropTable(
+                name: "Places");
 
             migrationBuilder.DropTable(
                 name: "Registerations");

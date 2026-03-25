@@ -12,8 +12,8 @@ using Persistence_Layer.Persistence;
 namespace Persistence_Layer.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260324131154_ReviewReactionAddition")]
-    partial class ReviewReactionAddition
+    [Migration("20260325030519_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -369,11 +369,9 @@ namespace Persistence_Layer.Migrations
 
             modelBuilder.Entity("Domain_Layer.Entities.ReviewReaction", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<int>("ReviewId")
                         .HasColumnType("integer");
@@ -392,7 +390,7 @@ namespace Persistence_Layer.Migrations
                     b.HasIndex("UserId", "Type")
                         .IsUnique();
 
-                    b.ToTable("ReviewReaction");
+                    b.ToTable("ReviewReactions");
                 });
 
             modelBuilder.Entity("Domain_Layer.Entities.SubCategory", b =>
