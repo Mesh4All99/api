@@ -2,7 +2,7 @@ using Domain_Layer.Enums;
 
 namespace Domain_Layer.Entities;
 
-public record Place
+public class Place
 {
     public int PlaceId { get; set; }
     public string PlaceName { get; set; } = null!;
@@ -19,7 +19,7 @@ public record Place
     public int RequestId { get; set; }
     public Request Request { get; set; } = null!;
     // Rates Relationship 1:M
-    public ICollection<Rate> Rates { get; } = new List<Rate>();
+    public ICollection<Review> Rates { get; } = new List<Review>();
     // Favourites Relationship 1:M
     public List<Favourite> FavouritedBy { get; set; } = new List<Favourite>();
 

@@ -42,11 +42,11 @@ namespace Application_Layer.Services.Impl
         public async Task<ApiResponse<StatesOwnerDto>> StatusPlace()
         {
             var totalPlace = await _context.Places.CountAsync();
-            var totalRate = await _context.Rates.CountAsync();
+            var totalRate = await _context.Reviews.CountAsync();
 
             var averageRate = totalRate == 0
                 ? 0
-                : await _context.Rates.AverageAsync(r => r.RateValue);
+                : await _context.Reviews.AverageAsync(r => r.RateValue);
 
             var placeStates = await _context.Places
                 .GroupBy(p => p.State)

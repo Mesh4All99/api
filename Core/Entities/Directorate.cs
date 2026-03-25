@@ -1,6 +1,6 @@
 namespace Domain_Layer.Entities;
 
-public record Directorate
+public class Directorate
 {
     public int Id { get; set; }
     public string Name { get; set; } = null!;

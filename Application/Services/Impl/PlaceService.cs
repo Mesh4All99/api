@@ -381,7 +381,7 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
         return  Result<List<PlaceDto>>.Success(getPlaces);
     }
 
-    public async Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
     {
         // حساب عدد كل نجمة
         var ratesData = await dbContext.Places
@@ -401,17 +401,17 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
 
         
         // الحصول على التقييمات + معلومات كل مستخدم
-        var ratesQuery = dbContext.Rates
+        var ratesQuery = dbContext.Reviews
             .Include(x => x.User)
             .Where(r => r.PlaceId == placeId && !string.IsNullOrWhiteSpace(r.Note));
         
         // فلتر الملاحظات
         ratesQuery = filter switch
         {
-            CommentFilter.HighestRating => ratesQuery.OrderByDescending(r => r.RateValue),
-            CommentFilter.LowestRating => ratesQuery.OrderBy(r => r.RateValue),
-            CommentFilter.Earliest => ratesQuery.OrderBy(r => r.CreatedAt),
-            CommentFilter.Newest => ratesQuery.OrderByDescending(r => r.CreatedAt),
+            PlaceFilter.HighestRating => ratesQuery.OrderByDescending(r => r.RateValue),
+            PlaceFilter.LowestRating => ratesQuery.OrderBy(r => r.RateValue),
+            PlaceFilter.Earliest => ratesQuery.OrderBy(r => r.CreatedAt),
+            PlaceFilter.Newest => ratesQuery.OrderByDescending(r => r.CreatedAt),
             _ => ratesQuery.OrderByDescending(r => r.CreatedAt)
         };
         var pagedNotes = await ratesQuery
@@ -420,10 +420,12 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
             .Select(r => new UserRate
             {
                 UserName = r.User.UserName!,
+                UserImage = r.User.Avatar!,
+                CreatedAt = r.CreatedAt,
                 Rate = r.RateValue,
                 Note = r.Note,
-                CreatedAt = r.CreatedAt,
-                UserImage = r.User.Avatar!
+                Likes = r.ReviewReactions.Count(x => x.Type == ReactionType.Like),
+                Dislikes = r.ReviewReactions.Count(x => x.Type == ReactionType.Dislike),
             })
             .ToListAsync();
        
@@ -441,5 +443,23 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
             },
             Rates = pagedNotes,
         });
+    }
+
+    public async Task<Result<List<UserRate>>> RatesAndReactions(int placeId, int pageNumber, int pageSize)
+    {
+        var placeRates = dbContext.Reviews
+            .Include(x => x.User)
+            .Where(r => r.PlaceId == placeId && !string.IsNullOrWhiteSpace(r.Note))
+            .Select(p => new UserRate
+            {
+                UserName = p.User.UserName!,
+                UserImage = p.User.Avatar!,
+                CreatedAt = p.CreatedAt,
+                Rate = p.RateValue,
+                Note = p.Note,
+                Likes = p.ReviewReactions.Count(x => x.Type == ReactionType.Like),
+                Dislikes = p.ReviewReactions.Count(x => x.Type == ReactionType.Dislike),
+            }).Skip((pageNumber - 1) * pageSize).Take(pageSize);
+        return Result<List<UserRate>>.Success(await placeRates.ToListAsync());
     }
 }

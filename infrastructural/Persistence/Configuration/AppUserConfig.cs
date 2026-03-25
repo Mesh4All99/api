@@ -41,5 +41,9 @@ public class AppUserConfig : IEntityTypeConfiguration<User>
         builder.HasMany(m => m.Registerations)
             .WithOne(m => m.User)
             .IsRequired();
+        // ReviewReaction Relation
+        builder.HasMany(r => r.ReviewReactions)
+            .WithOne()
+            .IsRequired();
     }
 }

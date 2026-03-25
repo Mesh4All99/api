@@ -41,20 +41,20 @@ public static class PlacesSeed
                 Location = location,
                 Rates =
                 {
-                    new Rate
+                    new Review
                     {
                         CreatedAt = DateTime.UtcNow.AddHours(-1), 
                         User = user.First(), UserId = user.First().Id,
                         Note = "المكان رائع ويستحق الزيارة المتكررة.", RateValue = 5
                     },
-                    new Rate
+                    new Review
                     {
                         CreatedAt = DateTime.UtcNow.AddHours(-2), 
                         User = user.First(),
                         UserId = user.ElementAt(2).Id,
                         Note = "جيد يحتاج إلى مراعاة الاسعار و فتح فرع جديد بسبب الزحمة الزادئة", RateValue = 3
                     },
-                    new Rate
+                    new Review
                     {
                         CreatedAt = DateTime.UtcNow.AddDays(-1), 
                         User = user.First(), UserId = user.ElementAt(3).Id,

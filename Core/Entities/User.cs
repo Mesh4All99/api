@@ -22,7 +22,9 @@ public class User : IdentityUser
     // Places Relation
     public ICollection<Place> Places { get;set; } = new List<Place>(); 
     // Rates Relation
-    public ICollection<Rate> Rates { get;set; } = new List<Rate>(); 
+    public ICollection<Review> Rates { get;set; } = new List<Review>(); 
     // Registeration Relation
     public ICollection<CommericalRegisteration> Registerations { get; set; } = new List<CommericalRegisteration>();
+    // ReviewReaction Relation
+    public ICollection<ReviewReaction> ReviewReactions { get; set; } = new List<ReviewReaction>();
 }

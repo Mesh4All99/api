@@ -20,5 +20,6 @@ public interface IPlaceService
     
     Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model);
     
-    Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, CommentFilter? filter, int pageNumber, int pageSize);
+    Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, PlaceFilter? filter, int pageNumber, int pageSize);
+    Task<Result<List<UserRate>>> RatesAndReactions(int placeId, int pageNumber, int pageSize);
 }

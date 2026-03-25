@@ -56,9 +56,15 @@ public class PlaceController(IPlaceService placeService) : ControllerBase
     
     [TranslateResultToActionResult]
     [HttpGet("RatesAndCount")]
-    public async Task<Result<PlaceRatesDto>> RatesAndCount(int placeId,CommentFilter? filter, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<PlaceRatesDto>> RatesAndCount(int placeId,PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
     {
         return await placeService.RatesAndCountTab(placeId, filter, pageNumber, pageSize);
         
+    }
+    [TranslateResultToActionResult]
+    [HttpGet("RatesAndReactions")]
+    public async Task<Result<List<UserRate>>> RatesAndReactions(int placeId, int pageNumber = 1, int pageSize= 10)
+    {
+        return await placeService.RatesAndReactions(placeId, pageNumber, pageSize);
     }
 }

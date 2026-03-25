@@ -1,6 +1,6 @@
 namespace Domain_Layer.Entities;
 
-public record Location
+public class Location
 {
     public int Id { get; set; }
     

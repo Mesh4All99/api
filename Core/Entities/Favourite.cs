@@ -1,6 +1,6 @@
 namespace Domain_Layer.Entities;
 
-public record Favourite
+public class Favourite
 {
     public DateTime FavouritedAt { get; set; } = DateTime.UtcNow;
     // Relationships

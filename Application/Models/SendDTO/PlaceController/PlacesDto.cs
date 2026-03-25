@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Domain_Layer.Enums;
 
 namespace Application_Layer.Models.SendDTO.PlaceController;
@@ -37,11 +36,13 @@ public record PlaceRatesDto
 
 public record UserRate
 {
-    public string UserImage { get; set; } = null!;
     public string UserName { get; set; } = null!;
+    public string UserImage { get; set; } = null!;
     public sbyte Rate { get; set; } = 0; 
     public DateTime CreatedAt { get; set; }
     public string? Note { get; set; }
+    public int Likes { get; set; }
+    public int Dislikes { get; set; }
 }
 
 public record OneToFiveRating

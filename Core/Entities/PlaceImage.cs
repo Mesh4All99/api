@@ -1,6 +1,6 @@
 namespace Domain_Layer.Entities;
 
-public record PlaceImage()
+public class PlaceImage()
 {
     public int PlaceImageId { get; init; }
     public string ImageUrl { get; set; } = null!;

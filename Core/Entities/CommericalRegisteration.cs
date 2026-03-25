@@ -1,6 +1,6 @@
 namespace Domain_Layer.Entities;
 
-public record CommericalRegisteration
+public class CommericalRegisteration
 {
     public int Id { get; init; }
     public string CrNumber { get; set; } = null!;
