@@ -1,5 +1,4 @@
 using Application_Layer.MappingProfile;
-using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.ReciveDTOs.ReviewController;
 using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
 using Application_Layer.Models.SendDTO.ReviewController;
