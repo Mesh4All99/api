@@ -1,7 +1,5 @@
-using Application_Layer.Models.SendDTO.FavouriteController;
+using Application_Layer.Extentions;
 using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers.Customer;
@@ -10,23 +8,23 @@ namespace WebAPI.Controllers.Customer;
 [Route("[controller]")]
 public class FavouritesController(IFavouriteService favouriteService) : ControllerBase
 {
-    [TranslateResultToActionResult]
     [HttpGet("GetFavourites")]
-    public async Task<Result<List<UserFavourites>>> GetFavourites(int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> GetFavourites(int pageNumber = 1, int pageSize = 10)
     {
-        return await favouriteService.GetFavourites(pageNumber,pageSize);
+        var result = await favouriteService.GetFavourites(pageNumber,pageSize);
+        return result.ToActionResultController(this);
     }
-    [TranslateResultToActionResult]
     [HttpPost("{placeid}")]
-    public async Task<Result> AddToFavourite(int placeId)
+    public async Task<IActionResult> AddToFavourite(int placeId)
     {
-        return await favouriteService.AddToFavourite(placeId);
+        var result = await favouriteService.AddToFavourite(placeId);
+        return result.ToActionResultController(this);
         
     }
-    [TranslateResultToActionResult]
     [HttpDelete("{placeid}")]
-    public async Task<Result<string>> RemoveFromFavourite(int placeId)
+    public async Task<IActionResult> RemoveFromFavourite(int placeId)
     {
-        return await favouriteService.RemoveFromFavourite(placeId);
+        var result = await favouriteService.RemoveFromFavourite(placeId);
+        return result.ToActionResultController(this);
     }
 }
