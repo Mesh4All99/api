@@ -1,6 +1,8 @@
-using Application_Layer.Extentions;
 using Application_Layer.Models.ReciveDTOs.PlaceController;
+using Application_Layer.Models.SendDTO.PlaceController;
 using Application_Layer.Services;
+using Ardalis.Result;
+using Ardalis.Result.AspNetCore;
 using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,59 +13,58 @@ namespace WebAPI.Controllers.Customer;
 public class PlaceController(IPlaceService placeService) : ControllerBase
 {
     [HttpGet("Search/{placeName}")]
-    public async Task<IActionResult> SearchPlaces(string placeName)
+    [TranslateResultToActionResult]
+    public async Task<Result<List<PlaceDto>>> SearchPlaces(string placeName)
     {
-        var result = await placeService.SearchPlaces(placeName);
-        return result.ToActionResultController(this);
+        return await placeService.SearchPlaces(placeName);
     }
     
+    [TranslateResultToActionResult]
     [HttpGet("Get/{placeId:int}")]
-    public async Task<IActionResult> SearchPlaceById(int placeId)
+    public async Task<Result<PlaceDto>> SearchPlaceById(int placeId)
     {
-        var result = await placeService.SearchPlaceById(placeId);
-        return result.ToActionResultController(this);
+        return await placeService.SearchPlaceById(placeId);
     }
     
+    [TranslateResultToActionResult]
     [HttpGet("recommendations")]
-    public async Task<IActionResult> RecommendedPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<PlaceDto>>> RecommendedPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
-        var result = await placeService.RecommendedPlacesAsync(categoryName, pageNumber, pageSize);
-        return result.ToActionResultController(this);
+        return await placeService.RecommendedPlacesAsync(categoryName, pageNumber, pageSize);
     }
     
     [HttpGet("HighestRating")]
-    public async Task<IActionResult> HighestRatingPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
+    [TranslateResultToActionResult]
+    public async Task<Result<List<PlaceDto>>> HighestRatingPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
-        var result = await placeService.HighestRatingPlacesAsync(categoryName, pageNumber, pageSize);
-        return result.ToActionResultController(this);
+        return await placeService.HighestRatingPlacesAsync(categoryName, pageNumber, pageSize);
     }
     
+    [TranslateResultToActionResult]
     [HttpGet("NewestRating")]
-    public async Task<IActionResult> NewestRatingPlace(string? categoryName,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<PlaceDto>>> NewestRatingPlace(string? categoryName,int pageNumber = 1, int pageSize = 10)
     {
-        var result = await placeService.NewestPlacesAsync(categoryName, pageNumber, pageSize);
-        return result.ToActionResultController(this);
+        return await placeService.NewestPlacesAsync(categoryName, pageNumber, pageSize);
     }
     
+    [TranslateResultToActionResult]
     [HttpPost("GetCategoryPlaces")]
-    public async Task<IActionResult> GetCategoryPlaces(CategoriesPageRequest model)
+    public async Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model)
     {
-        var result = await placeService.GetCategoryPlaces(model);
-        return result.ToActionResultController(this);
+        return await placeService.GetCategoryPlaces(model);
     }
     
+    [TranslateResultToActionResult]
     [HttpGet("RatesAndCount")]
-    public async Task<IActionResult> RatesAndCount(int placeId,PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<PlaceRatesDto>> RatesAndCount(int placeId,PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
     {
-        var result = await placeService.RatesAndCountTab(placeId, filter, pageNumber, pageSize);
-        return result.ToActionResultController(this);
+        return await placeService.RatesAndCountTab(placeId, filter, pageNumber, pageSize);
         
     }
-    
+    [TranslateResultToActionResult]
     [HttpGet("RatesAndReactions")]
-    public async Task<IActionResult> RatesAndReactions(int placeId, int pageNumber = 1, int pageSize= 10)
+    public async Task<Result<List<UserRate>>> RatesAndReactions(int placeId, int pageNumber = 1, int pageSize= 10)
     {
-        var result = await placeService.RatesAndReactions(placeId, pageNumber, pageSize);
-        return result.ToActionResultController(this);
+        return await placeService.RatesAndReactions(placeId, pageNumber, pageSize);
     }
 }

@@ -1,7 +1,10 @@
-using Application_Layer.Extentions;
 using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.AuthController;
+using Application_Layer.Models.SendDTO;
 using Application_Layer.Services;
+using Ardalis.Result;
+using Ardalis.Result.AspNetCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers.Common;
@@ -10,60 +13,61 @@ namespace WebAPI.Controllers.Common;
 public class AuthController(IAuthService authService) : ControllerBase
 {
     
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.Register)]
     public async Task<Ardalis.Result.Result<IdentityResult>> CreateUser([FromBody] RegisterDto user)
     {
-        var result = await authService.CreateUserAsync(user);
-        return result.ToActionResultController(this);
+        return await authService.CreateUserAsync(user);
     }
     
 
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.Login)]
     public async Task<Ardalis.Result.Result<TokenDto>> Login([FromBody] LoginDto userModel)
     {
-        var result =  await authService.LoginAsync(userModel);
-        return result.ToActionResultController(this);
+        return await authService.LoginAsync(userModel);
+        
     }
     
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.RefreshToken)]
     public async Task<Ardalis.Result.Result<TokenDto>> RefreshToken(string refreshToken)
     {
-        var result = await authService.RefreshToken(refreshToken);
-        return result.ToActionResultController(this);
+        return await authService.RefreshToken(refreshToken);
     }
     
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.ForgetPassword)]
-    public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordDto model)
+    public async Task<Result> ForgetPassword([FromBody] ForgetPasswordDto model)
     {
-        var result = await authService.ForgetPasswordAsync(model);
-        return result.ToActionResultController(this);
+        return await authService.ForgetPasswordAsync(model);
     }
 
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.ResetPassword)]
-    public async Task<IActionResult> ResetPassword([FromBody]PasswordResetDto model)
+    public async Task<Result> ResetPassword([FromBody]PasswordResetDto model)
     {
-        var result = await authService.ResetPasswordAsync(model);
-        return result.ToActionResultController(this);
+        return await authService.ResetPasswordAsync(model);
     }
 
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.IsEmailVerified)]
     public async Task<Ardalis.Result.Result<bool>> IsEmailVerified(string email)
     {
-        var result = await authService.IsEmailVerified(email);
-        return result.ToActionResultController(this);
+        return await authService.IsEmailVerified(email);
     }
 
+    [TranslateResultToActionResult]
     [HttpGet(Routing.Authentication.EmailVerified)]
-    public async Task<IActionResult> EmailConfirm(string email, string token)
+    public async Task<Result> EmailConfirm(string email, string token)
     {
-        var result = await authService.EmailConfirm(email, token);
-        return  result.ToActionResultController(this);
+        return await authService.EmailConfirm(email, token);
     }
 
+    [TranslateResultToActionResult]
     [HttpGet("ResendEmailConfirmation")]
-    public async Task<IActionResult> ResendEmailConfirmation(string email)
+    public async Task<Result> ResendEmailConfirmation(string email)
     {
-        var result = await authService.ResendEmailConfirmation(email);
-        return  result.ToActionResultController(this);
+        return await authService.ResendEmailConfirmation(email);
     }
 }

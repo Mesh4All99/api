@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Application_Layer.Models.ReciveDTOs.ReviewController;
+namespace Application_Layer.Models.ReciveDTOs.RateController;
 
 public record ReviewRequest
 {
