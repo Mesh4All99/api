@@ -1,6 +1,8 @@
-using Application_Layer.Extentions;
 using Application_Layer.Models.ReciveDTOs.SubcategoryController;
+using Application_Layer.Models.SendDTO.subcategory;
 using Application_Layer.Services;
+using Ardalis.Result;
+using Ardalis.Result.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers;
@@ -9,38 +11,40 @@ namespace WebAPI.Controllers;
 [Route("[controller]")]
 public class SubcategoryController(ISubCategoryService service) : ControllerBase
 {
+    [TranslateResultToActionResult]
     [HttpGet("AllCategoriesAndSubCategories")]
-    public async Task<IActionResult> GetAllCategoriesWithSubCategories(int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<CategorySubCategoryResponse>>> GetAllCategoriesWithSubCategories(int pageNumber = 1, int pageSize = 10)
     {
-        var result = await service.GetAllCategoriesWithSubCategories(pageNumber, pageSize);
-        return result.ToActionResultController(this);
+        return await service.GetAllCategoriesWithSubCategories(pageNumber, pageSize);
+        
     }
-
+    
+    [TranslateResultToActionResult]
     [HttpGet("{categoryId}")]
-    public async Task<IActionResult> GetSubCategories(int categoryId, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<SubCategoryResponse>>> GetSubCategories(int categoryId,  int pageNumber = 1, int pageSize = 10)
     {
-        var result = await service.GetSubCategories(categoryId, pageNumber, pageSize);
-        return result.ToActionResultController(this);
+        return await service.GetSubCategories(categoryId,  pageNumber, pageSize);
+        
     }
 
+    [TranslateResultToActionResult]
     [HttpPost("AddSubCategory")]
-    public async Task<IActionResult> AddSubCategory(AddSubCategoryRequest request)
+    public async Task<Result<AddSubCategoryRequest>> AddSubCategory(AddSubCategoryRequest request)
     {
-        var result = await service.AddSubCategory(request);
-        return result.ToActionResultController(this);
+        return await service.AddSubCategory(request);
     }
 
+    [TranslateResultToActionResult]
     [HttpPatch("UpdateSubCategory")]
-    public async Task<IActionResult> UpdateSubcategory(int subCategoryId, int categoryId, string? newName)
+    public async Task<Result<UpdateSubCategoryRequest>> UpdateSubcategory(int subCategoryId,int categoryId, string? newName)
     {
-        var result = await service.UpdateSubCategory(subCategoryId, categoryId, newName);
-        return result.ToActionResultController(this);
+        return await service.UpdateSubCategory(subCategoryId, categoryId, newName);
     }
 
+    [TranslateResultToActionResult]
     [HttpDelete("{subCategoryId}")]
-    public async Task<IActionResult> DeleteSubcategory(int subCategoryId)
+    public async Task<Result> DeleteSubcategory(int subCategoryId)
     {
-        var result = await service.DeleteSubCategory(subCategoryId);
-        return result.ToActionResultController(this);
+        return await service.DeleteSubCategory(subCategoryId);
     }
 }

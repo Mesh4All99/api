@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization;
 using Persistence_Layer;
 using Application_Layer;
-using Ardalis.Result.AspNetCore;
 using Persistence_Layer.Persistence;
 using Scalar.AspNetCore;
 using WebAPI;
@@ -9,10 +8,7 @@ using WebAPI;
 var builder = WebApplication.CreateBuilder(args);
 
 
-builder.Services.AddControllers(opt =>
-{
-    opt.AddDefaultResultConvention();
-}).AddJsonOptions(options =>
+builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
@@ -25,6 +21,8 @@ builder.Services.AddEmailConfiguration(builder.Configuration);
 builder.Services.AddApplication();
 
 var app = builder.Build();
+
+app.UseExceptionHandler(app.Environment.IsDevelopment() ? "/error-development" : "/error");
 
 using var scope = app.Services.CreateScope();
 

@@ -74,14 +74,7 @@ public class AuthService : IAuthService
         
         if (user == null || !await _userManager.CheckPasswordAsync(user, model.Password))
         {
-            return Result.Invalid([
-                new ValidationError
-                {
-                    Identifier = "Credentials",
-                    ErrorMessage = "Invalid email or password",
-                    ErrorCode = "400",
-                }
-            ]);
+            return Result.Unauthorized("Invalid email or password.");
         }
         
         if (!await _userManager.IsEmailConfirmedAsync(user))

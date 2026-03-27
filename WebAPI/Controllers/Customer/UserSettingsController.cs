@@ -1,6 +1,7 @@
-using Application_Layer.Extentions;
 using Application_Layer.Models.ReciveDTOs.UsersettingsController;
 using Application_Layer.Services;
+using Ardalis.Result;
+using Ardalis.Result.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers.Customer;
@@ -9,39 +10,39 @@ namespace WebAPI.Controllers.Customer;
 [Route("[controller]")]
 public class UserSettingsController(IUserSettingsService userSettingsService) : ControllerBase
 {
+    [TranslateResultToActionResult]
     [HttpPost("ChangePassword")]
-    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordDto model)
+    public async Task<Result<string>> ChangePassword([FromBody] ChangePasswordDto model)
     {
-        var result = await userSettingsService.ChangePasswordAsync(model);
-        return result.ToActionResultController(this);
+        return await userSettingsService.ChangePasswordAsync(model);
         
     }
 
     [HttpPost("ChangeProfile")]
-    public async Task<IActionResult> ChangeProfile(UserProfileChangeDto model)
+    [TranslateResultToActionResult]
+    public async Task<Result<string>> ChangeProfile(UserProfileChangeDto model)
     {
-        var result = await userSettingsService.ChangeProfile(model);
-        return result.ToActionResultController(this);
+        return await userSettingsService.ChangeProfile(model);
     }
 
     [HttpPost("ChangeAvatar")]
     [RequestSizeLimit(1024 * 1024)]
-    public async Task<IActionResult> ChangeAvatar(IFormFile file)
+    [TranslateResultToActionResult]
+    public async Task<Result<string>> ChangeAvatar(IFormFile file)
     {
-        var result = await userSettingsService.ChangeAvatar(file);
-        return result.ToActionResultController(this);
+        return await userSettingsService.ChangeAvatar(file);
     }
 
     [HttpGet("Deactivate")]
-    public async Task<IActionResult> Deactivate()
+    [TranslateResultToActionResult]
+    public async Task<Result> Deactivate()
     {
-        var result = await userSettingsService.Deactivate();
-        return result.ToActionResultController(this);
+        return await userSettingsService.Deactivate();
     }
     [HttpGet("Reactivate")]
-    public async Task<IActionResult> Reactivate(string email)
+    [TranslateResultToActionResult]
+    public async Task<Result> Reactivate(string email)
     {
-        var result = await userSettingsService.Reactivate(email);
-        return result.ToActionResultController(this);
+        return await userSettingsService.Reactivate(email);
     }
 }
