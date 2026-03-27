@@ -34,7 +34,7 @@ public class UserSettingsService : IUserSettingsService
         var user = await _currentUser.GetUserAsync();
         if (user == null)
         {
-            return Result.Unauthorized("User session has expired. Please login again.");
+            return Result<string>.Unauthorized();
         }
         var result = await _userManager.ChangePasswordAsync(user,model.OldPassword,model.NewPassword);
         
@@ -52,6 +52,10 @@ public class UserSettingsService : IUserSettingsService
     public async Task<Result<string>> ChangeProfile(UserProfileChangeDto model)
     {
         var user = await _currentUser.GetUserAsync();
+        if (user == null)
+        {
+            return Result<string>.Unauthorized();
+        }
         if (!string.IsNullOrWhiteSpace(model.UserName))
         {
             user?.UserName = model.UserName;
@@ -78,7 +82,7 @@ public class UserSettingsService : IUserSettingsService
     
         if (user == null)
         {
-            return Result.Unauthorized("User session not found.");
+            return Result<string>.Unauthorized();
         }
         if (file.Length == 0)
         {
@@ -89,7 +93,7 @@ public class UserSettingsService : IUserSettingsService
 
         if (file.Length > maxFileSize)
         {
-            return Result<string>.Error("File size exceeds 1MB.");
+            return Result<string>.Invalid(new ValidationError("File size exceeds 1MB."));
         }
 
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
@@ -129,7 +133,7 @@ public class UserSettingsService : IUserSettingsService
         var user = await _currentUser.GetUserAsync();
         if (user == null)
         {
-            return Result.Unauthorized("User session not found.");
+            return Result.Forbidden();
         }
         user.DeletedAt = DateTime.UtcNow;
         user.Status = UserStatus.PendingDeletion;
@@ -154,7 +158,7 @@ public class UserSettingsService : IUserSettingsService
         var user = await _userManager.FindByEmailAsync(email);
         if (user == null)
         {
-            return Result.Unauthorized("User session not found.");
+            return Result.Unauthorized();
         }
         user.DeletedAt = null;
         user.Status = UserStatus.Active;

@@ -1,4 +1,3 @@
-using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.ReciveDTOs.ReviewController;
 using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
 using Application_Layer.Models.SendDTO.ReviewController;
@@ -18,7 +17,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
 {
     [TranslateResultToActionResult]
     [HttpGet("GetUserReviews")]
-    public async Task<Result<List<ReviewResponse>>> GetAllRates(string userId, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<ReviewResponse>>> GetAllReviews(string userId, int pageNumber = 1, int pageSize = 10)
     {
         return await reviewService.GetUserReviews(userId,pageNumber,pageSize);
         
@@ -28,46 +27,46 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
     [HttpGet("GetMyRates")]
-    public async Task<Result<List<ReviewResponse>>> GetMyRates(int? placeId,int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<ReviewResponse>>> GetMyReviews(int? placeId,int pageNumber = 1, int pageSize = 10)
     {
-        return await reviewService.GetMyRates(placeId,pageNumber,pageSize);
+        return await reviewService.GetMyReviews(placeId,pageNumber,pageSize);
         
     }
     
     
     [TranslateResultToActionResult]
-    [HttpGet("GetRate/{rateId}")]
-    public async Task<Result<ReviewResponse>> GetRate(string rateId)
+    [HttpGet("GetRate/{reviewId}")]
+    public async Task<Result<ReviewResponse>> GetReview(string reviewId)
     {
-        return await reviewService.GetRate(rateId);
+        return await reviewService.GetReview(reviewId);
     }
     
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
     [HttpPost("AddRate")]
-    public async Task<Result<ReviewResponse>> AddRate([FromBody]ReviewRequest model)
+    public async Task<Result<ReviewResponse>> AddReview([FromBody]ReviewRequest model)
     {
-        await reviewService.AddRate(model);
+        await reviewService.AddReview(model);
         return Result.Success();
     }
     
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User,Admin")]
-    [HttpPatch("UpdateRate/{rateId}")]
-    public async Task<Result<ReviewEditRequest>> EditRate(int rateId, ReviewEditRequest model)
+    [HttpPatch("UpdateRate/{reviewId}")]
+    public async Task<Result<ReviewEditRequest>> EditReview(int reviewId, ReviewEditRequest model)
     {
-        return await reviewService.EditRate(rateId, model);
+        return await reviewService.EditReview(reviewId, model);
     }
     
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User,Admin")]
-    [HttpDelete("DeleteRate/{rateId}")]
-    public async Task<Result> DeleteRate(int rateId)
+    [HttpDelete("DeleteRate/{reviewId}")]
+    public async Task<Result> DeleteReview(int reviewId)
     {
-        return await reviewService.DeleteRate(rateId);
+        return await reviewService.DeleteReview(reviewId);
         
     }
     

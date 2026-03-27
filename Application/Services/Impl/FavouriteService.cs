@@ -12,10 +12,10 @@ public class FavouriteService(ApplicationDbContext context, ICurrentUserService 
     public async Task<Result<List<UserFavourites>>> GetFavourites(int pageNumber, int pageSize)
     {
         var user = await currentUser.GetUserAsync();
-        if (user == null) return Result<List<UserFavourites>>.Unauthorized("Authentication required.");
+        if (user == null) return Result<List<UserFavourites>>.Unauthorized();
         if (user.Status == UserStatus.PendingDeletion)
         {
-            return Result<List<UserFavourites>>.Forbidden("Account is deactivated. Reactivate to view favorites.");
+            return Result<List<UserFavourites>>.Invalid(new ValidationError("Account is deactivated. Reactivate to view favorites."));
         }
         var places = await context.Favourites
             .Include(x => x.Place)
@@ -71,7 +71,7 @@ public class FavouriteService(ApplicationDbContext context, ICurrentUserService 
     public async Task<Result<string>> RemoveFromFavourite(int placeId)
     {
         var user = await currentUser.GetUserAsync();
-        if (user == null) return Result<string>.Unauthorized("Authentication required.");
+        if (user == null) return Result<string>.Unauthorized();
         
         var place = await context.Favourites.Where(x => x.PlaceId == placeId)
             .FirstOrDefaultAsync(x => x.UserId == user.Id);
