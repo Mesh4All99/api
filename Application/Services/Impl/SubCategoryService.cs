@@ -71,8 +71,7 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
         return Result.Success(request);
     }
 
-    public async Task<Result<UpdateSubCategoryRequest>> UpdateSubCategory(int subCategoryId, int categoryId,
-        string? newName)
+    public async Task<Result<UpdateSubCategoryRequest>> UpdateSubCategory(int subCategoryId, int categoryId, string? newName)
     {
         var subcategory = await context.SubCategories.FindAsync(subCategoryId);
         if (subcategory == null)

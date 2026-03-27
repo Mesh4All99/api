@@ -42,7 +42,7 @@ public class AuthService : IAuthService
         var roleId = role.Id;
         
         // Creating User
-        var createdUser = new User()
+        var createdUser = new User
         {
             UserName = user.Username,
             Email = user.Email,
@@ -54,7 +54,7 @@ public class AuthService : IAuthService
         
         var result = await _userManager.CreateAsync(createdUser, user.Password);
         if (!result.Succeeded) 
-            return Result.Invalid(result.Errors.Select(e => new ValidationError(e.Description)).ToList());
+            return Result.Error(result.Errors.FirstOrDefault()?.Description);
         
         await _userManager.AddToRoleAsync(createdUser, roleName);
          _emailQueue.Enqueue(async sp =>
@@ -74,18 +74,18 @@ public class AuthService : IAuthService
         
         if (user == null || !await _userManager.CheckPasswordAsync(user, model.Password))
         {
-            return Result.Unauthorized("Invalid email or password.");
+            return Result.NotFound("Invalid username or password.");
         }
         
         if (!await _userManager.IsEmailConfirmedAsync(user))
         {
-            return Result.Forbidden("Your email is not confirmed. Please check your inbox.");
+            return Result.Conflict("Your email is not confirmed. Please check your inbox.");
         }
         
         if (user.Status == UserStatus.PendingDeletion)
         {
             var baseUrl = _urlProvider.GetBaseUrl();
-            return Result.Forbidden($"Account is deactivated. To reactivate, visit: {baseUrl}/UserSettings/Reactivate");
+            return Result.Invalid(new ValidationError($"Account is deactivated. To reactivate, visit: {baseUrl}/UserSettings/Reactivate"));
         }
         
         var token = JwtHelper.AccessToken(user, _conf);

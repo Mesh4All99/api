@@ -1,5 +1,4 @@
 using Application_Layer.MappingProfile;
-using Application_Layer.Models.ReciveDTOs.RateController;
 using Application_Layer.Models.ReciveDTOs.ReviewController;
 using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
 using Application_Layer.Models.SendDTO.ReviewController;
@@ -7,6 +6,7 @@ using Application_Layer.Models.SendDTO.ReviewReactionController;
 using Ardalis.Result;
 using Domain_Layer.Entities;
 using Domain_Layer.Enums;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
@@ -35,7 +35,7 @@ public class ReviewService(
         return Result<List<ReviewResponse>>.Success(rates);
     }
 
-    public async Task<Result<List<ReviewResponse>>> GetMyRates(int? placeId, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<ReviewResponse>>> GetMyReviews(int? placeId, int pageNumber = 1, int pageSize = 10)
     {
         var user = await currentUserService.GetUserAsync();
 
@@ -59,25 +59,26 @@ public class ReviewService(
         return Result<List<ReviewResponse>>.Success(myRates);
     }
 
-    public async Task<Result<ReviewResponse>> GetRate(string rateId)
+    public async Task<Result<ReviewResponse>> GetReview(string rateId)
     {
-        var rate = await context.Reviews.Include(x => x.Place)
+        var review = await context.Reviews.Include(x => x.Place)
             .ThenInclude(x => x.User)
             .Where(x => x.User.Status == UserStatus.Active)
             .FirstOrDefaultAsync(x => x.ReviewId.ToString() == rateId);
-        if (rate == null) return Result<ReviewResponse>.NotFound();
+        if (review == null) return Result<ReviewResponse>.NotFound();
 
-        return Result<ReviewResponse>.Success(rate.MapToRateResponse());
+        return Result<ReviewResponse>.Success(review.MapToRateResponse());
     }
 
-    public async Task<Result<ReviewResponse>> AddRate(ReviewRequest model)
+    public async Task<Result<ReviewResponse>> AddReview(ReviewRequest model)
     {
         if (!currentUserService.IsAuthenticatedAsync())
         {
-            return Result<ReviewResponse>.Unauthorized();
+            return Result<ReviewResponse>.Forbidden();
         }
 
         var user = await currentUserService.GetUserAsync();
+        if (user == null) return Result<ReviewResponse>.Unauthorized();
 
         var placeExists = await context.Places.AnyAsync(p => p.PlaceId == model.PlaceId);
         if (!placeExists)
@@ -107,15 +108,10 @@ public class ReviewService(
             return Result.Error("An error occurred while saving your rating. Please try again later.");
         }
 
-        return Result.Success(new ReviewResponse
-        {
-            PlaceId = model.PlaceId,
-            RateValue = model.RateValue,
-            Note = model.Note,
-        });
+        return Result.Success();
     }
 
-    public async Task<Result<ReviewEditRequest>> EditRate(int rateId, ReviewEditRequest model)
+    public async Task<Result<ReviewEditRequest>> EditReview(int rateId, ReviewEditRequest model)
     {
         var rate = await context.Reviews.FindAsync(rateId);
 
@@ -138,7 +134,7 @@ public class ReviewService(
         return Result.Success(model);
     }
 
-    public async Task<Result> DeleteRate(int rateId)
+    public async Task<Result> DeleteReview(int rateId)
     {
         var rate = await context.Reviews.FindAsync(rateId);
         if (rate == null)
@@ -155,7 +151,7 @@ public class ReviewService(
     public async Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, EngageToReviewDto model)
     {
         var user = await currentUserService.GetUserAsync();
-        if (user == null) return Result<ReviewReactionDto>.Unauthorized("Authentication required.");
+        if (user == null) return Result<ReviewReactionDto>.Unauthorized();
 
         // user need to be authenticated to access this endpoint and like a review. up
 
@@ -265,7 +261,7 @@ public class ReviewService(
     public async Task<Result<ReactionType>> EngagementType(int reviewId)
     {
         var user = await currentUserService.GetUserAsync();
-        if (user == null) return Result<ReactionType>.Unauthorized("Authentication required.");
+        if (user == null) return Result<ReactionType>.Unauthorized();
 
         // user need to be authenticated to access this endpoint and like a review. up
 
