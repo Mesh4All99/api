@@ -27,24 +27,14 @@ public class PlaceController(IPlaceService placeService) : ControllerBase
     }
     
     [TranslateResultToActionResult]
-    [HttpGet("recommendations")]
-    public async Task<Result<List<PlaceDto>>> RecommendedPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
+    [HttpGet("GetPlaces")]
+    public async Task<Result<List<PlaceDto>>> GetPlacesAsync(
+        [FromQuery]string? categoryName,
+        [FromQuery]int pageNumber = 1, 
+        [FromQuery]int pageSize = 10,
+        [FromQuery]PlaceOrderBy orderBy = PlaceOrderBy.HighestRating)
     {
-        return await placeService.RecommendedPlacesAsync(categoryName, pageNumber, pageSize);
-    }
-    
-    [HttpGet("HighestRating")]
-    [TranslateResultToActionResult]
-    public async Task<Result<List<PlaceDto>>> HighestRatingPlaces(string? categoryName,int pageNumber = 1, int pageSize = 10)
-    {
-        return await placeService.HighestRatingPlacesAsync(categoryName, pageNumber, pageSize);
-    }
-    
-    [TranslateResultToActionResult]
-    [HttpGet("NewestRating")]
-    public async Task<Result<List<PlaceDto>>> NewestRatingPlace(string? categoryName,int pageNumber = 1, int pageSize = 10)
-    {
-        return await placeService.NewestPlacesAsync(categoryName, pageNumber, pageSize);
+        return await placeService.GetPlacesAsync(categoryName, pageNumber, pageSize);
     }
     
     [TranslateResultToActionResult]
