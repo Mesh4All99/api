@@ -1,21 +1,6 @@
 ﻿services:
-  backend.webapi:
-    image: webapi
-    container_name: backend.api
-    build:
-      context: .
-      dockerfile: WebAPI/Dockerfile
-    ports:
-      - "5000:8080"
-    environment:
-      - ASPNETCORE_ENVIRONMENT:Production
-    depends_on:
-      - backend.database
-
-
-###
   backend.database:
-    image: postgres:latest
+    image: postgres:alpine
     container_name: backend.database
     environment:
       - POSTGRES_DB=BackendAPI
@@ -25,7 +10,21 @@
       - postgres_data:/var/lib/postgresql
     ports:
       - "5433:5432"
-        
+  ###
+  backend.webapi:
+    image: webapi
+    container_name: backend.api
+    build:
+      context: .
+      dockerfile: WebAPI/Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      - backend.database
+      
+###
 
 volumes:
   postgres_data:

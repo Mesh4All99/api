@@ -12,11 +12,7 @@ public interface IPlaceService
     
     Task<Result<PlaceDto>> SearchPlaceById(int placeId);
     
-    Task<Result<List<PlaceDto>>> RecommendedPlacesAsync(string? categoryName, int pageNumber, int pageSize);
-    
-    Task<Result<List<PlaceDto>>> HighestRatingPlacesAsync(string? categoryName, int pageNumber, int pageSize);
-    
-    Task<Result<List<PlaceDto>>> NewestPlacesAsync(string? categoryName,int pageNumber, int pageSize);
+    Task<Result<List<PlaceDto>>> GetPlacesAsync(string? categoryName, int pageNumber, int pageSize, PlaceOrderBy orderBy = PlaceOrderBy.HighestRating); 
     
     Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model);
     

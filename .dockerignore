@@ -1,4 +1,8 @@
-﻿**/.dockerignore
+﻿bin/
+obj/
+.git/
+*.md
+**/.dockerignore
 **/.env
 **/.git
 **/.gitignore
