@@ -4,8 +4,10 @@ using Application_Layer.Models.SendDTO;
 using Application_Layer.Services;
 using Ardalis.Result;
 using Ardalis.Result.AspNetCore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace WebAPI.Controllers.Common;
 
@@ -65,9 +67,16 @@ public class AuthController(IAuthService authService) : ControllerBase
     }
 
     [TranslateResultToActionResult]
-    [HttpGet("ResendEmailConfirmation")]
+    [HttpGet(Routing.Authentication.ResendEmailConfirmation)]
     public async Task<Result> ResendEmailConfirmation(string email)
     {
         return await authService.ResendEmailConfirmation(email);
+    }
+    [TranslateResultToActionResult]
+    [HttpGet(Routing.Authentication.Logout)]
+    [Authorize]
+    public async Task<Result> Logout()
+    {
+        return await authService.Logout();
     }
 }

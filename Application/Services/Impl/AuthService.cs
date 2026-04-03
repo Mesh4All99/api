@@ -20,9 +20,10 @@ public class AuthService : IAuthService
     private readonly IConfiguration _conf;
     private readonly IUrlProvider _urlProvider;
     private readonly IEmailQueue _emailQueue;
+    private readonly ICurrentUserService _currentUser;
 
     public AuthService(UserManager<User> userManager, RoleManager<Role> roleManager,
-        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue,IEmailSender emailSender)
+        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue,IEmailSender emailSender, ICurrentUserService currentUser)
     {
         _userManager = userManager;
         _roleManager = roleManager;
@@ -30,6 +31,7 @@ public class AuthService : IAuthService
         _conf = conf;
         _urlProvider = urlProvider;
         _emailQueue = emailQueue;
+        _currentUser = currentUser;
     }
     public async Task<Result> CreateUserAsync(RegisterDto user)
     {
@@ -224,5 +226,15 @@ public class AuthService : IAuthService
             await emailSenderService.SendConfirmationEmailAsync(user, baseUrl);
         });
         return Result.Success();
+    }
+
+    public async Task<Result> Logout()
+    {
+        var user = await _currentUser.GetUserAsync();
+
+        var data = _context.RefreshTokens.Where(x => x.UserId == user!.Id);
+
+        _context.RefreshTokens.RemoveRange(data);
+        return Result.NoContent();
     }
 }
