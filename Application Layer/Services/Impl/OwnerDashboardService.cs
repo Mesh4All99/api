@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard;
+using Ardalis.Result;
 using Domain_Layer.Entities;
 using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Http;
@@ -39,7 +40,7 @@ namespace Application_Layer.Services.Impl
 
 
 
-        public async Task<ApiResponse<StatesOwnerDto>> StatusPlace()
+        public async Task<Ardalis.Result.Result<StatesOwnerDto>> StatusPlace()
         {
             var totalPlace = await _context.Places.CountAsync();
             var totalRate = await _context.Rates.CountAsync();
@@ -76,11 +77,11 @@ namespace Application_Layer.Services.Impl
                 ActivePlase = active
             };
 
-            return ApiResponse<StatesOwnerDto>.Success(dto, "تم جلب احصائيات");
+            return Ardalis.Result.Result<StatesOwnerDto>.Success(dto, "تم جلب احصائيات");
         }
 
 
-        public async Task<ApiResponse<DetailsPlaceOwnerDto>> DetailsPlaceAsync(int id)
+        public async Task<Ardalis.Result.Result<DetailsPlaceOwnerDto>> DetailsPlaceAsync(int id)
         {
             var place = await _context.Places
                 .Include(p => p.Images).Include(p => p.Rates).Include(x=>x.User)
@@ -88,7 +89,7 @@ namespace Application_Layer.Services.Impl
                 .FirstOrDefaultAsync(p => p.PlaceId == id);
 
             if (place == null)
-                return ApiResponse<DetailsPlaceOwnerDto>.Error(HttpStatusCode.BadRequest, "المكان غير موجود");
+                return Ardalis.Result.Result<DetailsPlaceOwnerDto>.NotFound("المكان غير موجود");
 
             var totalRates = place.Rates.Count();
             var average = totalRates == 0
@@ -130,10 +131,10 @@ namespace Application_Layer.Services.Impl
 
 
 
-            return ApiResponse<DetailsPlaceOwnerDto>.Success(dto, "تم عرض تفاصيل المكان");
+            return Ardalis.Result.Result<DetailsPlaceOwnerDto>.Success(dto, "تم عرض تفاصيل المكان");
         }
 
-        public async Task<ApiResponse<PaginatedResult<ResponsePlaseOwnerDto>>> GetPlaseAllAsync(OwnerDashbordFilter filter)
+        public async Task<Ardalis.Result.Result<PaginatedResult<ResponsePlaseOwnerDto>>> GetPlaseAllAsync(OwnerDashbordFilter filter)
         {
             var query = _context.Places
                 .AsNoTracking()
@@ -179,21 +180,21 @@ namespace Application_Layer.Services.Impl
             var paginatedPlace = PaginatedResult<ResponsePlaseOwnerDto>
                 .Sucess(places, totalCount, page, pageSize);
 
-            return ApiResponse<PaginatedResult<ResponsePlaseOwnerDto>>
+            return Ardalis.Result.Result<PaginatedResult<ResponsePlaseOwnerDto>>
                 .Success(paginatedPlace, "تم جلب البيانات بنجاح");
         }
 
 
-        public async Task<ApiResponse<CreatePlaceOwnerDto>> CreatePlaceAsync(CreatePlaceOwnerDto dto)
+        public async Task<Ardalis.Result.Result<CreatePlaceOwnerDto>> CreatePlaceAsync(CreatePlaceOwnerDto dto)
         {
             try
             {
                 if (dto == null)
-                    return ApiResponse<CreatePlaceOwnerDto>.Error(HttpStatusCode.BadRequest, "بيانات غير صالحة");
+                    return Ardalis.Result.Result<CreatePlaceOwnerDto>.Error( "بيانات غير صالحة");
 
                 var user = await _context.Users.Where(x => x.Role.Name == "Owner").FirstOrDefaultAsync(x => x.Id == "01d17e48-fd2a-4e0a-9615-d9425bfaca35");
                 if (user == null)
-                    return ApiResponse<CreatePlaceOwnerDto>.Error(HttpStatusCode.BadRequest, "المستخدم غير موجود");
+                    return Ardalis.Result.Result<CreatePlaceOwnerDto>.NotFound( "المستخدم غير موجود");
 
                 var commercial = await _context.Registerations.FirstOrDefaultAsync(x => x.CrNumber == dto.CommercialRegisterNumber);
 
@@ -284,39 +285,39 @@ namespace Application_Layer.Services.Impl
 
                 await _context.SaveChangesAsync();
 
-                return ApiResponse<CreatePlaceOwnerDto>.Success(dto, "تم إنشاء المحل بنجاح");
+                return Ardalis.Result.Result<CreatePlaceOwnerDto>.Success(dto, "تم إنشاء المحل بنجاح");
             }
             catch (Exception ex)
             {
                 var inner = ex.InnerException?.Message;
                 Console.WriteLine(inner);
-                return ApiResponse<CreatePlaceOwnerDto>.Error(HttpStatusCode.InternalServerError, "حدث خطأ أثناء إنشاء المحل");
+                return Ardalis.Result.Result<CreatePlaceOwnerDto>.Error( "حدث خطأ أثناء إنشاء المحل");
             }
         }
 
 
 
 
-        public async Task<ApiResponse<UpdatePlaceOwnerDto>> UpdatePlaceAsync(int id, UpdatePlaceOwnerDto dto)
+        public async Task<Ardalis.Result.Result<UpdatePlaceOwnerDto>> UpdatePlaceAsync(int id, UpdatePlaceOwnerDto dto)
         {
             if (dto == null)
-                return ApiResponse<UpdatePlaceOwnerDto>
-                    .Error(HttpStatusCode.BadRequest, "بيانات غير صالحة");
+                return Ardalis.Result.Result<UpdatePlaceOwnerDto>
+                    .Error( "بيانات غير صالحة");
 
             var findPlace = await _context.Places
                     .Include(d => d.Phones)
                 .FirstOrDefaultAsync(x => x.PlaceId == id);
 
             if (findPlace == null)
-                return ApiResponse<UpdatePlaceOwnerDto>
-                    .Error(HttpStatusCode.NotFound, "المحل غير موجود");
+                return Ardalis.Result.Result<UpdatePlaceOwnerDto>
+                    .NotFound("المحل غير موجود");
 
             var commercial = await _context.Registerations
                 .FirstOrDefaultAsync(x => x.CrNumber == dto.CommercialRegisterNumber);
 
             if (commercial == null)
-                return ApiResponse<UpdatePlaceOwnerDto>
-                    .Error(HttpStatusCode.NotFound, "السجل التجاري غير موجود");
+                return Ardalis.Result.Result<UpdatePlaceOwnerDto>
+                    .NotFound( "السجل التجاري غير موجود");
 
             findPlace.PlaceName = dto.PlaceName;
             findPlace.Address = dto.Address;
@@ -349,26 +350,26 @@ namespace Application_Layer.Services.Impl
 
             await _context.SaveChangesAsync();
 
-            return ApiResponse<UpdatePlaceOwnerDto>
+            return Ardalis.Result.Result<UpdatePlaceOwnerDto>
                 .Success(dto, "تم تحديث المحل بنجاح");
         }
 
 
 
 
-        public async Task<ApiResponse<string>> DeletePlaceAsync(int id)
+        public async Task<Ardalis.Result.Result<string>> DeletePlaceAsync(int id)
         {
             var place = await _context.Places.FindAsync(id);
 
             if (place == null)
             {
-                return ApiResponse<string>.Error(HttpStatusCode.NotFound, "المكان غير موجود");
+                return Ardalis.Result.Result<string>.NotFound( "المكان غير موجود");
             }
 
             _context.Places.Remove(place);
             await _context.SaveChangesAsync();
 
-            return ApiResponse<string>.Success("تم حذف المكان بنجاح");
+            return Ardalis.Result.Result<string>.Success("تم حذف المكان بنجاح");
         }
 
 

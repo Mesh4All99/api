@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.StoreDTOs;
+using Ardalis.Result;
 using Domain_Layer.Enums;
 using System;
 using System.Collections.Generic;
@@ -11,12 +12,12 @@ namespace Application_Layer.Services
     {
 
 
-        Task<ApiResponse<string>> DeleteStore(int placeID);
-        Task<ApiResponse<string>> ChangeStoreStatus(int id, PlaceStatus status);
-        Task<ApiResponse<SuspendAndActivateStoreDto>> ActivateStore(int placeID);
-        Task<ApiResponse<SuspendAndActivateStoreDto>> SuspendStore(int placeId);
-        Task<ApiResponse<StoreStatusTotalPlaseDto>> GetStatusTotalPlase();
-        Task<ApiResponse<PaginatedResult<StoreResponsDto>>> GetStoreAllAsync(StoreFilterDto filterDto);
+        Task<Result<string>> DeleteStore(int placeID);
+        Task<Result<string>> ChangeStoreStatus(int id, PlaceStatus status);
+        Task<Result<SuspendAndActivateStoreDto>> ActivateStore(int placeID);
+        Task<Result<SuspendAndActivateStoreDto>> SuspendStore(int placeId);
+        Task<Result<StoreStatusTotalPlaseDto>> GetStatusTotalPlase();
+        Task<Result<PaginatedResult<StoreResponsDto>>> GetStoreAllAsync(StoreFilterDto filterDto);
 
 
     }

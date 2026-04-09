@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.CategoryDTOs;
+using Ardalis.Result;
 using Domain_Layer.Entities;
 using System;
 using System.Collections.Generic;
@@ -9,11 +10,11 @@ namespace Application_Layer.Services
 {
     public interface ICategoryService
     {
-        Task<ApiResponse<CategoryListResponse>> GetCategoryAllAsync(string? search);
-        Task<ApiResponse<CategoryResponse>> GetCategory(int id);
-        Task<ApiResponse<string>> DeleteCategory(int id);
-         Task<ApiResponse<UpdateCategoryDto>> UpdateCategory(int id, UpdateCategoryDto dto);
-         Task<ApiResponse<CreateCategoryDto>> CreateCategory(CreateCategoryDto dto);
+        Task<Ardalis.Result.Result<CategoryListResponse>> GetCategoryAllAsync(string? search);
+        Task<Ardalis.Result.Result<CategoryResponse>> GetCategory(int id);
+        Task<Ardalis.Result.Result<string>> DeleteCategory(int id);
+         Task<Ardalis.Result.Result<UpdateCategoryDto>> UpdateCategory(int id, UpdateCategoryDto dto);
+         Task<Ardalis.Result.Result<CreateCategoryDto>> CreateCategory(CreateCategoryDto dto);
 
 
 

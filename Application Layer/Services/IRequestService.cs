@@ -5,9 +5,9 @@ namespace Application_Layer.Services
 {
     public interface IRequestService
     {
-        Task<ApiResponse<PaginatedResult<RequestResponsDto>>> GetRequestOrdersAsync(RequestFilterDto filterDto);
-        Task<ApiResponse<RequestAcceptOrderDto>> AcceptOrderAsync(int orderId);
-        Task<ApiResponse<RequestRejectOrderDto>> RejectOrderAsync(int orderId, string Reason);
+        Task<Ardalis.Result.Result<PaginatedResult<RequestResponsDto>>> GetRequestOrdersAsync(RequestFilterDto filterDto);
+        Task<Ardalis.Result.Result<RequestAcceptOrderDto>> AcceptOrderAsync(int orderId);
+        Task<Ardalis.Result.Result<RequestRejectOrderDto>> RejectOrderAsync(int orderId, string Reason);
 
 
     }

@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardController;
+using Ardalis.Result;
 using Domain_Layer.Enums;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
@@ -17,7 +18,7 @@ namespace Application_Layer.Services.Impl
         }
 
 
-        public async Task<ApiResponse<StatesDto>> OverviewStates()
+        public async Task<Ardalis.Result.Result<StatesDto>> OverviewStates()
         {
             var NewOrders = await _context.Requests.Where(x => x.State == RequestStates.Pending).CountAsync();
             var TotalPlases = await _context.Places.CountAsync();
@@ -31,18 +32,18 @@ namespace Application_Layer.Services.Impl
             };
             if (States != null)
             {
-                return ApiResponse<StatesDto>.Success(States, "تم جلب الإحصائيات بنجاح");
+                return Ardalis.Result.Result<StatesDto>.Success(States, "تم جلب الإحصائيات بنجاح");
 
             }
             else
             {
-                return ApiResponse<StatesDto>.Error(System.Net.HttpStatusCode.NotFound, "لا يوجد بيانات");
+                return Ardalis.Result.Result<StatesDto>.NotFound("لا يوجد بيانات");
 
             }
 
         }
 
-        public async Task<ApiResponse<RequestListResponse>> LastOrder()
+        public async Task<Ardalis.Result.Result<RequestListResponse>> LastOrder()
         {
             var LastOrder = await _context.Requests.Include(x => x.Place).ThenInclude(x => x.Images).OrderBy(x => x.CreatedAt).Select(x => new LastOrderDto
             {
@@ -55,7 +56,7 @@ namespace Application_Layer.Services.Impl
             var CountForRequst = LastOrder.Count();
             if (LastOrder != null)
             {
-                return ApiResponse<RequestListResponse>.Success(new RequestListResponse
+                return Ardalis.Result.Result<RequestListResponse>.Success(new RequestListResponse
                 {
                     LastOrders = LastOrder,
                     totalcount = CountForRequst
@@ -63,7 +64,7 @@ namespace Application_Layer.Services.Impl
             }
             else
             {
-                return ApiResponse<RequestListResponse>.Error(System.Net.HttpStatusCode.NotFound, "لا يوجد بيانات");
+                return Ardalis.Result.Result<RequestListResponse>.NotFound( "لا يوجد بيانات");
             }
         }
 

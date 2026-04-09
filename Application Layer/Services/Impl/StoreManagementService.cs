@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.StoreDTOs;
+using Ardalis.Result;
 using Domain_Layer.Enums;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
@@ -22,7 +23,7 @@ namespace Application_Layer.Services.Impl
 
 
 
-        public async Task<ApiResponse<PaginatedResult<StoreResponsDto>>> GetStoreAllAsync(StoreFilterDto filterDto)
+        public async Task<Result<PaginatedResult<StoreResponsDto>>> GetStoreAllAsync(StoreFilterDto filterDto)
         {
             var query = _context.Places
                 .AsNoTracking();
@@ -69,12 +70,12 @@ namespace Application_Layer.Services.Impl
             var pagination = PaginatedResult<StoreResponsDto>
                 .Sucess(stores, totalCount, page, pageSize);
 
-            return ApiResponse<PaginatedResult<StoreResponsDto>>
+            return Result<PaginatedResult<StoreResponsDto>>
                 .Success(pagination, "تم جلب بيانات المحلات");
         }
 
 
-        public async Task<ApiResponse<StoreStatusTotalPlaseDto>> GetStatusTotalPlase()
+        public async Task<Result<StoreStatusTotalPlaseDto>> GetStatusTotalPlase()
         {
             var result = await _context.Places
      .AsNoTracking()
@@ -87,23 +88,23 @@ namespace Application_Layer.Services.Impl
          Suspended = g.Count(x => x.State == PlaceStatus.Suspended)
      })
      .FirstAsync();
-            return ApiResponse<StoreStatusTotalPlaseDto>.Success(result, "تم جلب إجمالي عدد المحلات");
+            return Result<StoreStatusTotalPlaseDto>.Success(result, "تم جلب إجمالي عدد المحلات");
 
 
         }
 
 
-        public async Task<ApiResponse<SuspendAndActivateStoreDto>> SuspendStore(int placeId)
+        public async Task<Result<SuspendAndActivateStoreDto>> SuspendStore(int placeId)
         {
             var place = await _context.Places.FirstOrDefaultAsync(p => p.PlaceId == placeId);
 
             if (place == null)
             {
-                return ApiResponse<SuspendAndActivateStoreDto>.Error(HttpStatusCode.NotFound, "المحل غير موجود");
+                return Result<SuspendAndActivateStoreDto>.NotFound("المحل غير موجود");
             }
             if (place.State == PlaceStatus.Suspended)
             {
-                return ApiResponse<SuspendAndActivateStoreDto>.Error(HttpStatusCode.BadRequest, "هذا المحل معلق بالفعل");
+                return Result<SuspendAndActivateStoreDto>.Conflict( "هذا المحل معلق بالفعل");
             }
 
             place.State = PlaceStatus.Suspended;
@@ -111,28 +112,28 @@ namespace Application_Layer.Services.Impl
             {
                 await _context.SaveChangesAsync();
 
-                return ApiResponse<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
+                return Result<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
                 {
                     PlaceID = place.PlaceId
                 }, "تم تعليق المحل بنجاح");
             }
             catch (Exception ex)
             {
-                return ApiResponse<SuspendAndActivateStoreDto>.Error(HttpStatusCode.InternalServerError, "حدث خطأ أثناء تحديث حالة المحل");
+                return Result<SuspendAndActivateStoreDto>.Error("حدث خطأ أثناء تحديث حالة المحل");
             }
         }
 
-        public async Task<ApiResponse<SuspendAndActivateStoreDto>> ActivateStore(int placeID)
+        public async Task<Result<SuspendAndActivateStoreDto>> ActivateStore(int placeID)
         {
             var place = await _context.Places.FirstOrDefaultAsync(p => p.PlaceId == placeID);
             if (place == null)
             {
-                return ApiResponse<SuspendAndActivateStoreDto>.Error(HttpStatusCode.NotFound, "المحل غير موجود");
+                return Result<SuspendAndActivateStoreDto>.NotFound( "المحل غير موجود");
             }
 
             if (place.State == PlaceStatus.Active)
             {
-                return ApiResponse<SuspendAndActivateStoreDto>.Error(HttpStatusCode.BadRequest, "المحل نشط بالفعل");
+                return Result<SuspendAndActivateStoreDto>.NotFound("المحل نشط بالفعل");
             }
 
             place.State = PlaceStatus.Active;
@@ -141,52 +142,52 @@ namespace Application_Layer.Services.Impl
             {
                 await _context.SaveChangesAsync();
 
-                return ApiResponse<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
+                return Result<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
                 {
                     PlaceID = place.PlaceId
                 }, "تم تنشيط المحل بنجاح");
             }
             catch (Exception)
             {
-                return ApiResponse<SuspendAndActivateStoreDto>.Error(HttpStatusCode.InternalServerError, "حدث خطأ أثناء محاولة التنشيط");
+                return Result<SuspendAndActivateStoreDto>.Error( "حدث خطأ أثناء محاولة التنشيط");
             }
         }
 
 
-        public async Task<ApiResponse<string>> ChangeStoreStatus(int id, PlaceStatus status)
+        public async Task<Result<string>> ChangeStoreStatus(int id, PlaceStatus status)
         {
             var place = await _context.Places.FindAsync(id);
 
             if (place == null)
-                return ApiResponse<string>.Error(HttpStatusCode.NotFound, "المحل غير موجود");
+                return Result<string>.NotFound("المحل غير موجود");
 
             if (place.State == status)
-                return ApiResponse<string>.Error(HttpStatusCode.BadRequest, "الحالة نفسها بالفعل");
+                return Result<string>.Conflict("الحالة نفسها بالفعل");
 
             place.State = status;
             await _context.SaveChangesAsync();
 
-            return ApiResponse<string>.Success("تم تحديث الحالة");
+            return Result<string>.Success("تم تحديث الحالة");
         }
 
-        public async Task<ApiResponse<string>> DeleteStore(int placeID)
+        public async Task<Result<string>> DeleteStore(int placeID)
         {
             var place = await _context.Places.FindAsync(placeID);
 
             if (place == null)
             {
-                return ApiResponse<string>.Error(HttpStatusCode.NotFound, "المحل غير موجود بالفعل");
+                return Result<string>.NotFound( "المحل غير موجود بالفعل");
             }
             try
             {
                 _context.Places.Remove(place);
                 await _context.SaveChangesAsync();
 
-                return ApiResponse<string>.Success("تم حذف المحل بنجاح");
+                return Result<string>.Success("تم حذف المحل بنجاح");
             }
             catch (Exception)
             {
-                return ApiResponse<string>.Error(HttpStatusCode.InternalServerError, "فشل حذف المحل بسبب قيود في قاعدة البيانات");
+                return Result<string>.Error("فشل حذف المحل بسبب قيود في قاعدة البيانات");
             }
         }
 

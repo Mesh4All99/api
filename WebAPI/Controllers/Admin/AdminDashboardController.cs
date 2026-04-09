@@ -1,5 +1,8 @@
 ﻿using Application_Layer.Helper;
+using Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardController;
 using Application_Layer.Services;
+using Ardalis.Result;
+using Ardalis.Result.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +12,7 @@ namespace WebAPI.Controllers.Admin
 {
     [Authorize(Roles = "Admin")]
 
-    public class AdminDashboardController : AppControllerBase
+    public class AdminDashboardController : ControllerBase
     {
 
         private readonly ILogger<AdminDashboardController> _logger;
@@ -21,19 +24,19 @@ namespace WebAPI.Controllers.Admin
         }
 
         [Authorize(Roles = "Admin")]
-
+        [TranslateResultToActionResult]
         [HttpGet(Routing.AdminDashboard.GetOrdersStatus)]
-        public async Task<IActionResult> GetOverview()
+        public async Task<Result<StatesDto>> GetOverview()
         {
-            return Response(await _adminDashboardService.OverviewStates());
+            return await _adminDashboardService.OverviewStates();
         }
 
         [Authorize(Roles = "Admin")]
-
+        [TranslateResultToActionResult]
         [HttpGet(Routing.AdminDashboard.GetLatestOrders)]
-        public async Task<IActionResult> GetLastOrder()
+        public async Task<Result<RequestListResponse>> GetLastOrder()
         {
-            return Response(await _adminDashboardService.LastOrder());
+            return await _adminDashboardService.LastOrder();
         }
 
 

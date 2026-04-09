@@ -1,6 +1,8 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.RequestDTOs;
 using Application_Layer.Services;
+using Ardalis.Result;
+using Ardalis.Result.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +11,7 @@ using WebAPI.Controllers.Common;
 namespace WebAPI.Controllers.Admin
 {
 
-    public class RequestPlaceController : AppControllerBase
+    public class RequestPlaceController : ControllerBase
     {
 
 
@@ -20,31 +22,34 @@ namespace WebAPI.Controllers.Admin
         }
 
         [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpGet(Routing.Requests.GetAll)]
-        public async Task<IActionResult> GetAllRequestAsync([FromQuery] RequestFilterDto filterDto)
+        public async Task<Result<PaginatedResult<RequestResponsDto>>> GetAllRequestAsync([FromQuery] RequestFilterDto filterDto)
         {
-            var result = await _requestService.GetRequestOrdersAsync(filterDto);
-            return Response(result);
+            return await _requestService.GetRequestOrdersAsync(filterDto);
+
         }
 
         [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPut(Routing.Requests.Accept)]
-        public async Task<IActionResult> AcceptAsync(int orderId)
+        public async Task<Result<RequestAcceptOrderDto>> AcceptAsync(int orderId)
         {
-            var result = await _requestService.AcceptOrderAsync(orderId);
-            return Response(result);
+            return await _requestService.AcceptOrderAsync(orderId);
+
         }
 
 
         [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPut(Routing.Requests.Reject)]
-        public async Task<IActionResult> RejectAsync(int orderId,string Reason)
+        public async Task<Result<RequestRejectOrderDto>> RejectAsync(int orderId,string Reason)
         {
-            var result = await _requestService.RejectOrderAsync(orderId, Reason);
-            return Response(result);
+            return await _requestService.RejectOrderAsync(orderId, Reason);
+
         }
 
 

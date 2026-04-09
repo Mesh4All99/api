@@ -1,6 +1,8 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard;
 using Application_Layer.Services;
+using Ardalis.Result;
+using Ardalis.Result.AspNetCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +11,7 @@ using WebAPI.Controllers.Common;
 namespace WebAPI.Controllers.Owner
 {
     
-    public class PlaceManagementController : AppControllerBase
+    public class PlaceManagementController : ControllerBase
     {
 
 
@@ -21,39 +23,41 @@ namespace WebAPI.Controllers.Owner
         }
 
         [Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.GetAll)]
-        public async Task<IActionResult> GetAllPlaces([FromQuery] OwnerDashbordFilter filter)
+        public async Task<Result<PaginatedResult<ResponsePlaseOwnerDto>>> GetAllPlaces([FromQuery] OwnerDashbordFilter filter)
         {
-            var result = await _ownerDashboardService.GetPlaseAllAsync(filter);
-            return Response(result);
+            return await _ownerDashboardService.GetPlaseAllAsync(filter);
+
         }
 
 
         [Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.Details)]
-        public async Task<IActionResult> DetailsPlaces(int id)
+        public async Task<Result<DetailsPlaceOwnerDto>> DetailsPlaces(int id)
         {
-            var result = await _ownerDashboardService.DetailsPlaceAsync(id);
-            return Response(result);
+            return await _ownerDashboardService.DetailsPlaceAsync(id);
         }
 
         [Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
 
         [HttpPost(Routing.OwnerPlaces.Create)]
-        public async Task<IActionResult> CreatePlace([FromForm] CreatePlaceOwnerDto dto)
+        public async Task<Result<CreatePlaceOwnerDto>> CreatePlace([FromForm] CreatePlaceOwnerDto dto)
         {
-            var result = await _ownerDashboardService.CreatePlaceAsync(dto);
-            return Response(result);
+            return await _ownerDashboardService.CreatePlaceAsync(dto);
         }
         [Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
 
         [HttpPut(Routing.OwnerPlaces.Update)]
-        public async Task<IActionResult> UpdatePlace(int id, [FromBody] UpdatePlaceOwnerDto dto)
+        public async Task<Result<UpdatePlaceOwnerDto>> UpdatePlace(int id, [FromBody] UpdatePlaceOwnerDto dto)
         {
-            var result = await _ownerDashboardService.UpdatePlaceAsync(id, dto);
-            return Response(result);
+            return await _ownerDashboardService.UpdatePlaceAsync(id, dto);
+
         }
 
 
@@ -65,12 +69,13 @@ namespace WebAPI.Controllers.Owner
         //}
 
         [Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
 
         [HttpDelete(Routing.OwnerPlaces.Delete)]
-        public async Task<IActionResult> DeletePlace(int id)
+        public async Task<Result<string>> DeletePlace(int id)
         {
-            var result = await _ownerDashboardService.DeletePlaceAsync(id);
-            return Response(result);
+            return await _ownerDashboardService.DeletePlaceAsync(id);
+
         }
 
 

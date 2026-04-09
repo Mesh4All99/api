@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.RequestDTOs;
+using Ardalis.Result;
 using Domain_Layer.Enums;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
@@ -18,7 +19,7 @@ namespace Application_Layer.Services.Impl
 
 
 
-        public async Task<ApiResponse<PaginatedResult<RequestResponsDto>>> GetRequestOrdersAsync(RequestFilterDto filterDto)
+        public async Task<Ardalis.Result.Result<PaginatedResult<RequestResponsDto>>> GetRequestOrdersAsync(RequestFilterDto filterDto)
         {
 
             var query = _context.Requests.Include(x=>x.Place).AsNoTracking();
@@ -46,33 +47,33 @@ namespace Application_Layer.Services.Impl
 
             var paginated = PaginatedResult<RequestResponsDto>.Sucess(data, totalCount, filterDto.Page, filterDto.PageSize);
 
-            return ApiResponse<PaginatedResult<RequestResponsDto>>.Success(paginated);
+            return Ardalis.Result.Result<PaginatedResult<RequestResponsDto>>.Success(paginated);
 
         }
 
-        public async Task<ApiResponse<RequestAcceptOrderDto>> AcceptOrderAsync(int orderId)
+        public async Task<Ardalis.Result.Result<RequestAcceptOrderDto>> AcceptOrderAsync(int orderId)
         {
             var Find = await _context.Requests.FindAsync(orderId);
             if (Find != null)
             {
                 if (Find.State == RequestStates.Accepted || Find.State == RequestStates.Rejected)
-                    return ApiResponse<RequestAcceptOrderDto>.Error(HttpStatusCode.BadRequest, "Order already processed");
+                    return Ardalis.Result.Result<RequestAcceptOrderDto>.Conflict( "Order already processed");
 
                 Find.State = RequestStates.Accepted;
 
                 await _context.SaveChangesAsync();
-                return ApiResponse<RequestAcceptOrderDto>.Success(new RequestAcceptOrderDto
+                return Ardalis.Result.Result<RequestAcceptOrderDto>.Success(new RequestAcceptOrderDto
                 {
                     OrderId = Find.RequestId
 
                 }, "Order accepted successfully");
             }
-            return ApiResponse<RequestAcceptOrderDto>.Error(System.Net.HttpStatusCode.NotFound, "Order not found");
+            return Ardalis.Result.Result<RequestAcceptOrderDto>.NotFound( "Order not found");
 
 
         }
 
-        public async Task<ApiResponse<RequestRejectOrderDto>> RejectOrderAsync(int orderId, string Reason)
+        public async Task<Ardalis.Result.Result<RequestRejectOrderDto>> RejectOrderAsync(int orderId, string Reason)
         {
             var Find = await _context.Requests.FindAsync(orderId);
             if (Find != null)
@@ -80,7 +81,7 @@ namespace Application_Layer.Services.Impl
                 Find.State = RequestStates.Rejected;
                 Find.RejectionReason = Reason;
                 await _context.SaveChangesAsync();
-                return ApiResponse<RequestRejectOrderDto>.Success(new RequestRejectOrderDto
+                return Ardalis.Result.Result<RequestRejectOrderDto>.Success(new RequestRejectOrderDto
                 {
                     OrderId = Find.RequestId,
                     Reason = Find.RejectionReason
@@ -88,7 +89,7 @@ namespace Application_Layer.Services.Impl
                 }, "Order Reject successfully");
             }
 
-            return ApiResponse<RequestRejectOrderDto>.Error(System.Net.HttpStatusCode.NotFound, "Order not found");
+            return Ardalis.Result.Result<RequestRejectOrderDto>.NotFound("Order not found");
 
 
         }
@@ -98,7 +99,7 @@ namespace Application_Layer.Services.Impl
 
 
 
-        //public async Task<ApiResponse<RequestDetailsDto>> RequestDetails(int RequestID)
+        //public async Task<Result<RequestDetailsDto>> RequestDetails(int RequestID)
         //{
         //    var FindToRequest=await _context.Requests.FindAsync(RequestID);
         //    if (FindToRequest != null)

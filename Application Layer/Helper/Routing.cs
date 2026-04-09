@@ -60,6 +60,16 @@
             public const string ChangeStatus = Prefix + "/{id:int}/status";
         }
 
+
+        public static class Users
+        {
+            public const string Prefix = BaseAdmin + "users";
+
+            public const string GetAll = Prefix;
+            public const string Suspend = Prefix + "/{id:int}/suspend";
+            public const string Activate = Prefix + "/{id:int}/activate";
+            public const string ChangeStatus = Prefix + "/{id:int}/status";
+        }
         public static class OwnerDashboard
         {
             public const string Prefix = BaseOwner + "dashboard";
@@ -79,15 +89,7 @@
             public const string Delete = Prefix + "/{id:int}";
         }
 
-        public static class Users
-        {
-            public const string Prefix = BaseAdmin + "users";
-
-            public const string GetAll = Prefix;
-            public const string Suspend = Prefix + "/{id:int}/suspend";
-            public const string Activate = Prefix + "/{id:int}/activate";
-            public const string ChangeStatus = Prefix + "/{id:int}/status";
-        }
+     
 
         public static class Authentication
         {
