@@ -1,6 +1,8 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.CategoryController;
 using Application_Layer.Models.ReciveDTOs.CategoryDTOs;
+using Application_Layer.Models.ReciveDTOs.StoreDTOs;
+using Ardalis.Result;
 using Domain_Layer.Entities;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
@@ -25,11 +27,10 @@ namespace Application_Layer.Services.Impl
             return query.Where(x => EF.Functions.Like(x.CategoryName, $"%{search}%"));
 
         }
-        // if (_context.Categories.Any(x => x.CategoryName == newName))
-        // return Result<string>.Conflict("This category is already exists.");
-        
 
-        public async Task<ApiResponse<CategoryListResponse>> GetCategoryAllAsync(string? search)
+       
+
+        public async Task<Ardalis.Result.Result<CategoryListResponse>> GetCategoryAllAsync(string? search)
         {
 
 
@@ -43,8 +44,8 @@ namespace Application_Layer.Services.Impl
 
             if (totalCount == 0)
             {
-                return ApiResponse<CategoryListResponse>.Error(
-                    System.Net.HttpStatusCode.NotFound,
+                return Ardalis.Result.Result<CategoryListResponse>.NotFound(
+                    
                     "لم يتم العثور على بيانات");
             }
 
@@ -63,28 +64,35 @@ namespace Application_Layer.Services.Impl
 
             if (categories != null)
             {
-                return ApiResponse<CategoryListResponse>.Success(new CategoryListResponse
+                return Ardalis.Result.Result<CategoryListResponse>.Success(new CategoryListResponse
                 {
                     categories = categories,
                     totalCount = categories.Count()
                 }, "تم جلب بيانات");
             }
-            return ApiResponse<CategoryListResponse>.Error(System.Net.HttpStatusCode.BadRequest, "فشل العملية ");
+            return Ardalis.Result.Result<CategoryListResponse>.Error( "فشل العملية ");
 
 
 
         }
 
-        public async Task<ApiResponse<CreateCategoryDto>> CreateCategory(CreateCategoryDto dto)
+
+
+
+
+
+
+
+        public async Task<Ardalis.Result.Result<CreateCategoryDto>> CreateCategory(CreateCategoryDto dto)
         {
             if (dto == null)
-                return ApiResponse<CreateCategoryDto>.Error(System.Net.HttpStatusCode.BadRequest, "فشل العملية");
+                return Ardalis.Result.Result<CreateCategoryDto>.Error( "فشل العملية");
 
             var entity = CreateCategoryDto.ToEntity(dto);
 
             if (_context.Categories.Any(x=>x.CategoryName==dto.CategoryName))
             {
-                return ApiResponse<CreateCategoryDto>.Error(System.Net.HttpStatusCode.BadRequest, " موجود الفئة بالفعل");
+                return Ardalis.Result.Result<CreateCategoryDto>.Error( " موجود الفئة بالفعل");
 
             }
 
@@ -108,43 +116,43 @@ namespace Application_Layer.Services.Impl
             await _context.Categories.AddAsync(entity);
             await _context.SaveChangesAsync();
 
-            return ApiResponse<CreateCategoryDto>.Success(dto, "تمت الإضافة بنجاح");
+            return Ardalis.Result.Result<CreateCategoryDto>.Success(dto, "تمت الإضافة بنجاح");
         }
 
 
-        public async Task<ApiResponse<UpdateCategoryDto>> UpdateCategory(int id, UpdateCategoryDto dto)
+        public async Task<Ardalis.Result.Result<UpdateCategoryDto>> UpdateCategory(int id, UpdateCategoryDto dto)
         {
             var category = await _context.Categories.FindAsync(id);
             if (category != null)
             {
                 UpdateCategoryDto.UpdateEntity(category, dto);
                 await _context.SaveChangesAsync();
-                return ApiResponse<UpdateCategoryDto>.Success(dto, "تم التعديل بنجاح");
+                return Ardalis.Result.Result<UpdateCategoryDto>.Success(dto, "تم التعديل بنجاح");
             }
             else
             {
-                return ApiResponse<UpdateCategoryDto>.Error(System.Net.HttpStatusCode.NotFound, "لم يتم العثور على بيانات");
+                return Ardalis.Result.Result<UpdateCategoryDto>.NotFound( "لم يتم العثور على بيانات");
             }
         }
 
 
-        public async Task<ApiResponse<string>> DeleteCategory(int id)
+        public async Task<Ardalis.Result.Result<string>> DeleteCategory(int id)
         {
             var category = await _context.Categories.FindAsync(id);
             if (category != null)
             {
                 _context.Categories.Remove(category);
                 await _context.SaveChangesAsync();
-                return ApiResponse<string>.Success("�� ����� �����", "�� ����� �����");
+                return Ardalis.Result.Result<string>.Success("تم حذف بنجاح");
             }
             else
             {
-                return ApiResponse<string>.Error(System.Net.HttpStatusCode.NotFound, "�� ��� ������ ��� ������");
+                return Ardalis.Result.Result<string>.NotFound( "لم يتم عثور عليه لي حذفه");
             }
 
         }
 
-        public async Task<ApiResponse<CategoryResponse>> GetCategory(int id)
+        public async Task<Ardalis.Result.Result<CategoryResponse>> GetCategory(int id)
         {
             var category = await _context.Categories
                 .Include(c => c.SubCategories)
@@ -152,8 +160,8 @@ namespace Application_Layer.Services.Impl
 
             if (category == null)
             {
-                return ApiResponse<CategoryResponse>
-                    .Error(HttpStatusCode.NotFound, "لم يتم العثور على الفئة");
+                return Ardalis.Result.Result<CategoryResponse>
+                    .NotFound( "لم يتم العثور على الفئة");
             }
 
             var response = new CategoryResponse
@@ -169,7 +177,7 @@ namespace Application_Layer.Services.Impl
                 }).ToList()
             };
 
-            return ApiResponse<CategoryResponse>
+            return Ardalis.Result.Result<CategoryResponse>
                 .Success(response, "تم العثور على الفئة");
         }
     }

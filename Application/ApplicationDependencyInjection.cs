@@ -33,14 +33,22 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IUrlProvider, UrlProvider>();
         services.AddScoped<IEmailSender, EmailSender>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-        // singleton lifetime
+        
         services.AddSingleton<IEmailQueue, EmailQueue>();
         
-        // transient lifetime
-        
-        // background services
+      
         services.AddHostedService<EmailBackgroundWorker>();
         services.AddHostedService<UserCleanupService>();
+        services.AddScoped<IStoreManagementService, StoreManagementService>();
+        services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
+        services.AddScoped<IRequestService, RequestService>();
+        services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+
+
+
+
+
     }
 
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)

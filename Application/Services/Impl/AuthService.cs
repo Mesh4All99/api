@@ -68,7 +68,7 @@ public class AuthService : IAuthService
         return Result.Success();
     }
 
-    public async Task<Result<TokenDto>> LoginAsync(LoginDto model)
+    public async Task<Ardalis.Result.Result<TokenDto>> LoginAsync(LoginDto model)
     {
         var user = await _userManager.Users
             .Include(r => r.Role)
@@ -114,7 +114,7 @@ public class AuthService : IAuthService
         });
     }
 
-    public async Task<Result<TokenDto>> RefreshToken(string refreshToken)
+    public async Task<Ardalis.Result.Result<TokenDto>> RefreshToken(string refreshToken)
     {
         var storedToken = await _context.RefreshTokens
             .Include(r => r.User)
@@ -132,7 +132,7 @@ public class AuthService : IAuthService
         storedToken.ExpiresOnUtc = refreshExpire;
 
         await _context.SaveChangesAsync();
-        return Result<TokenDto>.Success(new TokenDto
+        return Ardalis.Result.Result<TokenDto>.Success(new TokenDto
         {
             RoleName = storedToken.User.Role.Name!,
             AccessToken = token.AccessToken,
@@ -182,13 +182,13 @@ public class AuthService : IAuthService
         return Result.Success();
     }
 
-    public async Task<Result<bool>> IsEmailVerified(string email)
+    public async Task<Ardalis.Result.Result<bool>> IsEmailVerified(string email)
     {
         var user = await _userManager.FindByEmailAsync(email);
         if(user == null) return Result.NotFound("The user account associated with this email was not found.");
         
         var result = await _userManager.IsEmailConfirmedAsync(user);
-        return Result<bool>.Success(result);
+        return Ardalis.Result.Result<bool>.Success(result);
     }
     public async Task<Result> EmailConfirm(string email, string token)
     {

@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.UserManagementController.UserManagementDto;
+using Ardalis.Result;
 using Domain_Layer.Enums;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
@@ -20,7 +21,7 @@ namespace Application_Layer.Services.Impl
         }
 
 
-        public async Task<ApiResponse<PaginatedResult<UserManegeResponse>>> GetAllAsync(UserFilterDto filterDto)
+        public async Task<Result<PaginatedResult<UserManegeResponse>>> GetAllAsync(UserFilterDto filterDto)
         {
             var Quere = _context.Users.AsNoTracking();
 
@@ -56,21 +57,21 @@ namespace Application_Layer.Services.Impl
 
             var pagination = PaginatedResult<UserManegeResponse>.Sucess(users, RatingCount, page, pageSize);
 
-            return ApiResponse<PaginatedResult<UserManegeResponse>>.Success(pagination, "تم جلب بيانات");
+            return Result<PaginatedResult<UserManegeResponse>>.Success(pagination, "تم جلب بيانات");
 
 
         }
-        public async Task<ApiResponse<SuspendAndActivateUserDto>> SuspendUserAsync(string UserID)
+        public async Task<Result<SuspendAndActivateUserDto>> SuspendUserAsync(string UserID)
         {
             var User = await _context.Users.FirstOrDefaultAsync(p => p.Id == UserID);
 
             if (User == null)
             {
-                return ApiResponse<SuspendAndActivateUserDto>.Error(HttpStatusCode.NotFound, "المستخدم غير موجود");
+                return Result<SuspendAndActivateUserDto>.NotFound( "المستخدم غير موجود");
             }
             if (User.Status == UserStatus.Suspended)
             {
-                return ApiResponse<SuspendAndActivateUserDto>.Error(HttpStatusCode.BadRequest, "هذا المستخدم معلق بالفعل");
+                return Result<SuspendAndActivateUserDto>.Conflict( "هذا المستخدم معلق بالفعل");
             }
 
             User.Status = UserStatus.Suspended;
@@ -78,27 +79,27 @@ namespace Application_Layer.Services.Impl
             {
                 await _context.SaveChangesAsync();
 
-                return ApiResponse<SuspendAndActivateUserDto>.Success(new SuspendAndActivateUserDto
+                return Result<SuspendAndActivateUserDto>.Success(new SuspendAndActivateUserDto
                 {
                     UserID = User.Id
                 }, "تم تعليق المحل بنجاح");
             }
             catch (Exception ex)
             {
-                return ApiResponse<SuspendAndActivateUserDto>.Error(HttpStatusCode.InternalServerError, "حدث خطأ أثناء تحديث حالة المستخدم");
+                return Result<SuspendAndActivateUserDto>.Error( "حدث خطأ أثناء تحديث حالة المستخدم");
             }
         }
-        public async Task<ApiResponse<SuspendAndActivateUserDto>> ActivateUserAsync(string UserId)
+        public async Task<Result<SuspendAndActivateUserDto>> ActivateUserAsync(string UserId)
         {
             var Users = await _context.Users.FirstOrDefaultAsync(p => p.Id == UserId);
             if (Users == null)
             {
-                return ApiResponse<SuspendAndActivateUserDto>.Error(HttpStatusCode.NotFound, "المحل غير موجود");
+                return Result<SuspendAndActivateUserDto>.NotFound("المحل غير موجود");
             }
 
             if (Users.Status == UserStatus.Active)
             {
-                return ApiResponse<SuspendAndActivateUserDto>.Error(HttpStatusCode.BadRequest, "المحل نشط بالفعل");
+                return Result<SuspendAndActivateUserDto>.Conflict( "المحل نشط بالفعل");
             }
 
             Users.Status = UserStatus.Active;
@@ -107,26 +108,26 @@ namespace Application_Layer.Services.Impl
             {
                 await _context.SaveChangesAsync();
 
-                return ApiResponse<SuspendAndActivateUserDto>.Success(new SuspendAndActivateUserDto
+                return Result<SuspendAndActivateUserDto>.Success(new SuspendAndActivateUserDto
                 {
                     UserID = Users.Id
                 }, "تم تنشيط المحل بنجاح");
             }
             catch (Exception)
             {
-                return ApiResponse<SuspendAndActivateUserDto>.Error(HttpStatusCode.InternalServerError, "حدث خطأ أثناء محاولة التنشيط");
+                return Result<SuspendAndActivateUserDto>.Error("حدث خطأ أثناء محاولة التنشيط");
             }
         }
-        public async Task<ApiResponse<string>> ChangeUserStatusAsync(int userId, UserStatus newStatus)
+        public async Task<Result<string>> ChangeUserStatusAsync(int userId, UserStatus newStatus)
         {
             var user = await _context.Users.FindAsync(userId);
             if (user == null)
             {
-                return ApiResponse<string>.Error(System.Net.HttpStatusCode.BadRequest, "المستخدم غير موجود");
+                return Result<string>.NotFound( "المستخدم غير موجود");
             }
             user.Status = newStatus;
             await _context.SaveChangesAsync();
-            return ApiResponse<string>.Success("تم تغيير حالة المستخدم بنجاح");
+            return Result<string>.Success("تم تغيير حالة المستخدم بنجاح");
 
         }
     }

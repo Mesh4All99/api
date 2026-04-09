@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.UserManagementController.UserManagementDto;
+using Ardalis.Result;
 using Domain_Layer.Enums;
 using System;
 using System.Collections.Generic;
@@ -9,10 +10,10 @@ namespace Application_Layer.Services
 {
     public interface IUserManagementService
     {
-        Task<ApiResponse<string>> ChangeUserStatusAsync(int userId, UserStatus newStatus);
-        Task<ApiResponse<SuspendAndActivateUserDto>> ActivateUserAsync(string UserId);
-        Task<ApiResponse<SuspendAndActivateUserDto>> SuspendUserAsync(string UserID);
-        Task<ApiResponse<PaginatedResult<UserManegeResponse>>> GetAllAsync(UserFilterDto filterDto);
+        Task<Result<string>> ChangeUserStatusAsync(int userId, UserStatus newStatus);
+        Task<Result<SuspendAndActivateUserDto>> ActivateUserAsync(string UserId);
+        Task<Result<SuspendAndActivateUserDto>> SuspendUserAsync(string UserID);
+        Task<Result<PaginatedResult<UserManegeResponse>>> GetAllAsync(UserFilterDto filterDto);
 
 
 
