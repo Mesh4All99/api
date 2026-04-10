@@ -36,7 +36,7 @@ namespace WebAPI.Controllers.Owner
 
 
 
-        //[Authorize(Roles = "Owner")]
+        [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
         [HttpGet("Directorate")]
         public  Task<Result<List<DirectorateDto>>> DirectorateGetAll()
