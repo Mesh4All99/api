@@ -11,7 +11,8 @@ using WebAPI.Controllers.Common;
 
 namespace WebAPI.Controllers.Admin
 {
- 
+    [ApiController]
+
     public class UserManagementController : ControllerBase
     {
         private readonly IUserManagementService _userService;
@@ -22,7 +23,7 @@ namespace WebAPI.Controllers.Admin
         }
 
 
-        [Authorize(Roles = "Admin")]
+      //  [Authorize(Roles = "Admin")]
 
         [TranslateResultToActionResult]
 
@@ -32,7 +33,7 @@ namespace WebAPI.Controllers.Admin
             return await _userService.GetAllAsync(filterDto);
 
         }
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Users.Suspend)]
@@ -41,7 +42,7 @@ namespace WebAPI.Controllers.Admin
             return await _userService.SuspendUserAsync(userId);
 
         }
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Users.Activate)]
@@ -50,7 +51,7 @@ namespace WebAPI.Controllers.Admin
             return await _userService.ActivateUserAsync(userId);
 
         }
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPut(Routing.Users.ChangeStatus)]

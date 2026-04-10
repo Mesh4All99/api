@@ -10,7 +10,8 @@ using WebAPI.Controllers.Common;
 
 namespace WebAPI.Controllers.Owner
 {
-  
+    [ApiController]
+
     public class OwnerDashboardController : ControllerBase
     {
 
@@ -21,16 +22,15 @@ namespace WebAPI.Controllers.Owner
         {
             _ownerDashboardService = ownerDashboardService;
         }
-        [Authorize(Roles = "Owner")]
+       // [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
-
         [HttpGet(Routing.OwnerDashboard.Statistics)]
         public async Task<Result<StatesOwnerDto>> GetStatistics()
         {
             return await _ownerDashboardService.StatusPlace();
 
         }
-        [Authorize(Roles = "Owner")]
+       // [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.GetAll)]

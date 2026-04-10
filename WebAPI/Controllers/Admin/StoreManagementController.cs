@@ -11,6 +11,8 @@ using WebAPI.Controllers.Common;
 
 namespace WebAPI.Controllers.Admin
 {
+    [ApiController]
+
     public class StoreManagementController : ControllerBase
     {
         private readonly IStoreManagementService _storeService;
@@ -20,7 +22,7 @@ namespace WebAPI.Controllers.Admin
             _storeService = storeService;
         }
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.Stores.GetAll)]
@@ -29,7 +31,7 @@ namespace WebAPI.Controllers.Admin
             return await _storeService.GetStoreAllAsync(filterDto);
 
         }
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.Stores.Statistics)]
@@ -39,7 +41,7 @@ namespace WebAPI.Controllers.Admin
 
         }
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Stores.Suspend)]
@@ -49,7 +51,7 @@ namespace WebAPI.Controllers.Admin
 
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Stores.Activate)]
@@ -57,7 +59,7 @@ namespace WebAPI.Controllers.Admin
         {
             return await _storeService.ActivateStore(placeId);
         }
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpDelete(Routing.Stores.Delete)]
@@ -66,7 +68,7 @@ namespace WebAPI.Controllers.Admin
             return await _storeService.DeleteStore(placeId);
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPut(Routing.Stores.ChangeStatus)]

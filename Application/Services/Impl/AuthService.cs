@@ -23,7 +23,7 @@ public class AuthService : IAuthService
     private readonly ICurrentUserService _currentUser;
 
     public AuthService(UserManager<User> userManager, RoleManager<Role> roleManager,
-        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue,IEmailSender emailSender, ICurrentUserService currentUser)
+        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue,IEmailSender emailSender)
     {
         _userManager = userManager;
         _roleManager = roleManager;

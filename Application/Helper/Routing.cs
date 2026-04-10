@@ -102,6 +102,7 @@
             public const string ResetPassword = Prefix + "/reset-password";
             public const string IsEmailVerified = Prefix + "/is-email-verified";
             public const string EmailVerified = Prefix + "/EmailConfirm";
+            public const string EmailVerified = Prefix + "/EmailConfirm";
             public const string ResendEmailConfirmation = Prefix + "/ResendEmailConfirmation";
             public const string Logout = Prefix + "/Logout";
         }

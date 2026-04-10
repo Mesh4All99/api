@@ -11,7 +11,8 @@ using WebAPI.Controllers.Common;
 
 namespace WebAPI.Controllers.Admin
 {
- 
+    [ApiController]
+
     public class CategoryController : ControllerBase
     {
         public readonly ICategoryService _categoryService;
@@ -20,7 +21,7 @@ namespace WebAPI.Controllers.Admin
             _categoryService = categoryService;
         }
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
         [HttpGet(Routing.Categories.GetAll)]
         public async Task<Result<CategoryListResponse>> GetCategories([FromQuery] string? search)
@@ -29,7 +30,7 @@ namespace WebAPI.Controllers.Admin
 
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
         [HttpPost(Routing.Categories.GetById)]
         public async Task<Result<CategoryResponse>> GetCategories( int id )
@@ -37,14 +38,14 @@ namespace WebAPI.Controllers.Admin
             return  await _categoryService.GetCategory(id);
         }
         [TranslateResultToActionResult]
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [HttpPost(Routing.Categories.Create)]
         public async Task<Result<CreateCategoryDto>> Create([FromForm] CreateCategoryDto dto)
         {
             return await _categoryService.CreateCategory(dto);
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [HttpPut(Routing.Categories.Update)]
         [TranslateResultToActionResult]
 
@@ -55,7 +56,7 @@ namespace WebAPI.Controllers.Admin
         }
 
         [TranslateResultToActionResult]
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [HttpDelete(Routing.Categories.Delete)]
         public async Task<Result<string>> Delete(int id)
         {
