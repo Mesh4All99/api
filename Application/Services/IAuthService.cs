@@ -14,4 +14,12 @@ public interface IAuthService
     public Task<Result<bool>> IsEmailVerified(string email);
     public Task<Result> EmailConfirm(string email, string token);
     public Task<Result> ResendEmailConfirmation(string email);
+    Task<Result<TokenDto>> LoginAsync(LoginDto model);
+    Task<Result<TokenDto>> RefreshToken(string refreshToken);
+    Task<Result> ForgetPasswordAsync(ForgetPasswordDto model);
+    Task<Result> ResetPasswordAsync(PasswordResetDto model);
+    Task<Result<bool>> IsEmailVerified(string email);
+    Task<Result> EmailConfirm(string email, string token);
+    Task<Result> ResendEmailConfirmation(string email);
+    Task<Result> Logout();
 }

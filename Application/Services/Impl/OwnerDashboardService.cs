@@ -246,7 +246,7 @@ namespace Application_Layer.Services.Impl
                     _context.Registerations.Add(commercial);
                     await _context.SaveChangesAsync();
                 }
-
+                
 
                 var district = await _context.Districts
                     .Include(x => x.Directorate)
