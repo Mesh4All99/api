@@ -10,6 +10,7 @@ using WebAPI.Controllers.Common;
 
 namespace WebAPI.Controllers.Admin
 {
+    [ApiController]
 
     public class RequestPlaceController : ControllerBase
     {
@@ -21,7 +22,7 @@ namespace WebAPI.Controllers.Admin
             _requestService = requestService;
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.Requests.GetAll)]
@@ -31,7 +32,7 @@ namespace WebAPI.Controllers.Admin
 
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPut(Routing.Requests.Accept)]
@@ -42,7 +43,7 @@ namespace WebAPI.Controllers.Admin
         }
 
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPut(Routing.Requests.Reject)]

@@ -1,5 +1,6 @@
 ﻿using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard;
+using Application_Layer.Models.ReciveDTOs.PlaceController;
 using Application_Layer.Services;
 using Ardalis.Result;
 using Ardalis.Result.AspNetCore;
@@ -10,7 +11,8 @@ using WebAPI.Controllers.Common;
 
 namespace WebAPI.Controllers.Owner
 {
-    
+
+    [ApiController]
     public class PlaceManagementController : ControllerBase
     {
 
@@ -22,7 +24,7 @@ namespace WebAPI.Controllers.Owner
             _ownerDashboardService = ownerDashboardService;
         }
 
-        [Authorize(Roles = "Owner")]
+       // [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.GetAll)]
@@ -33,7 +35,17 @@ namespace WebAPI.Controllers.Owner
         }
 
 
-        [Authorize(Roles = "Owner")]
+
+        //[Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
+        [HttpGet("Directorate")]
+        public  Task<Result<List<DirectorateDto>>> DirectorateGetAll()
+        {
+            return _ownerDashboardService.GetDirectorateAllAsync();
+        }
+
+
+       // [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.Details)]
@@ -42,7 +54,7 @@ namespace WebAPI.Controllers.Owner
             return await _ownerDashboardService.DetailsPlaceAsync(id);
         }
 
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpPost(Routing.OwnerPlaces.Create)]
@@ -50,7 +62,7 @@ namespace WebAPI.Controllers.Owner
         {
             return await _ownerDashboardService.CreatePlaceAsync(dto);
         }
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpPut(Routing.OwnerPlaces.Update)]
@@ -68,7 +80,7 @@ namespace WebAPI.Controllers.Owner
         //    return Response(result);
         //}
 
-        [Authorize(Roles = "Owner")]
+      //  [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpDelete(Routing.OwnerPlaces.Delete)]

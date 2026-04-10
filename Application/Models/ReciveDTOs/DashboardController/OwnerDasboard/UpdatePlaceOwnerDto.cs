@@ -14,13 +14,20 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
         public string CompanyName { get; set; } = null!;
 
         // Location
-        public string StreetName { get; set; } = null!;
-        //public City EnCity { get; set; }
-        public string Address { get; set; }
-        public string? NearestLandmark { get; set; }
 
+        public string DirectorateName { get; set; } = null!;
+        //// Location
+        public string NearestLandmark { get; set; } = null!;
+        // خط العرض
         public double Latitude { get; set; }
+        // خط طول
+
         public double Longitude { get; set; }
+
+
+        public int DirectorateId { get; set; }
+        public int DistrictId { get; set; }
+
 
         // Categories
         public int MainCategoryId { get; set; }
@@ -29,9 +36,7 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
         // Details
         public string? Description { get; set; }
 
-        public TimeSpan? OpeningTime { get; set; }
-        public TimeSpan? ClosingTime { get; set; }
-
+       
         public List<DayOfWeek>? WorkingDays { get; set; }
 
         // Contact

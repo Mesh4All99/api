@@ -23,7 +23,7 @@ namespace WebAPI.Controllers.Admin
             _adminDashboardService = adminDashboardService;
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
         [HttpGet(Routing.AdminDashboard.GetOrdersStatus)]
         public async Task<Result<StatesDto>> GetOverview()
@@ -31,7 +31,7 @@ namespace WebAPI.Controllers.Admin
             return await _adminDashboardService.OverviewStates();
         }
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
         [HttpGet(Routing.AdminDashboard.GetLatestOrders)]
         public async Task<Result<RequestListResponse>> GetLastOrder()

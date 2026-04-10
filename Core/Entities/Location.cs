@@ -3,9 +3,12 @@ namespace Domain_Layer.Entities;
 public class Location
 {
     public int Id { get; set; }
-    
+    //ÇŞÑÈ ãÚáã
     public string NearestLandmark { get; set; } = null!;
+    // ÎØ ÇáÚÑÖ
     public double Latitude { get; set; }
+    // ÎØ Øæá
+
     public double Longitude { get; set; }
     
     public int DirectorateId { get; set; }
