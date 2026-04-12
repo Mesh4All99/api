@@ -1,4 +1,4 @@
-﻿using Application_Layer.Helper;
+using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.RequestDTOs;
 using Application_Layer.Services;
 using Ardalis.Result;
@@ -52,6 +52,22 @@ namespace WebAPI.Controllers.Admin
             return await _requestService.RejectOrderAsync(orderId, Reason);
 
         }
+
+
+
+
+
+      //  [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+
+        [HttpGet("RequestDetails/{id:int}")]
+        public async Task<Result<RequestDetailsDto>> RequestDetails(int Id)
+        {
+            return await _requestService.RequestDetails(Id);
+
+        }
+
+
 
 
 

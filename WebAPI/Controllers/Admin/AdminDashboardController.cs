@@ -10,7 +10,8 @@ using System.Threading.Tasks;
 using WebAPI.Controllers.Common;
 namespace WebAPI.Controllers.Admin
 {
-    [Authorize(Roles = "Admin")]
+   // [Authorize(Roles = "Admin")]
+    [ApiController]
 
     public class AdminDashboardController : ControllerBase
     {

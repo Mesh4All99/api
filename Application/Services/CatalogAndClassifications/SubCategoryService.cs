@@ -5,7 +5,7 @@ using Domain_Layer.Entities;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
-namespace Application_Layer.Services.Impl;
+namespace Application_Layer.Services;
 
 public class SubCategoryService(ApplicationDbContext context) : ISubCategoryService
 {

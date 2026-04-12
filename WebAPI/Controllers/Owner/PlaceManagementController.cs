@@ -1,4 +1,4 @@
-﻿using Application_Layer.Helper;
+using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard;
 using Application_Layer.Models.ReciveDTOs.PlaceController;
 using Application_Layer.Services;
@@ -38,7 +38,7 @@ namespace WebAPI.Controllers.Owner
 
         [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
-        [HttpGet("Directorate")]
+        [HttpGet(Routing.OwnerPlaces.GetDirectorates)]
         public  Task<Result<List<DirectorateDto>>> DirectorateGetAll()
         {
             return _ownerDashboardService.GetDirectorateAllAsync();

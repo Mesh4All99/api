@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using N_Tier.Application.Services;
 
-namespace Application_Layer.Services.Impl;
+namespace Application_Layer.Services;
 
 public class EmailSender(UserManager<User> userManager,ITemplateService templateService, IEmailService emailService) : IEmailSender
 {

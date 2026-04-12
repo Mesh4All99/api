@@ -1,4 +1,4 @@
-ï»¿using Application_Layer.Helper;
+using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard;
 using Application_Layer.Models.ReciveDTOs.PlaceController;
 using Ardalis.Result;
@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 using System.Net;
 
-namespace Application_Layer.Services.Impl
+namespace Application_Layer.Services
 {
     public class OwnerDashboardService : IOwnerDashboardService
     {
@@ -59,11 +59,11 @@ namespace Application_Layer.Services.Impl
                 })
                 .ToListAsync();
 
-            var suspended = placeStates
-                .FirstOrDefault(x => x.State == PlaceStatus.Suspended)?.Count ?? 0;
+            var Rejected = placeStates
+                .FirstOrDefault(x => x.State == PlaceStatus.Rejected)?.Count ?? 0;
 
-            var banned = placeStates
-                .FirstOrDefault(x => x.State == PlaceStatus.Banned)?.Count ?? 0;
+            var Pending = placeStates
+                .FirstOrDefault(x => x.State == PlaceStatus.Pending)?.Count ?? 0;
 
             var active = placeStates
                 .FirstOrDefault(x => x.State == PlaceStatus.Active)?.Count ?? 0;
@@ -73,16 +73,16 @@ namespace Application_Layer.Services.Impl
                 totalPlase = totalPlace,
                 totalReate = totalRate,
                 AvergReate = averageRate,
-                SuspendedPlase = suspended,
-                BannedPlase = banned,
+                RejectedPlase = Rejected,
+                PendingPlase = Pending,
                 ActivePlase = active
             };
 
-            return Ardalis.Result.Result<StatesOwnerDto>.Success(dto, "ØªÙ… Ø¬Ù„Ø¨ Ø§Ø­ØµØ§Ø¦ÙŠØ§Øª");
+            return Result<StatesOwnerDto>.Success(dto, "Êã ÌáÈ ÇÍÕÇÆíÇÊ");
         }
 
 
-        public async Task<Ardalis.Result.Result<DetailsPlaceOwnerDto>> DetailsPlaceAsync(int id)
+        public async Task<Result<DetailsPlaceOwnerDto>> DetailsPlaceAsync(int id)
         {
             var place = await _context.Places
                 .Include(p => p.Images).Include(p => p.Rates).Include(x=>x.User)
@@ -90,7 +90,7 @@ namespace Application_Layer.Services.Impl
                 .FirstOrDefaultAsync(p => p.PlaceId == id);
 
             if (place == null)
-                return Ardalis.Result.Result<DetailsPlaceOwnerDto>.NotFound("Ø§Ù„Ù…ÙƒØ§Ù† ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯");
+                return Result<DetailsPlaceOwnerDto>.NotFound("ÇáãßÇä ÛíÑ ãæÌæÏ");
 
             var totalRates = place.Rates.Count();
             var average = totalRates == 0
@@ -132,7 +132,7 @@ namespace Application_Layer.Services.Impl
 
 
 
-            return Ardalis.Result.Result<DetailsPlaceOwnerDto>.Success(dto, "ØªÙ… Ø¹Ø±Ø¶ ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ù…ÙƒØ§Ù†");
+            return Ardalis.Result.Result<DetailsPlaceOwnerDto>.Success(dto, "Êã ÚÑÖ ÊİÇÕíá ÇáãßÇä");
         }
 
         public async Task<Result<PaginatedResult<ResponsePlaseOwnerDto>>> GetPlaseAllAsync(OwnerDashbordFilter filter)
@@ -182,7 +182,7 @@ namespace Application_Layer.Services.Impl
                 .Sucess(places, totalCount, page, pageSize);
 
             return Ardalis.Result.Result<PaginatedResult<ResponsePlaseOwnerDto>>
-                .Success(paginatedPlace, "ØªÙ… Ø¬Ù„Ø¨ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø¨Ù†Ø¬Ø§Ø­");
+                .Success(paginatedPlace, "Êã ÌáÈ ÇáÈíÇäÇÊ ÈäÌÇÍ");
         }
 
 
@@ -207,7 +207,7 @@ namespace Application_Layer.Services.Impl
                 .ToListAsync();
 
           
-            return Result.Success(directorates, "ØªÙ… Ø¬Ù„Ø¨ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø¨Ù†Ø¬Ø§Ø­");
+            return Result.Success(directorates, "Êã ÌáÈ ÇáÈíÇäÇÊ ÈäÌÇÍ");
         }
 
 
@@ -221,11 +221,11 @@ namespace Application_Layer.Services.Impl
             try
             {
                 if (dto == null)
-                    return Ardalis.Result.Result<CreatePlaceOwnerDto>.Error( "Ø¨ÙŠØ§Ù†Ø§Øª ØºÙŠØ± ØµØ§Ù„Ø­Ø©");
+                    return Ardalis.Result.Result<CreatePlaceOwnerDto>.Error( "ÈíÇäÇÊ ÛíÑ ÕÇáÍÉ");
 
                 var user = await _context.Users.Where(x => x.Role.Name == "Owner").FirstOrDefaultAsync(x => x.Id == "01d17e48-fd2a-4e0a-9615-d9425bfaca35");
                 if (user == null)
-                    return Ardalis.Result.Result<CreatePlaceOwnerDto>.NotFound( "Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯");
+                    return Ardalis.Result.Result<CreatePlaceOwnerDto>.NotFound( "ÇáãÓÊÎÏã ÛíÑ ãæÌæÏ");
 
                 var commercial = await _context.Registerations.FirstOrDefaultAsync(x => x.CrNumber == dto.CommercialRegisterNumber);
 
@@ -237,7 +237,6 @@ namespace Application_Layer.Services.Impl
                         EntityName = dto.CompanyName,
                         ExpirationDate = DateTime.UtcNow.AddYears(3),
                         UserId = user.Id,
-                       // User = user,
                         ImagePath = dto.ImagePathCommercialRegister.ToString()
                     };
 
@@ -253,7 +252,7 @@ namespace Application_Layer.Services.Impl
                     .FirstOrDefaultAsync(x => x.Id == dto.DistrictId);
 
                 if (district == null)
-                    return Result.Error("Ø§Ù„Ù…Ù†Ø·Ù‚Ø© ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯Ø©");
+                    return Result.Error("ÇáãäØŞÉ ÛíÑ ãæÌæÏÉ");
 
                 var request = new Request
                 {
@@ -265,7 +264,8 @@ namespace Application_Layer.Services.Impl
                     {
                         UserId = user.Id,
                         PlaceName = dto.PlaceName,
-
+                        OpeningTime=dto.OpeningTime,
+                        ClosingTime=dto.ClosingTime,
                         Location = new Location
                         {
                             NearestLandmark = dto.NearestLandmark,
@@ -313,13 +313,13 @@ namespace Application_Layer.Services.Impl
 
                 await _context.SaveChangesAsync();
 
-                return Result<CreatePlaceOwnerDto>.Success(dto, "ØªÙ… Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ù…Ø­Ù„ Ø¨Ù†Ø¬Ø§Ø­");
+                return Result<CreatePlaceOwnerDto>.Success(dto, "Êã ÅäÔÇÁ ÇáãÍá ÈäÌÇÍ");
             }
             catch (Exception ex)
             {
                 var inner = ex.InnerException?.Message;
                 Console.WriteLine(inner);
-                return Result<CreatePlaceOwnerDto>.Error( "Ø­Ø¯Ø« Ø®Ø·Ø£ Ø£Ø«Ù†Ø§Ø¡ Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„Ù…Ø­Ù„");
+                return Result<CreatePlaceOwnerDto>.Error( "ÍÏË ÎØÃ ÃËäÇÁ ÅäÔÇÁ ÇáãÍá");
             }
         }
 
@@ -328,7 +328,7 @@ namespace Application_Layer.Services.Impl
         public async Task<Result<UpdatePlaceOwnerDto>> UpdatePlaceAsync(int id, UpdatePlaceOwnerDto dto)
         {
             if (dto == null)
-                return Result.Error("Ø¨ÙŠØ§Ù†Ø§Øª ØºÙŠØ± ØµØ§Ù„Ø­Ø©");
+                return Result.Error("ÈíÇäÇÊ ÛíÑ ÕÇáÍÉ");
 
             var place = await _context.Places
                 .Include(x => x.Phones)
@@ -336,19 +336,19 @@ namespace Application_Layer.Services.Impl
                 .FirstOrDefaultAsync(x => x.PlaceId == id);
 
             if (place == null)
-                return Result.NotFound("Ø§Ù„Ù…Ø­Ù„ ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯");
+                return Result.NotFound("ÇáãÍá ÛíÑ ãæÌæÏ");
 
             var commercial = await _context.Registerations
                 .FirstOrDefaultAsync(x => x.CrNumber == dto.CommercialRegisterNumber);
 
             if (commercial == null)
-                return Result.NotFound("Ø§Ù„Ø³Ø¬Ù„ Ø§Ù„ØªØ¬Ø§Ø±ÙŠ ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯");
+                return Result.NotFound("ÇáÓÌá ÇáÊÌÇÑí ÛíÑ ãæÌæÏ");
 
             var districtExists = await _context.Districts
                 .AnyAsync(x => x.Id == dto.DistrictId);
 
             if (!districtExists)
-                return Result.Error("Ø§Ù„Ù…Ù†Ø·Ù‚Ø© ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯Ø©");
+                return Result.Error("ÇáãäØŞÉ ÛíÑ ãæÌæÏÉ");
 
        
             place.PlaceName = dto.PlaceName;
@@ -386,7 +386,7 @@ namespace Application_Layer.Services.Impl
 
             await _context.SaveChangesAsync();
 
-            return Result.Success(dto, "ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù…Ø­Ù„ Ø¨Ù†Ø¬Ø§Ø­");
+            return Result.Success(dto, "Êã ÊÍÏíË ÇáãÍá ÈäÌÇÍ");
         }
 
 
@@ -397,13 +397,13 @@ namespace Application_Layer.Services.Impl
 
             if (place == null)
             {
-                return Result<string>.NotFound( "Ø§Ù„Ù…ÙƒØ§Ù† ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯");
+                return Result<string>.NotFound( "ÇáãßÇä ÛíÑ ãæÌæÏ");
             }
 
             _context.Places.Remove(place);
             await _context.SaveChangesAsync();
 
-            return Result<string>.Success("ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…ÙƒØ§Ù† Ø¨Ù†Ø¬Ø§Ø­");
+            return Result<string>.Success("Êã ÍĞİ ÇáãßÇä ÈäÌÇÍ");
         }
 
 

@@ -14,6 +14,7 @@ namespace Application_Layer.Services
         Task<Result<SuspendAndActivateUserDto>> ActivateUserAsync(string UserId);
         Task<Result<SuspendAndActivateUserDto>> SuspendUserAsync(string UserID);
         Task<Result<PaginatedResult<UserManegeResponse>>> GetAllAsync(UserFilterDto filterDto);
+        Task<Result<CreateNewUserDto>> CreateNewUserAsync(CreateNewUserDto model);
 
 
 

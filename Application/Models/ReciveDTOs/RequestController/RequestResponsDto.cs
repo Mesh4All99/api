@@ -9,6 +9,7 @@ namespace Application_Layer.Models.ReciveDTOs.RequestDTOs
     {
         public string PlaceName { get; set; } = null!;
         public string ImagePlaceUrl { get; set; } = null!;
+        public string OwnerName { get; set; } = null!;
         public DateTime CreatedAt { get; init; }
         public string TypeRequest { get; init; } = "المالك";
         public RequestStates States { get; init; } 

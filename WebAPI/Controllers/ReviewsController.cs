@@ -8,15 +8,15 @@ using Ardalis.Result.AspNetCore;
 using Domain_Layer.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Application_Layer.Helper;
 
 namespace WebAPI.Controllers;
 
 [ApiController]
-[Route("[controller]")]
 public class ReviewsController(IReviewService reviewService) : ControllerBase
 {
     [TranslateResultToActionResult]
-    [HttpGet("GetUserReviews")]
+    [HttpGet(Routing.Reviews.GetUserReviews)]
     public async Task<Result<List<ReviewResponse>>> GetAllReviews(string userId, int pageNumber = 1, int pageSize = 10)
     {
         return await reviewService.GetUserReviews(userId,pageNumber,pageSize);
@@ -26,7 +26,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
-    [HttpGet("GetMyRates")]
+    [HttpGet(Routing.Reviews.GetMyReviews)]
     public async Task<Result<List<ReviewResponse>>> GetMyReviews(int? placeId,int pageNumber = 1, int pageSize = 10)
     {
         return await reviewService.GetMyReviews(placeId,pageNumber,pageSize);
@@ -35,7 +35,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     
     
     [TranslateResultToActionResult]
-    [HttpGet("GetRate/{reviewId}")]
+    [HttpGet(Routing.Reviews.GetReview)]
     public async Task<Result<ReviewResponse>> GetReview(string reviewId)
     {
         return await reviewService.GetReview(reviewId);
@@ -44,7 +44,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
-    [HttpPost("AddRate")]
+    [HttpPost(Routing.Reviews.AddReview)]
     public async Task<Result<ReviewResponse>> AddReview([FromBody]ReviewRequest model)
     {
         await reviewService.AddReview(model);
@@ -54,7 +54,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User,Admin")]
-    [HttpPatch("UpdateRate/{reviewId}")]
+    [HttpPatch(Routing.Reviews.EditReview)]
     public async Task<Result<ReviewEditRequest>> EditReview(int reviewId, ReviewEditRequest model)
     {
         return await reviewService.EditReview(reviewId, model);
@@ -63,7 +63,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User,Admin")]
-    [HttpDelete("DeleteRate/{reviewId}")]
+    [HttpDelete(Routing.Reviews.DeleteReview)]
     public async Task<Result> DeleteReview(int reviewId)
     {
         return await reviewService.DeleteReview(reviewId);
@@ -73,7 +73,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
     
     [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
-    [HttpPost("{reviewId}/reaction")]
+    [HttpPost(Routing.Reviews.EngageToReview)]
     public async Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, EngageToReviewDto model)
     {
         return await  reviewService.EngageToReview(reviewId, model);
@@ -81,7 +81,7 @@ public class ReviewsController(IReviewService reviewService) : ControllerBase
 
     [TranslateResultToActionResult]
     [Authorize(Roles = "User")]
-    [HttpGet("{reviewId}/type")]
+    [HttpGet(Routing.Reviews.EngagementType)]
     public async Task<Result<ReactionType>> EngagementType(int reviewId)
     {
         return await reviewService.EngagementType(reviewId);

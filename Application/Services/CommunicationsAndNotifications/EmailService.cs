@@ -1,9 +1,9 @@
-﻿using Application_Layer.Common.Email;
+using Application_Layer.Common.Email;
 using MailKit.Net.Smtp;
 using MimeKit;
 using N_Tier.Application.Services;
 
-namespace Application_Layer.Services.Impl;
+namespace Application_Layer.Services;
 
 public class EmailService(SmtpSettings smtpSettings) : IEmailService
 {

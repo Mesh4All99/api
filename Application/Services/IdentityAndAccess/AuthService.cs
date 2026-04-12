@@ -10,7 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence_Layer.Persistence;
 
-namespace Application_Layer.Services.Impl;
+namespace Application_Layer.Services;
 
 public class AuthService : IAuthService
 {
@@ -23,7 +23,7 @@ public class AuthService : IAuthService
     private readonly ICurrentUserService _currentUser;
 
     public AuthService(UserManager<User> userManager, RoleManager<Role> roleManager,
-        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue,IEmailSender emailSender)
+        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue,IEmailSender emailSender, ICurrentUserService currentUser)
     {
         _userManager = userManager;
         _roleManager = roleManager;

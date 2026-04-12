@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 
-namespace Application_Layer.Services.Impl;
+namespace Application_Layer.Services;
 
 public class UrlProvider(IHttpContextAccessor httpContextAccessor, IConfiguration configuration) : IUrlProvider
 {

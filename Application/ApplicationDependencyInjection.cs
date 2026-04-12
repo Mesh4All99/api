@@ -1,7 +1,7 @@
-﻿using Application_Layer.Common.Email;
+using Application_Layer.Common.Email;
 using Application_Layer.Services;
 using Application_Layer.Services.BackgroundServices;
-using Application_Layer.Services.Impl;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

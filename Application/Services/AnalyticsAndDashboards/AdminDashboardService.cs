@@ -1,11 +1,11 @@
-ï»¿using Application_Layer.Helper;
+using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardController;
 using Ardalis.Result;
 using Domain_Layer.Enums;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
-namespace Application_Layer.Services.Impl
+namespace Application_Layer.Services
 {
     public class AdminDashboardService : IAdminDashboardService
     {
@@ -18,7 +18,7 @@ namespace Application_Layer.Services.Impl
         }
 
 
-        public async Task<Ardalis.Result.Result<StatesDto>> OverviewStates()
+        public async Task<Result<StatesDto>> OverviewStates()
         {
             var NewOrders = await _context.Requests.Where(x => x.State == RequestStates.Pending).CountAsync();
             var TotalPlases = await _context.Places.CountAsync();
@@ -32,12 +32,12 @@ namespace Application_Layer.Services.Impl
             };
             if (States != null)
             {
-                return Ardalis.Result.Result<StatesDto>.Success(States, "ØªÙ… Ø¬Ù„Ø¨ Ø§Ù„Ø¥Ø­ØµØ§Ø¦ÙŠØ§Øª Ø¨Ù†Ø¬Ø§Ø­");
+                return Result<StatesDto>.Success(States, "Êã ÌáÈ ÇáÅÍÕÇÆíÇÊ ÈäÌÇÍ");
 
             }
             else
             {
-                return Ardalis.Result.Result<StatesDto>.NotFound("Ù„Ø§ ÙŠÙˆØ¬Ø¯ Ø¨ÙŠØ§Ù†Ø§Øª");
+                return Result<StatesDto>.NotFound("áÇ íæÌÏ ÈíÇäÇÊ");
 
             }
 
@@ -45,7 +45,7 @@ namespace Application_Layer.Services.Impl
 
         public async Task<Ardalis.Result.Result<RequestListResponse>> LastOrder()
         {
-            var LastOrder = await _context.Requests.Include(x => x.Place).ThenInclude(x => x.Images).OrderBy(x => x.CreatedAt).Select(x => new LastOrderDto
+            var LastOrder = await _context.Requests.Include(x => x.Place).ThenInclude(x => x.Images).OrderByDescending(x => x.CreatedAt).Select(x => new LastOrderDto
             {
                 CreatedAt = x.CreatedAt,
                 ImgUrl = x.Place.Images.Select(x => x.ImageUrl).FirstOrDefault(),
@@ -56,15 +56,15 @@ namespace Application_Layer.Services.Impl
             var CountForRequst = LastOrder.Count();
             if (LastOrder != null)
             {
-                return Ardalis.Result.Result<RequestListResponse>.Success(new RequestListResponse
+                return Result<RequestListResponse>.Success(new RequestListResponse
                 {
                     LastOrders = LastOrder,
                     totalcount = CountForRequst
-                }, "ØªÙ… Ø¬Ù„Ø¨ Ø¢Ø®Ø± Ø·Ù„Ø¨ Ø¨Ù†Ø¬Ø§Ø­");
+                }, "Êã ÌáÈ ÂÎÑ ØáÈ ÈäÌÇÍ");
             }
             else
             {
-                return Ardalis.Result.Result<RequestListResponse>.NotFound( "Ù„Ø§ ÙŠÙˆØ¬Ø¯ Ø¨ÙŠØ§Ù†Ø§Øª");
+                return Result<RequestListResponse>.NotFound( "áÇ íæÌÏ ÈíÇäÇÊ");
             }
         }
 

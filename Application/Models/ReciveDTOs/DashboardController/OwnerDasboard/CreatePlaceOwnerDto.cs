@@ -28,7 +28,12 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
         public int DirectorateId { get; set; }
         public int DistrictId { get; set; }
 
-      
+
+        public TimeOnly? OpeningTime { get; set; }
+        public TimeOnly? ClosingTime { get; set; }
+
+
+
         // Categories
         public int MainCategoryId { get; set; }
         public int SubCategoryId { get; set; }

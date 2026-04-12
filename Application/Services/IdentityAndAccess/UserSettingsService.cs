@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Persistence_Layer.Persistence;
 
-namespace Application_Layer.Services.Impl;
+namespace Application_Layer.Services;
 
 public class UserSettingsService : IUserSettingsService
 {

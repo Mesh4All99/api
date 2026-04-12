@@ -1,4 +1,4 @@
-ï»¿using Application_Layer.Helper;
+using Application_Layer.Helper;
 using Application_Layer.Models.ReciveDTOs.StoreDTOs;
 using Ardalis.Result;
 using Domain_Layer.Enums;
@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 using System.Net;
 
-namespace Application_Layer.Services.Impl
+namespace Application_Layer.Services
 {
     public class StoreManagementService : IStoreManagementService
     {
@@ -18,15 +18,15 @@ namespace Application_Layer.Services.Impl
 
 
 
-
-
-
-
-
         public async Task<Result<PaginatedResult<StoreResponsDto>>> GetStoreAllAsync(StoreFilterDto filterDto)
         {
             var query = _context.Places
-                .AsNoTracking();
+   .Include(x => x.User)
+   .Include(x => x.SubCategory)
+       .ThenInclude(sc => sc.Category)
+   .Include(x => x.Images)
+   .AsNoTracking();
+
 
             if (!string.IsNullOrWhiteSpace(filterDto.Search))
             {
@@ -55,15 +55,18 @@ namespace Application_Layer.Services.Impl
                     Id = x.PlaceId,
                     Name = x.PlaceName == null ? "unknow" : x.PlaceName,
                     OwnerName = x.User != null ? x.User.UserName : "",
-                    //Category = x.Category.CategoryName.ToString(),
+                    Category = x.SubCategory.Category.CategoryName.ToString(),
 
                     ImageUrl =
                               x.Images
-                                 .OrderBy(i => i.PlaceImageId)
+                                 .OrderByDescending(i => i.PlaceImageId)
                                  .Select(i => i.ImageUrl)
                                  .Take(1)
                                  .FirstOrDefault(),
-                    Status = x.State.ToString()
+                    Status = x.State == PlaceStatus.Active ? "äÔØ" :
+                             x.State == PlaceStatus.Pending ? "ŞíÏ ÇáãÑÇÌÚÉ" :
+                             x.State == PlaceStatus.Rejected ? "ãÑİæÖ" :
+         "ãÛáŞ"
                 })
                 .ToListAsync();
 
@@ -71,7 +74,7 @@ namespace Application_Layer.Services.Impl
                 .Sucess(stores, totalCount, page, pageSize);
 
             return Result<PaginatedResult<StoreResponsDto>>
-                .Success(pagination, "ØªÙ… Ø¬Ù„Ø¨ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù…Ø­Ù„Ø§Øª");
+                .Success(pagination, "Êã ÌáÈ ÈíÇäÇÊ ÇáãÍáÇÊ");
         }
 
 
@@ -83,31 +86,31 @@ namespace Application_Layer.Services.Impl
      .Select(g => new StoreStatusTotalPlaseDto
      {
          Total = g.Count(),
-         Approved = g.Count(x => x.State == PlaceStatus.Active),
-         Banned = g.Count(x => x.State == PlaceStatus.Banned),
-         Suspended = g.Count(x => x.State == PlaceStatus.Suspended)
+         Active = g.Count(x => x.State == PlaceStatus.Active),
+         Pending = g.Count(x => x.State == PlaceStatus.Pending),
+         Rejected = g.Count(x => x.State == PlaceStatus.Rejected)
      })
      .FirstAsync();
-            return Result<StoreStatusTotalPlaseDto>.Success(result, "ØªÙ… Ø¬Ù„Ø¨ Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø¹Ø¯Ø¯ Ø§Ù„Ù…Ø­Ù„Ø§Øª");
+            return Result<StoreStatusTotalPlaseDto>.Success(result, "Êã ÌáÈ ÅÌãÇáí ÚÏÏ ÇáãÍáÇÊ");
 
 
         }
 
 
-        public async Task<Result<SuspendAndActivateStoreDto>> SuspendStore(int placeId)
+        public async Task<Result<SuspendAndActivateStoreDto>> ClosedStore(int placeId)
         {
             var place = await _context.Places.FirstOrDefaultAsync(p => p.PlaceId == placeId);
 
             if (place == null)
             {
-                return Result<SuspendAndActivateStoreDto>.NotFound("Ø§Ù„Ù…Ø­Ù„ ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯");
+                return Result<SuspendAndActivateStoreDto>.NotFound("ÇáãÍá ÛíÑ ãæÌæÏ");
             }
-            if (place.State == PlaceStatus.Suspended)
+            if (place.State == PlaceStatus.Closed)
             {
-                return Result<SuspendAndActivateStoreDto>.Conflict( "Ù‡Ø°Ø§ Ø§Ù„Ù…Ø­Ù„ Ù…Ø¹Ù„Ù‚ Ø¨Ø§Ù„ÙØ¹Ù„");
+                return Result<SuspendAndActivateStoreDto>.Conflict( "åĞÇ ÇáãÍá ãÛáŞ ÈÇáİÚá");
             }
 
-            place.State = PlaceStatus.Suspended;
+            place.State = PlaceStatus.Closed;
             try
             {
                 await _context.SaveChangesAsync();
@@ -115,25 +118,60 @@ namespace Application_Layer.Services.Impl
                 return Result<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
                 {
                     PlaceID = place.PlaceId
-                }, "ØªÙ… ØªØ¹Ù„ÙŠÙ‚ Ø§Ù„Ù…Ø­Ù„ Ø¨Ù†Ø¬Ø§Ø­");
+                }, "Êã ÇÛáÇŞå ÇáãÍá ÈäÌÇÍ");
             }
             catch (Exception ex)
             {
-                return Result<SuspendAndActivateStoreDto>.Error("Ø­Ø¯Ø« Ø®Ø·Ø£ Ø£Ø«Ù†Ø§Ø¡ ØªØ­Ø¯ÙŠØ« Ø­Ø§Ù„Ø© Ø§Ù„Ù…Ø­Ù„");
+                return Result<SuspendAndActivateStoreDto>.Error("ÍÏË ÎØÃ ÃËäÇÁ ÊÍÏíË ÍÇáÉ ÇáãÍá");
             }
         }
+
+
+
+
+        public async Task<Result<SuspendAndActivateStoreDto>> RejectedStore(int placeId)
+        {
+            var place = await _context.Places.FirstOrDefaultAsync(p => p.PlaceId == placeId);
+
+            if (place == null)
+            {
+                return Result<SuspendAndActivateStoreDto>.NotFound("ÇáãÍá ÛíÑ ãæÌæÏ");
+            }
+            if (place.State == PlaceStatus.Rejected)
+            {
+                return Result<SuspendAndActivateStoreDto>.Conflict("åĞÇ ÇáãÍá ãÑİæÖ ÈÇáİÚá");
+            }
+
+            place.State = PlaceStatus.Rejected;
+            try
+            {
+                await _context.SaveChangesAsync();
+
+                return Result<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
+                {
+                    PlaceID = place.PlaceId
+                }, "Êã ÑİÖÉ ÇáãÍá ÈäÌÇÍ");
+            }
+            catch (Exception ex)
+            {
+                return Result<SuspendAndActivateStoreDto>.Error("ÍÏË ÎØÃ ÃËäÇÁ ÊÍÏíË ÍÇáÉ ÇáãÍá");
+            }
+        }
+
+
+
 
         public async Task<Result<SuspendAndActivateStoreDto>> ActivateStore(int placeID)
         {
             var place = await _context.Places.FirstOrDefaultAsync(p => p.PlaceId == placeID);
             if (place == null)
             {
-                return Result<SuspendAndActivateStoreDto>.NotFound( "Ø§Ù„Ù…Ø­Ù„ ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯");
+                return Result<SuspendAndActivateStoreDto>.NotFound( "ÇáãÍá ÛíÑ ãæÌæÏ");
             }
 
             if (place.State == PlaceStatus.Active)
             {
-                return Result<SuspendAndActivateStoreDto>.NotFound("Ø§Ù„Ù…Ø­Ù„ Ù†Ø´Ø· Ø¨Ø§Ù„ÙØ¹Ù„");
+                return Result<SuspendAndActivateStoreDto>.NotFound("ÇáãÍá äÔØ ÈÇáİÚá");
             }
 
             place.State = PlaceStatus.Active;
@@ -145,11 +183,11 @@ namespace Application_Layer.Services.Impl
                 return Result<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
                 {
                     PlaceID = place.PlaceId
-                }, "ØªÙ… ØªÙ†Ø´ÙŠØ· Ø§Ù„Ù…Ø­Ù„ Ø¨Ù†Ø¬Ø§Ø­");
+                }, "Êã ÊäÔíØ ÇáãÍá ÈäÌÇÍ");
             }
             catch (Exception)
             {
-                return Result<SuspendAndActivateStoreDto>.Error( "Ø­Ø¯Ø« Ø®Ø·Ø£ Ø£Ø«Ù†Ø§Ø¡ Ù…Ø­Ø§ÙˆÙ„Ø© Ø§Ù„ØªÙ†Ø´ÙŠØ·");
+                return Result<SuspendAndActivateStoreDto>.Error( "ÍÏË ÎØÃ ÃËäÇÁ ãÍÇæáÉ ÇáÊäÔíØ");
             }
         }
 
@@ -159,15 +197,15 @@ namespace Application_Layer.Services.Impl
             var place = await _context.Places.FindAsync(id);
 
             if (place == null)
-                return Result<string>.NotFound("Ø§Ù„Ù…Ø­Ù„ ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯");
+                return Result<string>.NotFound("ÇáãÍá ÛíÑ ãæÌæÏ");
 
             if (place.State == status)
-                return Result<string>.Conflict("Ø§Ù„Ø­Ø§Ù„Ø© Ù†ÙØ³Ù‡Ø§ Ø¨Ø§Ù„ÙØ¹Ù„");
+                return Result<string>.Conflict("ÇáÍÇáÉ äİÓåÇ ÈÇáİÚá");
 
             place.State = status;
             await _context.SaveChangesAsync();
 
-            return Result<string>.Success("ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ø­Ø§Ù„Ø©");
+            return Result<string>.Success("Êã ÊÍÏíË ÇáÍÇáÉ");
         }
 
         public async Task<Result<string>> DeleteStore(int placeID)
@@ -176,18 +214,18 @@ namespace Application_Layer.Services.Impl
 
             if (place == null)
             {
-                return Result<string>.NotFound( "Ø§Ù„Ù…Ø­Ù„ ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯ Ø¨Ø§Ù„ÙØ¹Ù„");
+                return Result<string>.NotFound( "ÇáãÍá ÛíÑ ãæÌæÏ ÈÇáİÚá");
             }
             try
             {
                 _context.Places.Remove(place);
                 await _context.SaveChangesAsync();
 
-                return Result<string>.Success("ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…Ø­Ù„ Ø¨Ù†Ø¬Ø§Ø­");
+                return Result<string>.Success("Êã ÍĞİ ÇáãÍá ÈäÌÇÍ");
             }
             catch (Exception)
             {
-                return Result<string>.Error("ÙØ´Ù„ Ø­Ø°Ù Ø§Ù„Ù…Ø­Ù„ Ø¨Ø³Ø¨Ø¨ Ù‚ÙŠÙˆØ¯ ÙÙŠ Ù‚Ø§Ø¹Ø¯Ø© Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª");
+                return Result<string>.Error("İÔá ÍĞİ ÇáãÍá ÈÓÈÈ ŞíæÏ İí ŞÇÚÏÉ ÇáÈíÇäÇÊ");
             }
         }
 

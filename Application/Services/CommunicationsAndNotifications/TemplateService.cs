@@ -1,4 +1,4 @@
-namespace Application_Layer.Services.Impl;
+namespace Application_Layer.Services;
 
 public class TemplateService : ITemplateService
 {

@@ -5,7 +5,7 @@ using Domain_Layer.Enums;
 using Microsoft.EntityFrameworkCore;
 using Persistence_Layer.Persistence;
 
-namespace Application_Layer.Services.Impl;
+namespace Application_Layer.Services;
 
 public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
 {
