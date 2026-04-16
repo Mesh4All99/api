@@ -1,6 +1,3 @@
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Identity;
 
 namespace Persistence_Layer.Persistence.SeedClasses;
 

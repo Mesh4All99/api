@@ -1,4 +1,4 @@
-﻿namespace Application_Layer.Services;
+namespace Application_Layer.Services;
 
 public interface ITemplateService
 {

@@ -1,13 +1,4 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard;
-using Application_Layer.Models.ReciveDTOs.PlaceController;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+using System.Security.Claims;
 
 namespace WebAPI.Controllers.Owner
 {
@@ -24,7 +15,7 @@ namespace WebAPI.Controllers.Owner
             _ownerDashboardService = ownerDashboardService;
         }
 
-       // [Authorize(Roles = "Owner")]
+        [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.GetAll)]
@@ -45,7 +36,7 @@ namespace WebAPI.Controllers.Owner
         }
 
 
-       // [Authorize(Roles = "Owner")]
+        [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.Details)]
@@ -54,22 +45,43 @@ namespace WebAPI.Controllers.Owner
             return await _ownerDashboardService.DetailsPlaceAsync(id);
         }
 
-        //[Authorize(Roles = "Owner")]
+
+
+
+        [Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
+
+        [HttpGet("RejectedDetails/{id:int}")]
+        public async Task<Result<RejectedDetailsOwnerDto>> RejectedDetails(int id)
+        {
+            return await _ownerDashboardService.RejectedDetailsOwnerAsync(id);
+        }
+
+
+        [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpPost(Routing.OwnerPlaces.Create)]
         public async Task<Result<CreatePlaceOwnerDto>> CreatePlace([FromForm] CreatePlaceOwnerDto dto)
         {
-            return await _ownerDashboardService.CreatePlaceAsync(dto);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+                return Result<CreatePlaceOwnerDto>.Unauthorized();
+
+            return await _ownerDashboardService.CreatePlaceAsync(dto, userId);
         }
-        //[Authorize(Roles = "Owner")]
+        [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
-
         [HttpPut(Routing.OwnerPlaces.Update)]
-        public async Task<Result<UpdatePlaceOwnerDto>> UpdatePlace(int id, [FromBody] UpdatePlaceOwnerDto dto)
+        public async Task<Result<UpdatePlaceOwnerDto>> UpdatePlace(int id, [FromForm] UpdatePlaceOwnerDto dto)
         {
-            return await _ownerDashboardService.UpdatePlaceAsync(id, dto);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+            if (string.IsNullOrEmpty(userId))
+                return Result<UpdatePlaceOwnerDto>.Unauthorized();
+
+            return await _ownerDashboardService.UpdatePlaceAsync(id, dto, userId);
         }
 
 
@@ -80,14 +92,17 @@ namespace WebAPI.Controllers.Owner
         //    return Response(result);
         //}
 
-      //  [Authorize(Roles = "Owner")]
+        [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
-
         [HttpDelete(Routing.OwnerPlaces.Delete)]
         public async Task<Result<string>> DeletePlace(int id)
         {
-            return await _ownerDashboardService.DeletePlaceAsync(id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+            if (string.IsNullOrEmpty(userId))
+                return Result<string>.Unauthorized();
+
+            return await _ownerDashboardService.DeletePlaceAsync(id, userId);
         }
 
 

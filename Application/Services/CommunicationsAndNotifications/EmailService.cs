@@ -1,7 +1,3 @@
-using Application_Layer.Common.Email;
-using MailKit.Net.Smtp;
-using MimeKit;
-using N_Tier.Application.Services;
 
 namespace Application_Layer.Services;
 

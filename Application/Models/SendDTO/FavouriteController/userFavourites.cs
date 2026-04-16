@@ -1,5 +1,3 @@
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
 
 namespace Application_Layer.Models.SendDTO.FavouriteController;
 

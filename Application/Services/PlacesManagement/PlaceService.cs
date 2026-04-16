@@ -1,9 +1,3 @@
-using Application_Layer.Models.ReciveDTOs.PlaceController;
-using Application_Layer.Models.SendDTO.PlaceController;
-using Ardalis.Result;
-using Domain_Layer.Enums;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services;
 

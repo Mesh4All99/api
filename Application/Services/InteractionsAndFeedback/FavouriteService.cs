@@ -1,9 +1,3 @@
-using Application_Layer.Models.SendDTO.FavouriteController;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services;
 

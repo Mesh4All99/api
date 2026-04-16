@@ -1,17 +1,3 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.UserManagementController.UserManagementDto;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Text;
-using static Application_Layer.Helper.Routing;
 
 namespace Application_Layer.Services
 {

@@ -1,10 +1,5 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.CategoryDTOs;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+
+using Application_Layer.Models.SendDTO.CategoryController;
 
 namespace Application_Layer.Services
 {

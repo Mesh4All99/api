@@ -1,12 +1,5 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.RequestDTOs;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+
+using Application_Layer.Models.SendDTO.RequestController;
 
 namespace WebAPI.Controllers.Admin
 {

@@ -1,6 +1,3 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardController;
-using Ardalis.Result;
 
 namespace Application_Layer.Services
 {

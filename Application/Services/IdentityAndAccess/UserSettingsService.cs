@@ -1,12 +1,3 @@
-using Microsoft.AspNetCore.Http;
-using Application_Layer.Models.ReciveDTOs.UsersettingsController;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
-using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services;
 

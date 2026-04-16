@@ -1,11 +1,3 @@
-using Application_Layer.Models.ReciveDTOs.PlaceController;
-using Application_Layer.Models.SendDTO.PlaceController;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Mvc;
-using Application_Layer.Helper;
 
 namespace WebAPI.Controllers.Customer;
 

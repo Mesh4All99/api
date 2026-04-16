@@ -104,7 +104,9 @@ namespace Application_Layer.Helper
         public static class OwnerDashboard
         {
             public const string Prefix = BaseOwner + "dashboard";
+            public const string Prefixplase = Prefix + "/places";
 
+            public const string GetAlll = Prefixplase;
             public const string Statistics = Prefix + "/statistics";
         }
 

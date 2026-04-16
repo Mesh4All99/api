@@ -1,9 +1,4 @@
-ï»¿using Domain_Layer.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Application_Layer.Models.ReciveDTOs.RequestDTOs
+namespace Application_Layer.Models.SendDTO.RequestController
 {
     public class RequestResponsDto
     {
@@ -11,7 +6,7 @@ namespace Application_Layer.Models.ReciveDTOs.RequestDTOs
         public string ImagePlaceUrl { get; set; } = null!;
         public string OwnerName { get; set; } = null!;
         public DateTime CreatedAt { get; init; }
-        public string TypeRequest { get; init; } = "Ø§Ù„Ù…Ø§Ù„Ùƒ";
+        public string TypeRequest { get; init; } = "ÇáãÇáß";
         public RequestStates States { get; init; } 
 
 

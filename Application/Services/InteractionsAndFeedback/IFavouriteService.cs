@@ -1,5 +1,3 @@
-using Application_Layer.Models.SendDTO.FavouriteController;
-using Ardalis.Result;
 
 namespace Application_Layer.Services;
 

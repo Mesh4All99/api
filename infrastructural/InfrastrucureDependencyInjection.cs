@@ -1,11 +1,3 @@
-using Domain_Layer.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Persistence_Layer.Persistence;
-using Persistence_Layer.Repositories;
-using Persistence_Layer.Repositories.Implementation;
 
 
 namespace Persistence_Layer;

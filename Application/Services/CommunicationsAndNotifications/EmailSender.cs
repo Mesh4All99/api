@@ -1,10 +1,3 @@
-using Application_Layer.Common.Email;
-using Application_Layer.Helper;
-using Application_Layer.Templates;
-using Domain_Layer.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.WebUtilities;
-using N_Tier.Application.Services;
 
 namespace Application_Layer.Services;
 

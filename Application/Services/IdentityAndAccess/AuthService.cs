@@ -1,14 +1,3 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.AuthController;
-using Application_Layer.Models.SendDTO;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services;
 

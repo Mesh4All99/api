@@ -1,8 +1,3 @@
-using Application_Layer.Models;
-using Application_Layer.Models.ReciveDTOs.PlaceController;
-using Application_Layer.Models.SendDTO.PlaceController;
-using Ardalis.Result;
-using Domain_Layer.Enums;
 
 namespace Application_Layer.Services;
 

@@ -1,9 +1,3 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardController;
-using Ardalis.Result;
-using Domain_Layer.Enums;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services
 {

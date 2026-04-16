@@ -1,6 +1,3 @@
-ï»¿using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Identity;
 
 namespace Persistence_Layer.Persistence.SeedClasses;
 
@@ -58,31 +55,31 @@ public static class DatabaseSeed
         // sub-categories seed
         string[][] categoriesWithSubcategories = new string[][]
         {
-            ["Ù…Ù„Ø§Ø¹Ø¨ ÙƒØ±Ø© Ù‚Ø¯Ù…", "ØµØ§Ù„Ø§Øª Ø±ÙŠØ§Ø¶ÙŠØ© (Gym)", "Ù…Ø³Ø§Ø¨Ø­", "Ù…Ø±Ø§ÙƒØ² ÙÙ†ÙˆÙ† Ù‚ØªØ§Ù„ÙŠØ©", "Ù…Ø¶Ø§Ù…ÙŠØ± Ø¬Ø±ÙŠ"],
+            ["ãáÇÚÈ ßÑÉ ŞÏã", "ÕÇáÇÊ ÑíÇÖíÉ (Gym)", "ãÓÇÈÍ", "ãÑÇßÒ İäæä ŞÊÇáíÉ", "ãÖÇãíÑ ÌÑí"],
 
-            ["Ø´Ø±ÙƒØ§Øª ØªÙ‚Ù†ÙŠØ©", "Ø¨Ù†ÙˆÙƒ ÙˆÙ…ØµØ§Ø±Ù", "Ù…ØµØ§Ù†Ø¹", "Ø´Ø±ÙƒØ§Øª Ø§Ø³ØªØ´Ø§Ø±Ø§Øª", "Ù…ÙƒØ§ØªØ¨ Ø¥Ø¯Ø§Ø±ÙŠØ©"],
+            ["ÔÑßÇÊ ÊŞäíÉ", "Èäæß æãÕÇÑİ", "ãÕÇäÚ", "ÔÑßÇÊ ÇÓÊÔÇÑÇÊ", "ãßÇÊÈ ÅÏÇÑíÉ"],
 
-            ["Ø­Ø¯Ø§Ø¦Ù‚ Ø¹Ø§Ù…Ø©", "Ø­Ø¯Ø§Ø¦Ù‚ Ù†Ø¨Ø§ØªÙŠØ©", "Ø´ÙˆØ§Ø·Ø¦", "Ù…Ø³Ø§Ø±Ø§Øª Ù…Ø´ÙŠ Ø¬Ø¨Ù„ÙŠØ©", "ÙƒÙˆØ±Ù†ÙŠØ´"],
+            ["ÍÏÇÆŞ ÚÇãÉ", "ÍÏÇÆŞ äÈÇÊíÉ", "ÔæÇØÆ", "ãÓÇÑÇÊ ãÔí ÌÈáíÉ", "ßæÑäíÔ"],
 
-            ["Ù…Ø³Ø§Ø¬Ø¯", "ÙƒÙ†Ø§Ø¦Ø³", "Ù…Ø¹Ø§Ø¨Ø¯", "Ù…ØµÙ„ÙŠØ§Øª", "Ù…Ù‚Ø§Ø¨Ø±"],
+            ["ãÓÇÌÏ", "ßäÇÆÓ", "ãÚÇÈÏ", "ãÕáíÇÊ", "ãŞÇÈÑ"],
 
-            ["Ø¨Ù„Ø¯ÙŠØ§Øª", "Ù…Ø±Ø§ÙƒØ² Ø´Ø±Ø·Ø©", "Ù…Ø±Ø§ÙƒØ² Ø¯ÙØ§Ø¹ Ù…Ø¯Ù†ÙŠ", "Ù…ÙƒØ§ØªØ¨ Ø¨Ø±ÙŠØ¯", "Ù…ÙƒØªØ¨Ø§Øª Ø¹Ø§Ù…Ø©"],
+            ["ÈáÏíÇÊ", "ãÑÇßÒ ÔÑØÉ", "ãÑÇßÒ ÏİÇÚ ãÏäí", "ãßÇÊÈ ÈÑíÏ", "ãßÊÈÇÊ ÚÇãÉ"],
 
-            ["Ù…Ø·Ø§Ø±Ø§Øª", "Ù…Ø­Ø·Ø§Øª Ø­Ø§ÙÙ„Ø§Øª", "Ù…Ø­Ø·Ø§Øª Ù‚Ø·Ø§Ø±Ø§Øª", "Ù…ÙƒØ§ØªØ¨ ØªØ£Ø¬ÙŠØ± Ø³ÙŠØ§Ø±Ø§Øª", "ÙˆÙƒØ§Ù„Ø§Øª Ø³ÙØ±"],
+            ["ãØÇÑÇÊ", "ãÍØÇÊ ÍÇİáÇÊ", "ãÍØÇÊ ŞØÇÑÇÊ", "ãßÇÊÈ ÊÃÌíÑ ÓíÇÑÇÊ", "æßÇáÇÊ ÓİÑ"],
 
-            ["Ù…Ø¯Ø§Ø±Ø³", "Ø¬Ø§Ù…Ø¹Ø§Øª", "Ù…Ø±Ø§ÙƒØ² ØªØ¯Ø±ÙŠØ¨", "Ø±ÙŠØ§Ø¶ Ø£Ø·ÙØ§Ù„", "Ù…Ø¹Ø§Ù‡Ø¯ Ù„ØºØ§Øª"],
+            ["ãÏÇÑÓ", "ÌÇãÚÇÊ", "ãÑÇßÒ ÊÏÑíÈ", "ÑíÇÖ ÃØİÇá", "ãÚÇåÏ áÛÇÊ"],
 
-            ["Ø¯ÙˆØ± Ø³ÙŠÙ†Ù…Ø§", "Ù…Ø¹Ø§Ø±Ø¶ ÙÙ†ÙŠØ©", "Ù…Ø¯Ù† Ù…Ù„Ø§Ù‡ÙŠ", "Ù…Ø³Ø§Ø±Ø­", "Ù…ØªØ§Ø­Ù"],
+            ["ÏæÑ ÓíäãÇ", "ãÚÇÑÖ İäíÉ", "ãÏä ãáÇåí", "ãÓÇÑÍ", "ãÊÇÍİ"],
 
-            ["Ù…ØºØ§Ø³Ù„ Ø³ÙŠØ§Ø±Ø§Øª", "Ù…ØºØ§Ø³Ù„ Ù…Ù„Ø§Ø¨Ø³", "ØµØ§Ù„ÙˆÙ†Ø§Øª Ø­Ù„Ø§Ù‚Ø©", "ØµØ§Ù„ÙˆÙ†Ø§Øª ØªØ¬Ù…ÙŠÙ„", "ÙˆØ±Ø´ ØµÙŠØ§Ù†Ø©"],
+            ["ãÛÇÓá ÓíÇÑÇÊ", "ãÛÇÓá ãáÇÈÓ", "ÕÇáæäÇÊ ÍáÇŞÉ", "ÕÇáæäÇÊ ÊÌãíá", "æÑÔ ÕíÇäÉ"],
 
-            ["Ù…ÙˆÙ„Ø§Øª ØªØ¬Ø§Ø±ÙŠØ©", "Ø³ÙˆØ¨Ø± Ù…Ø§Ø±ÙƒØª", "Ù…Ø­Ù„Ø§Øª Ù…Ù„Ø§Ø¨Ø³", "Ù…Ø­Ù„Ø§Øª Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠØ§Øª", "ØµÙŠØ¯Ù„ÙŠØ§Øª"],
+            ["ãæáÇÊ ÊÌÇÑíÉ", "ÓæÈÑ ãÇÑßÊ", "ãÍáÇÊ ãáÇÈÓ", "ãÍáÇÊ ÅáßÊÑæäíÇÊ", "ÕíÏáíÇÊ"],
 
-            ["Ù…Ø³ØªØ´ÙÙŠØ§Øª", "Ø¹ÙŠØ§Ø¯Ø§Øª", "Ø¹ÙŠØ§Ø¯Ø§Øª Ø£Ø³Ù†Ø§Ù†", "Ù…Ø®ØªØ¨Ø±Ø§Øª Ø·Ø¨ÙŠØ©", "Ù…Ø±Ø§ÙƒØ² Ø¹Ù„Ø§Ø¬ Ø·Ø¨ÙŠØ¹ÙŠ"],
+            ["ãÓÊÔİíÇÊ", "ÚíÇÏÇÊ", "ÚíÇÏÇÊ ÃÓäÇä", "ãÎÊÈÑÇÊ ØÈíÉ", "ãÑÇßÒ ÚáÇÌ ØÈíÚí"],
 
-            ["ÙÙ†Ø§Ø¯Ù‚", "Ø´Ù‚Ù‚ ÙÙ†Ø¯Ù‚ÙŠØ©", "Ù…Ù†ØªØ¬Ø¹Ø§Øª", "Ù†ÙØ²Ù„", "Ù…ÙˆØªÙŠÙ„Ø§Øª"],
+            ["İäÇÏŞ", "ÔŞŞ İäÏŞíÉ", "ãäÊÌÚÇÊ", "äõÒá", "ãæÊíáÇÊ"],
 
-            ["Ù…Ø·Ø§Ø¹Ù… ÙˆØ¬Ø¨Ø§Øª Ø³Ø±ÙŠØ¹Ø©", "Ù…Ø·Ø§Ø¹Ù… Ø¹Ø§Ø¦Ù„ÙŠØ©", "ÙƒØ§ÙÙŠÙ‡Ø§Øª", "Ù…Ø®Ø§Ø¨Ø²", "Ù…Ø·Ø§Ø¹Ù… Ø´Ø¹Ø¨ÙŠØ©"]
+            ["ãØÇÚã æÌÈÇÊ ÓÑíÚÉ", "ãØÇÚã ÚÇÆáíÉ", "ßÇİíåÇÊ", "ãÎÇÈÒ", "ãØÇÚã ÔÚÈíÉ"]
         };
         if (!context.SubCategories.Any())
         {
@@ -96,28 +93,28 @@ public static class DatabaseSeed
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ø§Ù„Ø±ÙŠØ§Ø¶Ø© ÙˆØ§Ù„Ù„ÙŠØ§Ù‚Ø©")!
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÇáÑíÇÖÉ æÇááíÇŞÉ")!
                                     .Single().CategoryId,
                                 Category =
-                                    context.Categories.Where(x => x.CategoryName == "Ø§Ù„Ø±ÙŠØ§Ø¶Ø© ÙˆØ§Ù„Ù„ÙŠØ§Ù‚Ø©")!.Single(),
+                                    context.Categories.Where(x => x.CategoryName == "ÇáÑíÇÖÉ æÇááíÇŞÉ")!.Single(),
                             });
                             break;
                         case 1:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ø´Ø±ÙƒØ§Øª ÙˆÙ…Ø¤Ø³Ø³Ø§Øª")!.Single()
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÔÑßÇÊ æãÄÓÓÇÊ")!.Single()
                                     .CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "Ø´Ø±ÙƒØ§Øª ÙˆÙ…Ø¤Ø³Ø³Ø§Øª")!.Single(),
+                                Category = context.Categories.Where(x => x.CategoryName == "ÔÑßÇÊ æãÄÓÓÇÊ")!.Single(),
                             });
                             break;
                         case 2:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ø­Ø¯Ø§Ø¦Ù‚ ÙˆØ£Ù…Ø§ÙƒÙ† Ù…ÙØªÙˆØ­Ø©")!
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÍÏÇÆŞ æÃãÇßä ãİÊæÍÉ")!
                                     .Single().CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "Ø­Ø¯Ø§Ø¦Ù‚ ÙˆØ£Ù…Ø§ÙƒÙ† Ù…ÙØªÙˆØ­Ø©")!
+                                Category = context.Categories.Where(x => x.CategoryName == "ÍÏÇÆŞ æÃãÇßä ãİÊæÍÉ")!
                                     .Single(),
                             });
                             break;
@@ -125,93 +122,93 @@ public static class DatabaseSeed
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ù…Ø³Ø§Ø¬Ø¯ ÙˆØ¯ÙˆØ± Ø¹Ø¨Ø§Ø¯Ø©")!
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ãÓÇÌÏ æÏæÑ ÚÈÇÏÉ")!
                                     .Single().CategoryId,
                                 Category =
-                                    context.Categories.Where(x => x.CategoryName == "Ù…Ø³Ø§Ø¬Ø¯ ÙˆØ¯ÙˆØ± Ø¹Ø¨Ø§Ø¯Ø©")!.Single(),
+                                    context.Categories.Where(x => x.CategoryName == "ãÓÇÌÏ æÏæÑ ÚÈÇÏÉ")!.Single(),
                             });
                             break;
                         case 4:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ù…Ø±Ø§ÙÙ‚ Ø­ÙƒÙˆÙ…ÙŠØ© ÙˆØ¹Ø§Ù…Ø©")!
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ãÑÇİŞ ÍßæãíÉ æÚÇãÉ")!
                                     .Single().CategoryId,
                                 Category =
-                                    context.Categories.Where(x => x.CategoryName == "Ù…Ø±Ø§ÙÙ‚ Ø­ÙƒÙˆÙ…ÙŠØ© ÙˆØ¹Ø§Ù…Ø©")!.Single(),
+                                    context.Categories.Where(x => x.CategoryName == "ãÑÇİŞ ÍßæãíÉ æÚÇãÉ")!.Single(),
                             });
                             break;
                         case 5:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ù†Ù‚Ù„ ÙˆØ³ÙØ±")!.Single()
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "äŞá æÓİÑ")!.Single()
                                     .CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "Ù†Ù‚Ù„ ÙˆØ³ÙØ±")!.Single(),
+                                Category = context.Categories.Where(x => x.CategoryName == "äŞá æÓİÑ")!.Single(),
                             });
                             break;
                         case 6:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "ØªØ¹Ù„ÙŠÙ…")!.Single()
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÊÚáíã")!.Single()
                                     .CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "ØªØ¹Ù„ÙŠÙ…")!.Single(),
+                                Category = context.Categories.Where(x => x.CategoryName == "ÊÚáíã")!.Single(),
                             });
                             break;
                         case 7:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "ØªØ±ÙÙŠÙ‡ ÙˆÙÙ†ÙˆÙ†")!.Single()
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÊÑİíå æİäæä")!.Single()
                                     .CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "ØªØ±ÙÙŠÙ‡ ÙˆÙÙ†ÙˆÙ†")!.Single(),
+                                Category = context.Categories.Where(x => x.CategoryName == "ÊÑİíå æİäæä")!.Single(),
                             });
                             break;
                         case 8:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ø®Ø¯Ù…Ø§Øª Ø¹Ø§Ù…Ø©")!.Single()
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÎÏãÇÊ ÚÇãÉ")!.Single()
                                     .CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "Ø®Ø¯Ù…Ø§Øª Ø¹Ø§Ù…Ø©")!.Single(),
+                                Category = context.Categories.Where(x => x.CategoryName == "ÎÏãÇÊ ÚÇãÉ")!.Single(),
                             });
                             break;
                         case 9:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "ØªØ³ÙˆÙ‚ ÙˆØªØ¬Ø²Ø¦Ø©")!.Single()
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÊÓæŞ æÊÌÒÆÉ")!.Single()
                                     .CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "ØªØ³ÙˆÙ‚ ÙˆØªØ¬Ø²Ø¦Ø©")!.Single(),
+                                Category = context.Categories.Where(x => x.CategoryName == "ÊÓæŞ æÊÌÒÆÉ")!.Single(),
                             });
                             break;
                         case 10:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ø®Ø¯Ù…Ø§Øª Ø·Ø¨ÙŠØ© ÙˆØµØ­ÙŠØ©")!
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÎÏãÇÊ ØÈíÉ æÕÍíÉ")!
                                     .Single().CategoryId,
                                 Category =
-                                    context.Categories.Where(x => x.CategoryName == "Ø®Ø¯Ù…Ø§Øª Ø·Ø¨ÙŠØ© ÙˆØµØ­ÙŠØ©")!.Single(),
+                                    context.Categories.Where(x => x.CategoryName == "ÎÏãÇÊ ØÈíÉ æÕÍíÉ")!.Single(),
                             });
                             break;
                         case 11:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "ÙÙ†Ø§Ø¯Ù‚ ÙˆØ¥Ù‚Ø§Ù…Ø©")!.Single()
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "İäÇÏŞ æÅŞÇãÉ")!.Single()
                                     .CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "ÙÙ†Ø§Ø¯Ù‚ ÙˆØ¥Ù‚Ø§Ù…Ø©")!.Single(),
+                                Category = context.Categories.Where(x => x.CategoryName == "İäÇÏŞ æÅŞÇãÉ")!.Single(),
                             });
                             break;
                         case 12:
                             context.SubCategories.Add(new SubCategory()
                             {
                                 Name = categoriesWithSubcategories[i][j],
-                                CategoryId = context.Categories.Where(x => x.CategoryName == "Ù…Ø·Ø§Ø¹Ù… ÙˆÙƒØ§ÙÙŠÙ‡Ø§Øª")!.Single()
+                                CategoryId = context.Categories.Where(x => x.CategoryName == "ãØÇÚã æßÇİíåÇÊ")!.Single()
                                     .CategoryId,
-                                Category = context.Categories.Where(x => x.CategoryName == "Ù…Ø·Ø§Ø¹Ù… ÙˆÙƒØ§ÙÙŠÙ‡Ø§Øª")!.Single(),
+                                Category = context.Categories.Where(x => x.CategoryName == "ãØÇÚã æßÇİíåÇÊ")!.Single(),
                             });
                             break;
                     }

@@ -1,9 +1,3 @@
-using Application_Layer.Models.SendDTO.FavouriteController;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Mvc;
-using Application_Layer.Helper;
 
 namespace WebAPI.Controllers.Customer;
 

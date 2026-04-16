@@ -1,6 +1,3 @@
-using Application_Layer.Models.ReciveDTOs.UsersettingsController;
-using Ardalis.Result;
-using Microsoft.AspNetCore.Http;
 
 namespace Application_Layer.Services;
 

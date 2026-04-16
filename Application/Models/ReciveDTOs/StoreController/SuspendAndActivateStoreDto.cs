@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.ComponentModel.DataAnnotations;
 
 namespace Application_Layer.Models.ReciveDTOs.StoreDTOs
 {
     public class SuspendAndActivateStoreDto
     {
-
-        public int PlaceID {  get; set; }
+        public int PlaceID { get; set; }
     }
 }

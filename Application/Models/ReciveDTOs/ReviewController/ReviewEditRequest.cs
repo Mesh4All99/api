@@ -1,7 +1,17 @@
-namespace Application_Layer.Models.ReciveDTOs.ReviewController;
+using System.ComponentModel.DataAnnotations;
 
-public sealed record ReviewEditRequest
+namespace Application_Layer.Models.ReciveDTOs.ReviewController
 {
-    public sbyte RateValue { get; set; }
-    public string? Note { get; set; }
+    public class ReviewEditRequest
+    {
+        [Required(ErrorMessage = "معرف التقييم مطلوب")]
+        public int ReviewId { get; set; }
+
+        [Required(ErrorMessage = "التقييم مطلوب")]
+        [Range(1, 5, ErrorMessage = "التقييم يجب أن يكون بين 1 و 5")]
+        public sbyte RateValue { get; set; }
+
+        [MaxLength(1000, ErrorMessage = "التعليق لا يمكن أن يتجاوز 1000 حرفاً")]
+        public string? Note { get; set; }
+    }
 }

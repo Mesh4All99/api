@@ -1,12 +1,5 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.RequestDTOs;
-using Application_Layer.Services.PlacesManagement;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
-using System.Net;
+
+using Application_Layer.Models.SendDTO.RequestController;
 
 namespace Application_Layer.Services
 {
@@ -117,13 +110,12 @@ namespace Application_Layer.Services
 
                     DataPlase = new RequestForDataPlaseDto
                     {
-                        NamePlace = x.Place.PlaceName,
+                        PlaceName = x.Place.PlaceName,
                         Description = x.Place.Description,
                         MineCategoryName = x.Place.SubCategory.Category.CategoryName,
                         SupCategoryName = x.Place.SubCategory.Name,
-                        NameOwner = x.User.UserName,
-                        WorkHours=x.Place.OpeningTime+" to "+ x.Place.ClosingTime,
                     },
+                    WorkHours = x.Place.OpeningTime + " to " + x.Place.ClosingTime,
 
                     CommericalRegisteration = x.Place.CommericalRegisteration == null ? null : new CommericalRegisterationDto
                     {

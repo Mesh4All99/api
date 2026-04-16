@@ -1,6 +1,3 @@
-using Application_Layer.Models.ReciveDTOs.AuthController;
-using Application_Layer.Models.SendDTO;
-using Ardalis.Result;
 
 namespace Application_Layer.Services;
 

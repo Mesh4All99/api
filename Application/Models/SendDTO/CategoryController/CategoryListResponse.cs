@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Application_Layer.Models.ReciveDTOs.CategoryDTOs
+namespace Application_Layer.Models.SendDTO.CategoryController
 {
     public class CategoryListResponse
     {

@@ -1,13 +1,3 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.AuthController;
-using Application_Layer.Models.SendDTO;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace WebAPI.Controllers.Common;
 

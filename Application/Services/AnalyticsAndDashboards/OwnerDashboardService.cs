@@ -1,13 +1,4 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard;
-using Application_Layer.Models.ReciveDTOs.PlaceController;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
-using System.Net;
+using Microsoft.Extensions.Logging;
 
 namespace Application_Layer.Services
 {
@@ -15,9 +6,11 @@ namespace Application_Layer.Services
     {
 
         private readonly ApplicationDbContext _context;
-        public OwnerDashboardService(ApplicationDbContext context)
+        private readonly ILogger<OwnerDashboardService> _logger;
+        public OwnerDashboardService(ApplicationDbContext context, ILogger<OwnerDashboardService> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
 
@@ -41,7 +34,7 @@ namespace Application_Layer.Services
 
 
 
-        public async Task<Ardalis.Result.Result<StatesOwnerDto>> StatusPlace()
+        public async Task<Result<StatesOwnerDto>> StatusPlace()
         {
             var totalPlace = await _context.Places.CountAsync();
             var totalRate = await _context.Reviews.CountAsync();
@@ -78,19 +71,22 @@ namespace Application_Layer.Services
                 ActivePlase = active
             };
 
-            return Result<StatesOwnerDto>.Success(dto, "�� ��� ��������");
+            return Result<StatesOwnerDto>.Success(dto, "تم جلب احصائيات");
         }
+
+
+
 
 
         public async Task<Result<DetailsPlaceOwnerDto>> DetailsPlaceAsync(int id)
         {
             var place = await _context.Places
-                .Include(p => p.Images).Include(p => p.Rates).Include(x=>x.User)
+                .Include(p => p.Images).Include(p => p.Rates).ThenInclude(r => r.User).Include(x=>x.User)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.PlaceId == id);
 
             if (place == null)
-                return Result<DetailsPlaceOwnerDto>.NotFound("������ ��� �����");
+                return Result<DetailsPlaceOwnerDto>.NotFound("المكان غير موجود");
 
             var totalRates = place.Rates.Count();
             var average = totalRates == 0
@@ -132,8 +128,73 @@ namespace Application_Layer.Services
 
 
 
-            return Ardalis.Result.Result<DetailsPlaceOwnerDto>.Success(dto, "�� ��� ������ ������");
+            return Result<DetailsPlaceOwnerDto>.Success(dto, "تم عرض تفاصيل المكان");
         }
+
+
+
+
+
+
+
+
+
+        public async Task<Result<RejectedDetailsOwnerDto>> RejectedDetailsOwnerAsync(int id)
+        {
+            var result = await _context.Places
+                .Where(p => p.PlaceId == id)
+                .Select(p => new
+                {
+                    p.State,
+                    Dto = new RejectedDetailsOwnerDto
+                    {
+                        PlaceName = p.PlaceName,
+                        Status = p.State.ToString(),
+                        Images = p.Images.Select(i => i.ImageUrl).ToList(),
+                        Phones = p.Phones.Select(ph => ph.Number).ToList(),
+
+                        CommericalRegisteration = p.CommericalRegisteration == null ? null : new CommericalRegisterationDto
+                        {
+                            CrNumber = p.CommericalRegisteration.CrNumber,
+                            NameCommericalRegisteration = p.CommericalRegisteration.EntityName,
+                            ImgeUrl = p.CommericalRegisteration.ImagePath
+                        },
+
+                        DataPlase = p.SubCategory == null ? null : new RequestForDataPlaseDto
+                        {
+                            PlaceName = p.PlaceName,
+                            MineCategoryName = p.SubCategory.Category.CategoryName,
+                            SupCategoryName = p.SubCategory.Name,
+                            Description = p.Description,
+                        },
+
+                        WorkHours = $"{p.OpeningTime:hh\\:mm} - {p.ClosingTime:hh\\:mm}",
+
+                        LocationAndAddres = p.Location == null ? null : new RequestForLocationDto
+                        {
+                            NearestLandmark = p.Location.NearestLandmark,
+                            Latitude = p.Location.Latitude,
+                            Longitude = p.Location.Longitude,
+                            NameDistrict = p.Location.District.Name,
+                            NameDirectorate = p.Location.District.Directorate.Name
+                        }
+                    }
+                })
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            if (result == null)
+                return Result<RejectedDetailsOwnerDto>.NotFound("المكان غير موجود");
+
+            if (result.State != PlaceStatus.Rejected)
+                return Result<RejectedDetailsOwnerDto>.Conflict($"لا يمكن عرض تفاصيل الرفض لأن حالة المكان هي: {result.State}");
+
+            return Result<RejectedDetailsOwnerDto>.Success(result.Dto, "تم عرض تفاصيل رفض المكان");
+        }
+
+
+
+
 
         public async Task<Result<PaginatedResult<ResponsePlaseOwnerDto>>> GetPlaseAllAsync(OwnerDashbordFilter filter)
         {
@@ -182,7 +243,7 @@ namespace Application_Layer.Services
                 .Sucess(places, totalCount, page, pageSize);
 
             return Ardalis.Result.Result<PaginatedResult<ResponsePlaseOwnerDto>>
-                .Success(paginatedPlace, "�� ��� �������� �����");
+                .Success(paginatedPlace, "تم جلب البيانات بنجاح");
         }
 
 
@@ -207,7 +268,7 @@ namespace Application_Layer.Services
                 .ToListAsync();
 
           
-            return Result.Success(directorates, "�� ��� �������� �����");
+            return Result.Success(directorates, "تم جلب البيانات بنجاح");
         }
 
 
@@ -216,43 +277,44 @@ namespace Application_Layer.Services
 
 
 
-        public async Task<Result<CreatePlaceOwnerDto>> CreatePlaceAsync(CreatePlaceOwnerDto dto)
+        public async Task<Result<CreatePlaceOwnerDto>> CreatePlaceAsync(CreatePlaceOwnerDto dto, string userId)
         {
             try
             {
                 if (dto == null)
-                    return Ardalis.Result.Result<CreatePlaceOwnerDto>.Error( "������ ��� �����");
+                    return Result<CreatePlaceOwnerDto>.Error("بيانات غير صالحة");
 
-                var user = await _context.Users.Where(x => x.Role.Name == "Owner").FirstOrDefaultAsync(x => x.Id == "01d17e48-fd2a-4e0a-9615-d9425bfaca35");
+                var user = await _context.Users
+                    .Where(x => x.Role.Name == "Owner")
+                    .FirstOrDefaultAsync(x => x.Id == userId);
+
                 if (user == null)
-                    return Ardalis.Result.Result<CreatePlaceOwnerDto>.NotFound( "�������� ��� �����");
+                    return Result<CreatePlaceOwnerDto>.NotFound("المستخدم غير موجود");
 
-                var commercial = await _context.Registerations.FirstOrDefaultAsync(x => x.CrNumber == dto.CommercialRegisterNumber);
+                var commercial = await _context.Registerations
+                    .FirstOrDefaultAsync(x => x.CrNumber == dto.CommercialRegisterNumber);
 
                 if (commercial == null)
                 {
+                    // حفظ صورة السجل التجاري باستخدام SaveFileAsync
+                    var commercialImagePath = await SaveFileAsync(dto.ImagePathCommercialRegister);
+
                     commercial = new CommericalRegisteration
                     {
                         CrNumber = dto.CommercialRegisterNumber,
                         EntityName = dto.CompanyName,
                         ExpirationDate = DateTime.UtcNow.AddYears(3),
                         UserId = user.Id,
-                        ImagePath = dto.ImagePathCommercialRegister.ToString()
+                        ImagePath = commercialImagePath
                     };
 
-
-
                     _context.Registerations.Add(commercial);
-                    await _context.SaveChangesAsync();
+                    // لا داعي لاستدعاء SaveChangesAsync هنا، EF سيهتم بالربط
                 }
-                
 
-                var district = await _context.Districts
-                    .Include(x => x.Directorate)
-                    .FirstOrDefaultAsync(x => x.Id == dto.DistrictId);
-
-                if (district == null)
-                    return Result.Error("������� ��� ������");
+                var districtExists = await _context.Districts.AnyAsync(x => x.Id == dto.DistrictId);
+                if (!districtExists)
+                    return Result.Error("المنطقة غير موجودة");
 
                 var request = new Request
                 {
@@ -264,8 +326,8 @@ namespace Application_Layer.Services
                     {
                         UserId = user.Id,
                         PlaceName = dto.PlaceName,
-                        OpeningTime=dto.OpeningTime,
-                        ClosingTime=dto.ClosingTime,
+                        OpeningTime = dto.OpeningTime,
+                        ClosingTime = dto.ClosingTime,
                         Location = new Location
                         {
                             NearestLandmark = dto.NearestLandmark,
@@ -276,13 +338,9 @@ namespace Application_Layer.Services
 
                         SubCategoryId = dto.SubCategoryId,
                         Description = dto.Description,
-                        CommericalRegisterationId = commercial.Id,
+                        CommericalRegisteration = commercial // نربط الكائن مباشرة
                     }
                 };
-
-
-
-
 
                 if (dto.Images != null && dto.Images.Any())
                 {
@@ -293,117 +351,148 @@ namespace Application_Layer.Services
                     }
                 }
 
-
                 if (dto.PhoneNumber != null && dto.PhoneNumber.Any())
                 {
-
                     foreach (var Number in dto.PhoneNumber)
                     {
                         request.Place.Phones.Add(new PhoneNumber
                         {
                             Number = Number,
                         });
-
                     }
-
                 }
-
 
                 _context.Requests.Add(request);
 
                 await _context.SaveChangesAsync();
 
-                return Result<CreatePlaceOwnerDto>.Success(dto, "�� ����� ����� �����");
+                return Result<CreatePlaceOwnerDto>.Success(dto, "تم إنشاء المحل بنجاح");
             }
             catch (Exception ex)
             {
-                var inner = ex.InnerException?.Message;
-                Console.WriteLine(inner);
-                return Result<CreatePlaceOwnerDto>.Error( "��� ��� ����� ����� �����");
+                _logger.LogError(ex, "Error creating place for user {UserId}", userId);
+                return Result<CreatePlaceOwnerDto>.Error("حدث خطأ أثناء إنشاء المحل");
             }
         }
 
 
 
-        public async Task<Result<UpdatePlaceOwnerDto>> UpdatePlaceAsync(int id, UpdatePlaceOwnerDto dto)
+        public async Task<Result<UpdatePlaceOwnerDto>> UpdatePlaceAsync(int id, UpdatePlaceOwnerDto dto, string userId)
         {
-            if (dto == null)
-                return Result.Error("������ ��� �����");
-
-            var place = await _context.Places
-                .Include(x => x.Phones)
-                .Include(x => x.Location)
-                .FirstOrDefaultAsync(x => x.PlaceId == id);
-
-            if (place == null)
-                return Result.NotFound("����� ��� �����");
-
-            var commercial = await _context.Registerations
-                .FirstOrDefaultAsync(x => x.CrNumber == dto.CommercialRegisterNumber);
-
-            if (commercial == null)
-                return Result.NotFound("����� ������� ��� �����");
-
-            var districtExists = await _context.Districts
-                .AnyAsync(x => x.Id == dto.DistrictId);
-
-            if (!districtExists)
-                return Result.Error("������� ��� ������");
-
-       
-            place.PlaceName = dto.PlaceName;
-            place.Description = dto.Description;
-            place.SubCategoryId = dto.SubCategoryId;
-            place.CommericalRegisterationId = commercial.Id;
-
-         
-            if (place.Location == null)
+            try
             {
-                place.Location = new Location();
-            }
+                if (dto == null)
+                    return Result.Error("بيانات غير صالحة");
 
-            place.Location.NearestLandmark = dto.NearestLandmark;
-            place.Location.Latitude = dto.Latitude;
-            place.Location.Longitude = dto.Longitude;
-            place.Location.DistrictId = dto.DistrictId;
+                var place = await _context.Places
+                    .Include(x => x.Phones)
+                    .Include(x => x.Location)
+                    .FirstOrDefaultAsync(x => x.PlaceId == id);
 
-      
-            commercial.EntityName = dto.CompanyName;
+                if (place == null)
+                    return Result.NotFound("المحل غير موجود");
 
-      
-            place.Phones.Clear();
-
-            if (dto.PhoneNumber != null && dto.PhoneNumber.Any())
-            {
-                foreach (var number in dto.PhoneNumber)
+                // التحقق من الملكية
+                if (place.UserId != userId)
                 {
-                    place.Phones.Add(new PhoneNumber
-                    {
-                        Number = number.Trim()
-                    });
+                    _logger.LogWarning("User {UserId} attempted to update place {PlaceId} belonging to another user.", userId, id);
+                    return Result.Error("ليس لديك صلاحية لتعديل هذا المحل");
                 }
+
+                // التحقق من السجل التجاري
+                var commercial = await _context.Registerations
+                    .FirstOrDefaultAsync(x => x.CrNumber == dto.CommercialRegisterNumber);
+
+                if (commercial == null)
+                    return Result.NotFound("السجل التجاري غير موجود");
+
+                // التأكد أن السجل التجاري يخص نفس المستخدم لتجنب التلاعب
+                if (commercial.UserId != userId)
+                {
+                    return Result.Error("السجل التجاري المزود لا ينتمي لحسابك");
+                }
+
+                var districtExists = await _context.Districts
+                    .AnyAsync(x => x.Id == dto.DistrictId);
+
+                if (!districtExists)
+                    return Result.Error("المنطقة غير موجودة");
+
+                // تحديث المعلومات الأساسية
+                place.PlaceName = dto.PlaceName;
+                place.Description = dto.Description;
+                place.SubCategoryId = dto.SubCategoryId;
+                place.CommericalRegisterationId = commercial.Id;
+
+                // تحديث الموقع
+                if (place.Location == null)
+                {
+                    place.Location = new Location();
+                }
+
+                place.Location.NearestLandmark = dto.NearestLandmark;
+                place.Location.Latitude = dto.Latitude;
+                place.Location.Longitude = dto.Longitude;
+                place.Location.DistrictId = dto.DistrictId;
+
+                // تحديث بيانات الشركة في السجل التجاري
+                commercial.EntityName = dto.CompanyName;
+
+                // تحديث أرقام الهاتف
+                place.Phones.Clear();
+                if (dto.PhoneNumber != null && dto.PhoneNumber.Any())
+                {
+                    foreach (var number in dto.PhoneNumber)
+                    {
+                        if (!string.IsNullOrWhiteSpace(number))
+                        {
+                            place.Phones.Add(new PhoneNumber
+                            {
+                                Number = number.Trim()
+                            });
+                        }
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                return Result.Success(dto, "تم تحديث المحل بنجاح");
             }
-
-            await _context.SaveChangesAsync();
-
-            return Result.Success(dto, "�� ����� ����� �����");
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating place {PlaceId} for user {UserId}", id, userId);
+                return Result.Error("حدث خطأ أثناء تحديث المحل");
+            }
         }
 
 
 
-        public async Task<Result<string>> DeletePlaceAsync(int id)
+        public async Task<Result<string>> DeletePlaceAsync(int id, string userId)
         {
-            var place = await _context.Places.FindAsync(id);
-
-            if (place == null)
+            try
             {
-                return Result<string>.NotFound( "������ ��� �����");
+                var place = await _context.Places.FindAsync(id);
+
+                if (place == null)
+                {
+                    return Result<string>.NotFound("المكان غير موجود");
+                }
+
+                if (place.UserId != userId)
+                {
+                    _logger.LogWarning("User {UserId} unauthorized attempt to delete place {PlaceId}", userId, id);
+                    return Result<string>.Error("ليس لديك صلاحية لحذف هذا المكان");
+                }
+
+                _context.Places.Remove(place);
+                await _context.SaveChangesAsync();
+
+                return Result<string>.Success("تم حذف المكان بنجاح");
             }
-
-            _context.Places.Remove(place);
-            await _context.SaveChangesAsync();
-
-            return Result<string>.Success("�� ��� ������ �����");
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error deleting place {PlaceId} for user {UserId}", id, userId);
+                return Result<string>.Error("حدث خطأ أثناء حذف المكان");
+            }
         }
 
 

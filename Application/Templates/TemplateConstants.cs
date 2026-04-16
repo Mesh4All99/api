@@ -1,4 +1,4 @@
-﻿namespace Application_Layer.Templates;
+namespace Application_Layer.Templates;
 
 public static class TemplateConstants
 {

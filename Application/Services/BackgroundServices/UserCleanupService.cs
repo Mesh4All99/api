@@ -1,6 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services.BackgroundServices;
 

@@ -1,12 +1,4 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.CategoryController;
-using Application_Layer.Models.ReciveDTOs.CategoryDTOs;
-using Application_Layer.Models.ReciveDTOs.StoreDTOs;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
-using System.Net;
+using Application_Layer.Models.SendDTO.CategoryController;
 
 namespace Application_Layer.Services
 {
@@ -18,64 +10,14 @@ namespace Application_Layer.Services
         {
             _context = context;
         }
+
         public IQueryable<Category> CategoryFilter(IQueryable<Category> query, string search)
         {
-
             if (string.IsNullOrWhiteSpace(search))
                 return query;
 
             return query.Where(x => EF.Functions.Like(x.CategoryName, $"%{search}%"));
-
         }
-
-
-
-        //public async Task<Result<CategoryListResponse>> GetCategoryAllAsync(string? search)
-        //{
-
-
-        //    var query = _context.Categories.Include(x=>x.SubCategories).AsNoTracking();
-        //    if (!string.IsNullOrEmpty(search))
-        //    {
-        //        query = CategoryFilter(query, search);
-        //    }
-
-        //    var totalCount = await query.CountAsync();
-
-        //    if (totalCount == 0)
-        //    {
-        //        return Result<CategoryListResponse>.NotFound(
-
-        //            "áã íÊã ÇáÚËæÑ Úáì ÈíÇäÇÊ");
-        //    }
-
-        //    var categories = await query.Select(x => new CategoryResponse
-        //    {
-        //        CategoryIcon = x.CategoryIcon,
-        //        CategoryName = x.CategoryName,
-        //        SubCategory = x.SubCategories.Select(x => new SupCategoryResponseDto
-        //        {
-        //            SupCategoryName = x.Name,
-        //            SupCategoryID = x.SubCategoryId,
-
-
-        //        }).ToList()
-        //    }).ToListAsync();
-
-        //    if (categories != null)
-        //    {
-        //        return Result<CategoryListResponse>.Success(new CategoryListResponse
-        //        {
-        //            categories = categories,
-        //            totalCount = categories.Count()
-        //        }, "Êã ÌáÈ ÈíÇäÇÊ");
-        //    }
-        //    return Result<CategoryListResponse>.Error( "İÔá ÇáÚãáíÉ ");
-
-
-
-        //}
-
 
         public async Task<Result<CategoryListResponse>> GetCategoryAllAsync(string? search)
         {
@@ -92,17 +34,17 @@ namespace Application_Layer.Services
                 {
                     CategoryIcon = x.CategoryIcon,
                     CategoryName = x.CategoryName,
-                    SubCategory = x.SubCategories.Select(s => new SupCategoryResponseDto
+                    SubCategory = x.SubCategories.Select(s => new SubCategoryResponse
                     {
-                        SupCategoryName = s.Name,
-                        SupCategoryID = s.SubCategoryId
+                        SubCategoryName = s.Name,
+                        SubCategoryId = s.SubCategoryId
                     }).ToList()
                 })
                 .ToListAsync();
 
             if (!categories.Any())
             {
-                return Result<CategoryListResponse>.NotFound("áã íÊã ÇáÚËæÑ Úáì ÈíÇäÇÊ");
+                return Result<CategoryListResponse>.NotFound("Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ Ø§Ù„ÙØ¦Ø©");
             }
 
             return Result<CategoryListResponse>.Success(
@@ -111,25 +53,20 @@ namespace Application_Layer.Services
                     categories = categories,
                     totalCount = categories.Count
                 },
-                "Êã ÌáÈ ÇáÈíÇäÇÊ"
+                "ØªÙ… Ø¬Ù„Ø¨ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø¨Ù†Ø¬Ø§Ø­"
             );
         }
-
-
-
-
 
         public async Task<Result<CreateCategoryDto>> CreateCategory(CreateCategoryDto dto)
         {
             if (dto == null)
-                return Result<CreateCategoryDto>.Error( "İÔá ÇáÚãáíÉ");
+                return Result<CreateCategoryDto>.Error("Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª ÙØ§Ø±ØºØ©");
 
             var entity = CreateCategoryDto.ToEntity(dto);
 
-            if (_context.Categories.Any(x=>x.CategoryName==dto.CategoryName))
+            if (_context.Categories.Any(x => x.CategoryName == dto.CategoryName))
             {
-                return Result<CreateCategoryDto>.Error( " ãæÌæÏ ÇáİÆÉ ÈÇáİÚá");
-
+                return Result<CreateCategoryDto>.Error("Ø§Ù„ÙØ¦Ø© Ù…ÙˆØ¬ÙˆØ¯Ø© Ù…Ø³Ø¨Ù‚Ø§Ù‹");
             }
 
             if (dto.CategoryIcon != null)
@@ -152,9 +89,8 @@ namespace Application_Layer.Services
             await _context.Categories.AddAsync(entity);
             await _context.SaveChangesAsync();
 
-            return Result<CreateCategoryDto>.Success(dto, "ÊãÊ ÇáÅÖÇİÉ ÈäÌÇÍ");
+            return Result<CreateCategoryDto>.Success(dto, "ØªÙ…Øª Ø§Ù„Ø¥Ø¶Ø§ÙØ© Ø¨Ù†Ø¬Ø§Ø­");
         }
-
 
         public async Task<Result<UpdateCategoryDto>> UpdateCategory(int id, UpdateCategoryDto dto)
         {
@@ -163,14 +99,13 @@ namespace Application_Layer.Services
             {
                 UpdateCategoryDto.UpdateEntity(category, dto);
                 await _context.SaveChangesAsync();
-                return Ardalis.Result.Result<UpdateCategoryDto>.Success(dto, "Êã ÇáÊÚÏíá ÈäÌÇÍ");
+                return Result<UpdateCategoryDto>.Success(dto, "ØªÙ… Ø§Ù„ØªØ¹Ø¯ÙŠÙ„ Ø¨Ù†Ø¬Ø§Ø­");
             }
             else
             {
-                return Ardalis.Result.Result<UpdateCategoryDto>.NotFound( "áã íÊã ÇáÚËæÑ Úáì ÈíÇäÇÊ");
+                return Result<UpdateCategoryDto>.NotFound("Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ Ø§Ù„ÙØ¦Ø©");
             }
         }
-
 
         public async Task<Result<string>> DeleteCategory(int id)
         {
@@ -179,42 +114,38 @@ namespace Application_Layer.Services
             {
                 _context.Categories.Remove(category);
                 await _context.SaveChangesAsync();
-                return Ardalis.Result.Result<string>.Success("Êã ÍĞİ ÈäÌÇÍ");
+                return Result<string>.Success("ØªÙ… Ø§Ù„Ø­Ø°Ù Ø¨Ù†Ø¬Ø§Ø­");
             }
             else
             {
-                return Result<string>.NotFound( "áã íÊã ÚËæÑ Úáíå áí ÍĞİå");
+                return Result<string>.NotFound("Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ Ø§Ù„ÙØ¦Ø©");
             }
-
         }
 
         public async Task<Result<CategoryResponse>> GetCategory(int id)
         {
             var category = await _context.Categories
                 .Include(c => c.SubCategories)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(c => c.CategoryId == id);
 
             if (category == null)
             {
-                return Ardalis.Result.Result<CategoryResponse>
-                    .NotFound( "áã íÊã ÇáÚËæÑ Úáì ÇáİÆÉ");
+                return Result<CategoryResponse>.NotFound("Ù„Ù… ÙŠØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ Ø§Ù„ÙØ¦Ø©");
             }
 
             var response = new CategoryResponse
             {
                 CategoryName = category.CategoryName,
                 CategoryIcon = category.CategoryIcon,
-                SubCategory = category.SubCategories.Select(x=>new SupCategoryResponseDto
+                SubCategory = category.SubCategories.Select(x => new SubCategoryResponse
                 {
-                    SupCategoryID=x.SubCategoryId,
-                    SupCategoryName=x.Name,
-                    
-
+                    SubCategoryId = x.SubCategoryId,
+                    SubCategoryName = x.Name,
                 }).ToList()
             };
 
-            return Ardalis.Result.Result<CategoryResponse>
-                .Success(response, "Êã ÇáÚËæÑ Úáì ÇáİÆÉ");
+            return Result<CategoryResponse>.Success(response, "ØªÙ… Ø§Ù„Ø¹Ø«ÙˆØ± Ø¹Ù„Ù‰ Ø§Ù„ÙØ¦Ø©");
         }
     }
 }

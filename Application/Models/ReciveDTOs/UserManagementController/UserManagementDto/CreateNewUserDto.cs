@@ -1,56 +1,33 @@
-﻿using Ardalis.Result;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Identity;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Text;
-using static Application_Layer.Helper.Routing;
 
 namespace Application_Layer.Models.ReciveDTOs.UserManagementController.UserManagementDto
 {
     public class CreateNewUserDto
     {
-
-
-        [Required(ErrorMessage = "عفواً، اسم المستخدم مطلوب")]
+        [Required(ErrorMessage = "اسم المستخدم مطلوب")]
+        [MaxLength(50, ErrorMessage = "اسم المستخدم لا يمكن أن يتجاوز 50 حرفاً")]
         public string Username { get; set; } = null!;
-        [EmailAddress(ErrorMessage = "عفواً، البريد الألكتروني مطلوب")]
+
+        [Required(ErrorMessage = "البريد الإلكتروني مطلوب")]
+        [EmailAddress(ErrorMessage = "البريد الإلكتروني غير صحيح")]
+        [MaxLength(100, ErrorMessage = "البريد الإلكتروني لا يمكن أن يتجاوز 100 حرفاً")]
         public string Email { get; set; } = null!;
+
+        [Required(ErrorMessage = "رقم الهاتف مطلوب")]
+        [Phone(ErrorMessage = "رقم الهاتف غير صحيح")]
+        [MaxLength(20, ErrorMessage = "رقم الهاتف لا يمكن أن يتجاوز 20 حرفاً")]
         public string Phone { get; set; } = null!;
 
-        [Required(ErrorMessage = "يرجى ادخال كلمة المرور، هذا الحقل لا يمكن ان يكون فارغاً.")]
+        [Required(ErrorMessage = "كلمة المرور مطلوبة")]
         [DataType(DataType.Password)]
+        [MaxLength(100, ErrorMessage = "كلمة المرور لا يمكن أن تتجاوز 100 حرفاً")]
         public string Password { get; set; } = null!;
+
+        [Required(ErrorMessage = "تأكيد كلمة المرور مطلوب")]
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm Password")]
-        [Compare("Password", ErrorMessage = "حقل كلمة المرور و حقل تأكيد كلمة المرور لايتطابقان يرجى ادخال نفس كلمة المرور.")]
+        [Compare("Password", ErrorMessage = "كلمة المرور وتأكيد كلمة المرور لا يتطابقان")]
         public string ConfirmPassword { get; set; } = null!;
+
         public UserType UserType { get; set; }
-
-
-
-
-
-
-
-        //public User ToEntity(CreateNewUserDto Dto)
-        //{
-
-          
-        //    return new User
-        //    {
-        //        UserName = Dto.Username,
-        //        Email = Dto.Email,
-        //        PhoneNumber = Dto.Phone,
-        //        PasswordHash = Dto.Password,
-                
-        //        //Role = Dto.UserType.ToString(),
-        //        CreatedAt = DateTime.UtcNow,
-        //        Status = UserStatus.Active
-        //    };
-        //}
-
     }
 }

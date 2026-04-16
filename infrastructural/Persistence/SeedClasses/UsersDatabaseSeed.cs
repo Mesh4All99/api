@@ -1,6 +1,3 @@
-using Bogus;
-using Domain_Layer.Entities;
-using Microsoft.AspNetCore.Identity;
 
 namespace Persistence_Layer.Persistence.SeedClasses;
 

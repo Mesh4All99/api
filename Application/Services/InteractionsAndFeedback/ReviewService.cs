@@ -1,14 +1,3 @@
-using Application_Layer.MappingProfile;
-using Application_Layer.Models.ReciveDTOs.ReviewController;
-using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
-using Application_Layer.Models.SendDTO.ReviewController;
-using Application_Layer.Models.SendDTO.ReviewReactionController;
-using Ardalis.Result;
-using Domain_Layer.Entities;
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
 
 namespace Application_Layer.Services;
 

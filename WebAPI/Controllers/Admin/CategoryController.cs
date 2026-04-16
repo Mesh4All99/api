@@ -1,13 +1,6 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.CategoryDTOs;
-using Application_Layer.Services;
 
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+
+using Application_Layer.Models.SendDTO.CategoryController;
 
 namespace WebAPI.Controllers.Admin
 {
@@ -32,8 +25,8 @@ namespace WebAPI.Controllers.Admin
 
        // [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
-        [HttpPost(Routing.Categories.GetById)]
-        public async Task<Result<CategoryResponse>> GetCategories( int id )
+        [HttpGet(Routing.Categories.GetById)]
+        public async Task<Result<CategoryResponse>> GetCategory( int id )
         {
             return  await _categoryService.GetCategory(id);
         }

@@ -1,10 +1,3 @@
-using Application_Layer.Models.ReciveDTOs.SubcategoryController;
-using Application_Layer.Models.SendDTO.subcategory;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Mvc;
-using Application_Layer.Helper;
 
 namespace WebAPI.Controllers;
 
@@ -21,7 +14,7 @@ public class SubcategoryController(ISubCategoryService service) : ControllerBase
     
     [TranslateResultToActionResult]
     [HttpGet(Routing.Subcategories.GetByCategoryId)]
-    public async Task<Result<List<SubCategoryResponse>>> GetSubCategories(int categoryId,  int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<Application_Layer.Models.SendDTO.subcategory.SubCategoryResponse>>> GetSubCategories(int categoryId,  int pageNumber = 1, int pageSize = 10)
     {
         return await service.GetSubCategories(categoryId,  pageNumber, pageSize);
         

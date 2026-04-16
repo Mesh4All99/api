@@ -1,10 +1,3 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.StoreDTOs;
-using Ardalis.Result;
-using Domain_Layer.Enums;
-using Microsoft.EntityFrameworkCore;
-using Persistence_Layer.Persistence;
-using System.Net;
 
 namespace Application_Layer.Services
 {

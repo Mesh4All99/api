@@ -1,7 +1,3 @@
-using System.Security.Claims;
-using Domain_Layer.Entities;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 
 namespace Application_Layer.Services;
 
