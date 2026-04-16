@@ -1,7 +1,3 @@
-ï»¿using Domain_Layer.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
 {
@@ -18,9 +14,9 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
         public string DirectorateName { get; set; } = null!;
         //// Location
         public string NearestLandmark { get; set; } = null!;
-        // Ø®Ø· Ø§Ù„Ø¹Ø±Ø¶
+        // ÎØ ÇáÚÑÖ
         public double Latitude { get; set; }
-        // Ø®Ø· Ø·ÙˆÙ„
+        // ÎØ Øæá
 
         public double Longitude { get; set; }
 

@@ -1,12 +1,5 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.RequestDTOs;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+
+using Application_Layer.Models.SendDTO.RequestController;
 
 namespace WebAPI.Controllers.Admin
 {
@@ -52,6 +45,22 @@ namespace WebAPI.Controllers.Admin
             return await _requestService.RejectOrderAsync(orderId, Reason);
 
         }
+
+
+
+
+
+      //  [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+
+        [HttpGet("RequestDetails/{id:int}")]
+        public async Task<Result<RequestDetailsDto>> RequestDetails(int Id)
+        {
+            return await _requestService.RequestDetails(Id);
+
+        }
+
+
 
 
 

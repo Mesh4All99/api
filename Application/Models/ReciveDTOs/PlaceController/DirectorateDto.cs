@@ -1,7 +1,3 @@
-﻿using Domain_Layer.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application_Layer.Models.ReciveDTOs.PlaceController
 {

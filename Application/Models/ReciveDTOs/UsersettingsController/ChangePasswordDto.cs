@@ -1,16 +1,23 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Application_Layer.Models.ReciveDTOs.UsersettingsController;
-
-public record ChangePasswordDto
+namespace Application_Layer.Models.ReciveDTOs.UsersettingsController
 {
-    [Required(ErrorMessage = "لتغير كلمة المرور يجب إدخال كلمة المرور القديمة اولاً.")]
-    [DataType(DataType.Password)]
-    public string OldPassword { get; set; } = null!;
+    public class ChangePasswordDto
+    {
+        [Required(ErrorMessage = "كلمة المرور الحالية مطلوبة")]
+        [DataType(DataType.Password)]
+        [MaxLength(100, ErrorMessage = "كلمة المرور الحالية لا يمكن أن تتجاوز 100 حرفاً")]
+        public string OldPassword { get; set; } = null!;
 
-    [Required(ErrorMessage = "الرجاء إدخال كلمة السر الجديدة")]
-    [DataType(DataType.Password)]
-    [MinLength(6,ErrorMessage = "كلمة السر الجديدة لا يمكن ان تكون اقل من 6 خانات.")]
-    public string NewPassword { get; set; } = null!;
+        [Required(ErrorMessage = "كلمة المرور الجديدة مطلوبة")]
+        [DataType(DataType.Password)]
+        [MaxLength(100, ErrorMessage = "كلمة المرور الجديدة لا يمكن أن تتجاوز 100 حرفاً")]
+        public string NewPassword { get; set; } = null!;
 
+        [Required(ErrorMessage = "تأكيد كلمة المرور مطلوب")]
+        [DataType(DataType.Password)]
+        [MaxLength(100, ErrorMessage = "تأكيد كلمة المرور لا يمكن أن يتجاوز 100 حرفاً")]
+        [Compare("NewPassword", ErrorMessage = "كلمة المرور وتأكيد كلمة المرور لا يتطابقان")]
+        public string ConfirmPassword { get; set; } = null!;
+    }
 }

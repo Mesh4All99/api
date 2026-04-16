@@ -1,13 +1,4 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.UserManagementController.UserManagementDto;
-using Application_Layer.Services;
-using Application_Layer.Services.Impl;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+
 
 namespace WebAPI.Controllers.Admin
 {
@@ -60,6 +51,20 @@ namespace WebAPI.Controllers.Admin
             return await _userService.ChangeUserStatusAsync(dto.UserId, dto.Status);
 
         }
+
+
+
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+
+        [HttpPost("CreateNewUser")]
+        public async Task<Result<CreateNewUserDto>> CreateNewUser([FromBody] CreateNewUserDto dto)
+        {
+            return await _userService.CreateNewUserAsync(dto);
+
+        }
+
+
 
 
     }

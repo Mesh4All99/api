@@ -1,0 +1,16 @@
+
+namespace Application_Layer.Services
+{
+    public interface IUserManagementService
+    {
+        Task<Result<string>> ChangeUserStatusAsync(int userId, UserStatus newStatus);
+        Task<Result<SuspendAndActivateUserDto>> ActivateUserAsync(string UserId);
+        Task<Result<SuspendAndActivateUserDto>> SuspendUserAsync(string UserID);
+        Task<Result<PaginatedResult<UserManegeResponse>>> GetAllAsync(UserFilterDto filterDto);
+        Task<Result<CreateNewUserDto>> CreateNewUserAsync(CreateNewUserDto model);
+
+
+
+
+    }
+}

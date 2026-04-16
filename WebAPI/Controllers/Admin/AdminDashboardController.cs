@@ -1,16 +1,7 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardController;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
-using WebAPI.Controllers.Common;
 namespace WebAPI.Controllers.Admin
 {
-    [Authorize(Roles = "Admin")]
+   // [Authorize(Roles = "Admin")]
+    [ApiController]
 
     public class AdminDashboardController : ControllerBase
     {

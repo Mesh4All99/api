@@ -1,9 +1,3 @@
-using System.Text.Json.Serialization;
-using Persistence_Layer;
-using Application_Layer;
-using Persistence_Layer.Persistence;
-using Scalar.AspNetCore;
-using WebAPI;
 
 var builder = WebApplication.CreateBuilder(args);
 

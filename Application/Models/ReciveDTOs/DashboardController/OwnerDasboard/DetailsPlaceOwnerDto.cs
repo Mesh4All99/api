@@ -1,8 +1,3 @@
-﻿using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
 {

@@ -1,11 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Application_Layer.Models.ReciveDTOs.UsersettingsController;
-
-public record UserProfileChangeDto
+namespace Application_Layer.Models.ReciveDTOs.UsersettingsController
 {
-    [MaxLength(20,ErrorMessage = "هذا الحقل لا يمكن ان يكون أطول من 20 خانة.")]
-    public string? UserName { get; set; }
+    public class UserProfileChangeDto
+    {
+        [MaxLength(50, ErrorMessage = "اسم المستخدم لا يمكن أن يتجاوز 50 حرفاً")]
+        public string? UserName { get; set; }
 
-    public string? Bio { get; set; } = string.Empty;
+        [MaxLength(500, ErrorMessage = "الوصف الشخصي لا يمكن أن يتجاوز 500 حرفاً")]
+        public string? Bio { get; set; } = string.Empty;
+    }
 }

@@ -1,8 +1,7 @@
-namespace Domain_Layer.Enums;
-
 public enum PlaceStatus
 {
-    Active,
-    Banned,
-    Suspended,
+    Active,      // фди
+    Pending,     // оэЯ ЧсубЧЬкЩ
+    Rejected,    // убнцж
+    Closed       // улсо
 }

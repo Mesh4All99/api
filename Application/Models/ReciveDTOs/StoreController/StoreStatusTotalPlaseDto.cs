@@ -1,6 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application_Layer.Models.ReciveDTOs.StoreDTOs
 {
@@ -9,9 +6,9 @@ namespace Application_Layer.Models.ReciveDTOs.StoreDTOs
 
         
             public int Total { get; set; }
-            public int Suspended { get; set; }
-            public int Approved { get; set; }
-            public int Banned { get; set; }
+            public int Active  { get; set; }
+            public int Pending  { get; set; }
+            public int Rejected {get; set; }
         
 
     }

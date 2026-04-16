@@ -1,13 +1,4 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.CategoryController;
-using Application_Layer.Models.ReciveDTOs.StoreDTOs;
-using Application_Layer.Services;
-using Application_Layer.Services.Impl;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+
 
 namespace WebAPI.Controllers.Admin
 {
@@ -47,7 +38,7 @@ namespace WebAPI.Controllers.Admin
         [HttpPatch(Routing.Stores.Suspend)]
         public async Task<Result<SuspendAndActivateStoreDto>> SuspendAsync(int placeId)
         {
-            return await _storeService.SuspendStore(placeId);
+            return await _storeService.RejectedStore(placeId);
 
         }
 

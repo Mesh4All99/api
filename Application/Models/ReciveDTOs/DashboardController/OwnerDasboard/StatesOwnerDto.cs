@@ -1,6 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
 {
@@ -11,8 +8,8 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
         public double AvergReate { get; set; }
 
 
-        public int SuspendedPlase { get; set; }
-        public int BannedPlase { get; set; }
+        public int RejectedPlase { get; set; }
+        public int PendingPlase { get; set; }
         public int ActivePlase { get; set; }
 
 
