@@ -1,5 +1,3 @@
-using Domain_Layer.Enums;
-using Microsoft.AspNetCore.Identity;
 
 namespace Domain_Layer.Entities;
 

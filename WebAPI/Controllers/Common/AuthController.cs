@@ -1,13 +1,3 @@
-using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.AuthController;
-using Application_Layer.Models.SendDTO;
-using Application_Layer.Services;
-using Ardalis.Result;
-using Ardalis.Result.AspNetCore;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace WebAPI.Controllers.Common;
 
@@ -17,7 +7,7 @@ public class AuthController(IAuthService authService) : ControllerBase
     
     [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.Register)]
-    public async Task<Result<IdentityResult>> CreateUser([FromBody] RegisterDto user)
+    public async Task<Ardalis.Result.Result<IdentityResult>> CreateUser([FromBody] RegisterDto user)
     {
         return await authService.CreateUserAsync(user);
     }
@@ -25,7 +15,7 @@ public class AuthController(IAuthService authService) : ControllerBase
 
     [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.Login)]
-    public async Task<Result<TokenDto>> Login([FromBody] LoginDto userModel)
+    public async Task<Ardalis.Result.Result<TokenDto>> Login([FromBody] LoginDto userModel)
     {
         return await authService.LoginAsync(userModel);
         
@@ -33,7 +23,7 @@ public class AuthController(IAuthService authService) : ControllerBase
     
     [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.RefreshToken)]
-    public async Task<Result<TokenDto>> RefreshToken(string refreshToken)
+    public async Task<Ardalis.Result.Result<TokenDto>> RefreshToken(string refreshToken)
     {
         return await authService.RefreshToken(refreshToken);
     }
@@ -54,7 +44,7 @@ public class AuthController(IAuthService authService) : ControllerBase
 
     [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.IsEmailVerified)]
-    public async Task<Result<bool>> IsEmailVerified(string email)
+    public async Task<Ardalis.Result.Result<bool>> IsEmailVerified(string email)
     {
         return await authService.IsEmailVerified(email);
     }

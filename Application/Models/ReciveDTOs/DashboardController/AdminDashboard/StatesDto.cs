@@ -1,6 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardController
 {

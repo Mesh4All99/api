@@ -1,15 +1,9 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Services;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
-using WebAPI.Controllers.Common;
 namespace WebAPI.Controllers.Admin
 {
-    [Authorize(Roles = "Admin")]
+   // [Authorize(Roles = "Admin")]
+    [ApiController]
 
-    public class AdminDashboardController : AppControllerBase
+    public class AdminDashboardController : ControllerBase
     {
 
         private readonly ILogger<AdminDashboardController> _logger;
@@ -20,20 +14,20 @@ namespace WebAPI.Controllers.Admin
             _adminDashboardService = adminDashboardService;
         }
 
-        [Authorize(Roles = "Admin")]
-
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
         [HttpGet(Routing.AdminDashboard.GetOrdersStatus)]
-        public async Task<IActionResult> GetOverview()
+        public async Task<Result<StatesDto>> GetOverview()
         {
-            return Response(await _adminDashboardService.OverviewStates());
+            return await _adminDashboardService.OverviewStates();
         }
 
-        [Authorize(Roles = "Admin")]
-
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
         [HttpGet(Routing.AdminDashboard.GetLatestOrders)]
-        public async Task<IActionResult> GetLastOrder()
+        public async Task<Result<RequestListResponse>> GetLastOrder()
         {
-            return Response(await _adminDashboardService.LastOrder());
+            return await _adminDashboardService.LastOrder();
         }
 
 

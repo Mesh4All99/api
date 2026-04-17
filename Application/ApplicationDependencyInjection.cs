@@ -1,11 +1,4 @@
-﻿using Application_Layer.Common.Email;
-using Application_Layer.Services;
-using Application_Layer.Services.BackgroundServices;
-using Application_Layer.Services.Impl;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using N_Tier.Application.Services;
+
 
 namespace Application_Layer;
 
@@ -33,14 +26,22 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IUrlProvider, UrlProvider>();
         services.AddScoped<IEmailSender, EmailSender>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-        // singleton lifetime
+        
         services.AddSingleton<IEmailQueue, EmailQueue>();
         
-        // transient lifetime
-        
-        // background services
+      
         services.AddHostedService<EmailBackgroundWorker>();
         services.AddHostedService<UserCleanupService>();
+        services.AddScoped<IStoreManagementService, StoreManagementService>();
+        services.AddScoped<IUserManagementService, UserManagementService>();
+        services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
+        services.AddScoped<IRequestService, RequestService>();
+        services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+
+
+
+
+
     }
 
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)

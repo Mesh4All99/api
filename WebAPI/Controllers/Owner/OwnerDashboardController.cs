@@ -1,15 +1,9 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard;
-using Application_Layer.Services;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
 
 namespace WebAPI.Controllers.Owner
 {
-  
-    public class OwnerDashboardController : AppControllerBase
+    [ApiController]
+
+    public class OwnerDashboardController : ControllerBase
     {
 
 
@@ -19,21 +13,21 @@ namespace WebAPI.Controllers.Owner
         {
             _ownerDashboardService = ownerDashboardService;
         }
-        [Authorize(Roles = "Owner")]
-
+       // [Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
         [HttpGet(Routing.OwnerDashboard.Statistics)]
-        public async Task<IActionResult> GetStatistics()
+        public async Task<Result<StatesOwnerDto>> GetStatistics()
         {
-            var result = await _ownerDashboardService.StatusPlace();
-            return Response(result);
-        }
-        [Authorize(Roles = "Owner")]
+            return await _ownerDashboardService.StatusPlace();
 
-        [HttpGet(Routing.OwnerPlaces.GetAll)]
-        public async Task<IActionResult> GetAllPlaces([FromQuery] OwnerDashbordFilter filter)
+        }
+       // [Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
+        [HttpGet(Routing.OwnerDashboard.GetAlll)]
+        public async Task<Result<PaginatedResult<ResponsePlaseOwnerDto>>> GetAllPlaces([FromQuery] OwnerDashbordFilter filter)
         {
-            var result = await _ownerDashboardService.GetPlaseAllAsync(filter);
-            return Response(result);
+            return await _ownerDashboardService.GetPlaseAllAsync(filter);
+
         }
 
 

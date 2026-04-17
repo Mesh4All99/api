@@ -1,4 +1,4 @@
-﻿namespace Application_Layer.Helper
+namespace Application_Layer.Helper
 {
     public static class Routing
     {
@@ -34,7 +34,38 @@
 
             public const string GetAll = Prefix;
             public const string GetById = Prefix + "/{id:int}";
-    
+        }
+
+        public static class CustomerFavourites
+        {
+            public const string Prefix = BaseCustomer + "favourites";
+
+            public const string GetAll = Prefix;
+            public const string Add = Prefix + "/{placeId:int}";
+            public const string Remove = Prefix + "/{placeId:int}";
+        }
+
+        public static class CustomerPlaces
+        {
+            public const string Prefix = BaseCustomer + "places";
+
+            public const string GetAll = Prefix;
+            public const string GetById = Prefix + "/{placeId:int}";
+            public const string Search = Prefix + "/search/{placeName}";
+            public const string GetByCategory = Prefix + "/category";
+            public const string RatesAndCount = Prefix + "/{placeId:int}/rates";
+            public const string RatesAndReactions = Prefix + "/{placeId:int}/reactions";
+        }
+
+        public static class CustomerSettings
+        {
+            public const string Prefix = BaseCustomer + "settings";
+
+            public const string ChangePassword = Prefix + "/password";
+            public const string ChangeProfile = Prefix + "/profile";
+            public const string ChangeAvatar = Prefix + "/avatar";
+            public const string Deactivate = Prefix + "/deactivate";
+            public const string Reactivate = Prefix + "/reactivate";
         }
 
 
@@ -60,24 +91,6 @@
             public const string ChangeStatus = Prefix + "/{id:int}/status";
         }
 
-        public static class OwnerDashboard
-        {
-            public const string Prefix = BaseOwner + "dashboard";
-
-            public const string Statistics = Prefix + "/statistics";
-        }
-
-        public static class OwnerPlaces
-        {
-            public const string Prefix = BaseOwner + "places";
-
-            public const string GetAll = Prefix;
-            public const string Details = Prefix + "/{id:int}/Details";
-            public const string GetById = Prefix + "/{id:int}";
-            public const string Create = Prefix;
-            public const string Update = Prefix + "/{id:int}";
-            public const string Delete = Prefix + "/{id:int}";
-        }
 
         public static class Users
         {
@@ -88,10 +101,56 @@
             public const string Activate = Prefix + "/{id:int}/activate";
             public const string ChangeStatus = Prefix + "/{id:int}/status";
         }
+        public static class OwnerDashboard
+        {
+            public const string Prefix = BaseOwner + "dashboard";
+            public const string Prefixplase = Prefix + "/places";
+
+            public const string GetAlll = Prefixplase;
+            public const string Statistics = Prefix + "/statistics";
+        }
+
+        public static class OwnerPlaces
+        {
+            public const string Prefix = BaseOwner + "places";
+
+            public const string GetAll = Prefix;
+            public const string Details = Prefix + "/{id:int}/details";
+            public const string GetById = Prefix + "/{id:int}";
+            public const string Create = Prefix;
+            public const string Update = Prefix + "/{id:int}";
+            public const string Delete = Prefix + "/{id:int}";
+            public const string GetDirectorates = Prefix + "/directorates";
+        }
+
+        public static class Reviews
+        {
+            public const string Prefix = ApiPrefix + "reviews";
+
+            public const string GetUserReviews = Prefix + "/user";
+            public const string GetMyReviews = Prefix + "/my";
+            public const string GetReview = Prefix + "/{reviewId}";
+            public const string AddReview = Prefix;
+            public const string EditReview = Prefix + "/{reviewId}";
+            public const string DeleteReview = Prefix + "/{reviewId}";
+            public const string EngageToReview = Prefix + "/{reviewId}/reaction";
+            public const string EngagementType = Prefix + "/{reviewId}/reaction-type";
+        }
+
+        public static class Subcategories
+        {
+            public const string Prefix = ApiPrefix + "subcategories";
+
+            public const string GetAllWithCategories = Prefix + "/with-categories";
+            public const string GetByCategoryId = Prefix + "/category/{categoryId:int}";
+            public const string Create = Prefix;
+            public const string Update = Prefix + "/{subCategoryId:int}";
+            public const string Delete = Prefix + "/{subCategoryId:int}";
+        }
 
         public static class Authentication
         {
-            private const string Prefix = ApiPrefix + "Auth";
+            private const string Prefix = ApiPrefix + "auth";
             
             public const string Register = Prefix + "/register";
             public const string Login = Prefix + "/login";
@@ -99,9 +158,9 @@
             public const string ForgetPassword = Prefix + "/forget-password";
             public const string ResetPassword = Prefix + "/reset-password";
             public const string IsEmailVerified = Prefix + "/is-email-verified";
-            public const string EmailVerified = Prefix + "/EmailConfirm";
-            public const string ResendEmailConfirmation = Prefix + "/ResendEmailConfirmation";
-            public const string Logout = Prefix + "/Logout";
+            public const string EmailVerified = Prefix + "/email-confirm";
+            public const string ResendEmailConfirmation = Prefix + "/resend-email-confirmation";
+            public const string Logout = Prefix + "/logout";
         }
     }
 }

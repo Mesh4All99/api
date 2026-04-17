@@ -1,4 +1,3 @@
-using Domain_Layer.Entities;
 
 namespace Persistence_Layer.Persistence.SeedClasses;
 

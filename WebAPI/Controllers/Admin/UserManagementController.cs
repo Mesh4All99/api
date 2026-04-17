@@ -1,16 +1,10 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.UserManagementController.UserManagementDto;
-using Application_Layer.Services;
-using Application_Layer.Services.Impl;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+
 
 namespace WebAPI.Controllers.Admin
 {
- 
-    public class UserManagementController : AppControllerBase
+    [ApiController]
+
+    public class UserManagementController : ControllerBase
     {
         private readonly IUserManagementService _userService;
 
@@ -20,39 +14,57 @@ namespace WebAPI.Controllers.Admin
         }
 
 
-        [Authorize(Roles = "Admin")]
+      //  [Authorize(Roles = "Admin")]
 
+        [TranslateResultToActionResult]
 
         [HttpGet(Routing.Users.GetAll)]
-        public async Task<IActionResult> GetAllAsync([FromQuery] UserFilterDto filterDto)
+        public async Task<Result<PaginatedResult<UserManegeResponse>>> GetAllAsync([FromQuery] UserFilterDto filterDto)
         {
-            var result = await _userService.GetAllAsync(filterDto);
-            return Response(result);
+            return await _userService.GetAllAsync(filterDto);
+
         }
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Users.Suspend)]
-        public async Task<IActionResult> SuspendAsync(string userId)
+        public async Task<Result<SuspendAndActivateUserDto>> SuspendAsync(string userId)
         {
-            var result = await _userService.SuspendUserAsync(userId);
-            return Response(result);
+            return await _userService.SuspendUserAsync(userId);
+
         }
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Users.Activate)]
-        public async Task<IActionResult> ActivateAsync(string userId)
+        public async Task<Result<SuspendAndActivateUserDto>> ActivateAsync(string userId)
         {
-            var result = await _userService.ActivateUserAsync(userId);
-            return Response(result);
+            return await _userService.ActivateUserAsync(userId);
+
         }
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPut(Routing.Users.ChangeStatus)]
-        public async Task<IActionResult> ChangeStatusAsync([FromBody] ChangeUserStatusDto dto)
+        public async Task<Result<string>> ChangeStatusAsync([FromBody] ChangeUserStatusDto dto)
         {
-            var result = await _userService.ChangeUserStatusAsync(dto.UserId, dto.Status);
-            return Response(result);
+            return await _userService.ChangeUserStatusAsync(dto.UserId, dto.Status);
+
         }
+
+
+
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+
+        [HttpPost("CreateNewUser")]
+        public async Task<Result<CreateNewUserDto>> CreateNewUser([FromBody] CreateNewUserDto dto)
+        {
+            return await _userService.CreateNewUserAsync(dto);
+
+        }
+
+
 
 
     }

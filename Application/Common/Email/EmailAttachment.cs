@@ -1,4 +1,4 @@
-﻿namespace Application_Layer.Common.Email;
+namespace Application_Layer.Common.Email;
 
 public class EmailAttachment
 {

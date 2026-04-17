@@ -1,15 +1,11 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.RequestDTOs;
-using Application_Layer.Services;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+
+using Application_Layer.Models.SendDTO.RequestController;
 
 namespace WebAPI.Controllers.Admin
 {
+    [ApiController]
 
-    public class RequestPlaceController : AppControllerBase
+    public class RequestPlaceController : ControllerBase
     {
 
 
@@ -19,33 +15,52 @@ namespace WebAPI.Controllers.Admin
             _requestService = requestService;
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpGet(Routing.Requests.GetAll)]
-        public async Task<IActionResult> GetAllRequestAsync([FromQuery] RequestFilterDto filterDto)
+        public async Task<Result<PaginatedResult<RequestResponsDto>>> GetAllRequestAsync([FromQuery] RequestFilterDto filterDto)
         {
-            var result = await _requestService.GetRequestOrdersAsync(filterDto);
-            return Response(result);
+            return await _requestService.GetRequestOrdersAsync(filterDto);
+
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPut(Routing.Requests.Accept)]
-        public async Task<IActionResult> AcceptAsync(int orderId)
+        public async Task<Result<RequestAcceptOrderDto>> AcceptAsync(int orderId)
         {
-            var result = await _requestService.AcceptOrderAsync(orderId);
-            return Response(result);
+            return await _requestService.AcceptOrderAsync(orderId);
+
         }
 
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPut(Routing.Requests.Reject)]
-        public async Task<IActionResult> RejectAsync(int orderId,string Reason)
+        public async Task<Result<RequestRejectOrderDto>> RejectAsync(int orderId,string Reason)
         {
-            var result = await _requestService.RejectOrderAsync(orderId, Reason);
-            return Response(result);
+            return await _requestService.RejectOrderAsync(orderId, Reason);
+
         }
+
+
+
+
+
+      //  [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+
+        [HttpGet("RequestDetails/{id:int}")]
+        public async Task<Result<RequestDetailsDto>> RequestDetails(int Id)
+        {
+            return await _requestService.RequestDetails(Id);
+
+        }
+
+
 
 
 

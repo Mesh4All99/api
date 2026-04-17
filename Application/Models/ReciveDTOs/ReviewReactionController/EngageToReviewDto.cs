@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
-using Domain_Layer.Enums;
 
-namespace Application_Layer.Models.ReciveDTOs.ReviewReactionController;
-
-public record EngageToReviewDto
+namespace Application_Layer.Models.ReciveDTOs.ReviewReactionController
 {
-    [Required]
-    public ReactionType ReactionType { get; set; }
+    public class EngageToReviewDto
+    {
+        [Required(ErrorMessage = "نوع التفاعل مطلوب")]
+        public ReactionType ReactionType { get; set; }
+    }
 }

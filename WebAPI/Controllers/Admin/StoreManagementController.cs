@@ -1,14 +1,10 @@
-﻿using Application_Layer.Helper;
-using Application_Layer.Models.ReciveDTOs.StoreDTOs;
-using Application_Layer.Services;
-using Application_Layer.Services.Impl;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using WebAPI.Controllers.Common;
+
 
 namespace WebAPI.Controllers.Admin
 {
-    public class StoreManagementController : AppControllerBase
+    [ApiController]
+
+    public class StoreManagementController : ControllerBase
     {
         private readonly IStoreManagementService _storeService;
 
@@ -17,57 +13,60 @@ namespace WebAPI.Controllers.Admin
             _storeService = storeService;
         }
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpGet(Routing.Stores.GetAll)]
-        public async Task<IActionResult> GetAllAsync([FromQuery] StoreFilterDto filterDto)
+        public async Task<Result<PaginatedResult<StoreResponsDto>>> GetAllAsync([FromQuery] StoreFilterDto filterDto)
         {
-            var result = await _storeService.GetStoreAllAsync(filterDto);
-            return Response(result);
+            return await _storeService.GetStoreAllAsync(filterDto);
+
         }
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpGet(Routing.Stores.Statistics)]
-        public async Task<IActionResult> GetStatisticsAsync()
+        public async Task<Result<StoreStatusTotalPlaseDto>> GetStatisticsAsync()
         {
-            var result = await _storeService.GetStatusTotalPlase();
-            return Response(result);
+            return await _storeService.GetStatusTotalPlase();
+
         }
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Stores.Suspend)]
-        public async Task<IActionResult> SuspendAsync(int placeId)
+        public async Task<Result<SuspendAndActivateStoreDto>> SuspendAsync(int placeId)
         {
-            var result = await _storeService.SuspendStore(placeId);
-            return Response(result);
+            return await _storeService.RejectedStore(placeId);
+
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Stores.Activate)]
-        public async Task<IActionResult> ActivateAsync(int placeId)
+        public async Task<Result<SuspendAndActivateStoreDto>> ActivateAsync(int placeId)
         {
-            var result = await _storeService.ActivateStore(placeId);
-            return Response(result);
+            return await _storeService.ActivateStore(placeId);
         }
-
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpDelete(Routing.Stores.Delete)]
-        public async Task<IActionResult> DeleteAsync(int placeId)
+        public async Task<Result<string>> DeleteAsync(int placeId)
         {
-            var result = await _storeService.DeleteStore(placeId);
-            return Response(result);
+            return await _storeService.DeleteStore(placeId);
         }
 
-        [Authorize(Roles = "Admin")]
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
 
         [HttpPut(Routing.Stores.ChangeStatus)]
-        public async Task<IActionResult> ChangeStatusAsync([FromBody] ChangeStoreStatusDto dto)
+        public async Task<Result<string>> ChangeStatusAsync([FromBody] ChangeStoreStatusDto dto)
         {
-            var result = await _storeService.ChangeStoreStatus(dto.Id, dto.Status);
-            return Response(result);
+            return await _storeService.ChangeStoreStatus(dto.Id, dto.Status);
+
         }
 
 
