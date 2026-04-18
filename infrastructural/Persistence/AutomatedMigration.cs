@@ -7,7 +7,7 @@ public static class AutomatedMigration
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
 
-        if ((context.Database.GetPendingMigrations()).Any()) context.Database.Migrate();
+        if ((await context.Database.GetPendingMigrationsAsync()).Any()) await context.Database.MigrateAsync();
 
         var userManager = services.GetRequiredService<UserManager<User>>();
         

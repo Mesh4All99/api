@@ -103,7 +103,7 @@ public class AuthService : IAuthService
         });
     }
 
-    public async Task<Ardalis.Result.Result<TokenDto>> RefreshToken(string refreshToken)
+    public async Task<Result<TokenDto>> RefreshToken(string refreshToken)
     {
         var storedToken = await _context.RefreshTokens
             .Include(r => r.User)
@@ -121,7 +121,7 @@ public class AuthService : IAuthService
         storedToken.ExpiresOnUtc = refreshExpire;
 
         await _context.SaveChangesAsync();
-        return Ardalis.Result.Result<TokenDto>.Success(new TokenDto
+        return Result<TokenDto>.Success(new TokenDto
         {
             RoleName = storedToken.User.Role.Name!,
             AccessToken = token.AccessToken,

@@ -1,5 +1,7 @@
 
 
+using Application_Layer.Services.CommunicationsAndNotifications;
+
 namespace Application_Layer;
 
 public static class ApplicationDependencyInjection

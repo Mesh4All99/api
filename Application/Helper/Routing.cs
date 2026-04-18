@@ -59,13 +59,11 @@ namespace Application_Layer.Helper
 
         public static class CustomerSettings
         {
-            public const string Prefix = BaseCustomer + "settings";
-
-            public const string ChangePassword = Prefix + "/password";
-            public const string ChangeProfile = Prefix + "/profile";
-            public const string ChangeAvatar = Prefix + "/avatar";
-            public const string Deactivate = Prefix + "/deactivate";
-            public const string Reactivate = Prefix + "/reactivate";
+            public const string ChangePassword = BaseCustomer + "changePassword";
+            public const string ChangeProfile = BaseCustomer + "editProfileSettings";
+            public const string ChangeAvatar = BaseCustomer + "changeAvatar";
+            public const string Deactivate = BaseCustomer + "deactivate";
+            public const string Reactivate = BaseCustomer + "reactivate";
         }
 
 
@@ -127,8 +125,8 @@ namespace Application_Layer.Helper
         {
             public const string Prefix = ApiPrefix + "reviews";
 
-            public const string GetUserReviews = Prefix + "/user";
-            public const string GetMyReviews = Prefix + "/my";
+            public const string GetUserReviews = Prefix + "/userReviews";
+            public const string GetMyReviews = Prefix + "/myReviews";
             public const string GetReview = Prefix + "/{reviewId}";
             public const string AddReview = Prefix;
             public const string EditReview = Prefix + "/{reviewId}";
