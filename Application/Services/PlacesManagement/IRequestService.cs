@@ -1,7 +1,7 @@
 
 using Application_Layer.Models.SendDTO.RequestController;
 
-namespace Application_Layer.Services
+namespace Application_Layer.Services.PlacesManagement
 {
     public interface IRequestService
     {

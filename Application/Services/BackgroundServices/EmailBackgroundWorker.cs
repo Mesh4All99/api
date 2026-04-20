@@ -1,4 +1,6 @@
 
+using Application_Layer.Services.CommunicationsAndNotifications;
+
 namespace Application_Layer.Services.BackgroundServices;
 
 public class EmailBackgroundWorker(IEmailQueue queue, IServiceProvider serviceProvider) : BackgroundService

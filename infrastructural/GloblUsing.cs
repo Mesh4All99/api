@@ -14,8 +14,6 @@ global using Microsoft.Extensions.DependencyInjection;
 global using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 global using Persistence_Layer.Persistence.SeedClasses;
 global using Persistence_Layer.Persistence;
-global using Persistence_Layer.Repositories.Implementation;
-global using Persistence_Layer.Repositories;
 global using System.IO;
 global using System.Linq.Expressions;
 global using System.Reflection;

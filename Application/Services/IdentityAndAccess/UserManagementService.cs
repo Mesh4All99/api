@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Services
+namespace Application_Layer.Services.IdentityAndAccess
 {
     public class UserManagementService : IUserManagementService
     {
@@ -20,16 +20,16 @@ namespace Application_Layer.Services
         {
             var userByUsername = await _userManager.FindByNameAsync(model.Username);
             if (userByUsername != null)
-                return Result.Error("ÇÓã ÇáãÓÊÎÏã åĞÇ ãÍÌæÒ ãÓÈŞÇğ¡ ÇÎÊÑ ÇÓãÇğ ÂÎÑ.");
+                return Result.Error("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½.");
 
             var userByEmail = await _userManager.FindByEmailAsync(model.Email);
             if (userByEmail != null)
-                return Result.Error("åĞÇ ÇáÈÑíÏ ÇáÅáßÊÑæäí ãÓÌá áÏíäÇ ÈÇáİÚá.");
+                return Result.Error("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½.");
 
             var roleName = model.UserType.ToString();
             var roleExists = await _roleManager.RoleExistsAsync(roleName);
             if (!roleExists)
-                return Result.Error("äæÚ ÇáãÓÊÎÏã ÇáãÎÊÇÑ ÛíÑ ãÚÑİ İí ÇáäÙÇã.");
+                return Result.Error("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½.");
 
             var user = new User
             {
@@ -45,7 +45,7 @@ namespace Application_Layer.Services
 
             if (!result.Succeeded)
             {
-                return Result.Error(result.Errors.FirstOrDefault()?.Description ?? "ÍÏË ÎØÃ ÃËäÇÁ ÅäÔÇÁ ÇáÍÓÇÈ");
+                return Result.Error(result.Errors.FirstOrDefault()?.Description ?? "ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             await _userManager.AddToRoleAsync(user, roleName);
@@ -93,7 +93,7 @@ namespace Application_Layer.Services
 
             var pagination = PaginatedResult<UserManegeResponse>.Sucess(users, RatingCount, page, pageSize);
 
-            return Result<PaginatedResult<UserManegeResponse>>.Success(pagination, "Êã ÌáÈ ÈíÇäÇÊ");
+            return Result<PaginatedResult<UserManegeResponse>>.Success(pagination, "ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
 
 
         }
@@ -103,11 +103,11 @@ namespace Application_Layer.Services
 
             if (User == null)
             {
-                return Result<SuspendAndActivateUserDto>.NotFound( "ÇáãÓÊÎÏã ÛíÑ ãæÌæÏ");
+                return Result<SuspendAndActivateUserDto>.NotFound( "ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             if (User.Status == UserStatus.Suspended)
             {
-                return Result<SuspendAndActivateUserDto>.Conflict( "åĞÇ ÇáãÓÊÎÏã ãÚáŞ ÈÇáİÚá");
+                return Result<SuspendAndActivateUserDto>.Conflict( "ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             User.Status = UserStatus.Suspended;
@@ -118,11 +118,11 @@ namespace Application_Layer.Services
                 return Result<SuspendAndActivateUserDto>.Success(new SuspendAndActivateUserDto
                 {
                     UserID = User.Id
-                }, "Êã ÊÚáíŞ ÇáãÍá ÈäÌÇÍ");
+                }, "ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             catch (Exception ex)
             {
-                return Result<SuspendAndActivateUserDto>.Error( "ÍÏË ÎØÃ ÃËäÇÁ ÊÍÏíË ÍÇáÉ ÇáãÓÊÎÏã");
+                return Result<SuspendAndActivateUserDto>.Error( "ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
         }
         public async Task<Result<SuspendAndActivateUserDto>> ActivateUserAsync(string UserId)
@@ -130,12 +130,12 @@ namespace Application_Layer.Services
             var Users = await _context.Users.FirstOrDefaultAsync(p => p.Id == UserId);
             if (Users == null)
             {
-                return Result<SuspendAndActivateUserDto>.NotFound("ÇáãÓÊÎÏã ÛíÑ ãæÌæÏ");
+                return Result<SuspendAndActivateUserDto>.NotFound("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             if (Users.Status == UserStatus.Active)
             {
-                return Result<SuspendAndActivateUserDto>.Conflict("ÇáãÓÊÎÏã äÔØ ÈÇáİÚá");
+                return Result<SuspendAndActivateUserDto>.Conflict("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             Users.Status = UserStatus.Active;
@@ -147,11 +147,11 @@ namespace Application_Layer.Services
                 return Result<SuspendAndActivateUserDto>.Success(new SuspendAndActivateUserDto
                 {
                     UserID = Users.Id
-                }, "Êã ÊäÔíØ ÇáãÍá ÈäÌÇÍ");
+                }, "ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             catch (Exception)
             {
-                return Result<SuspendAndActivateUserDto>.Error("ÍÏË ÎØÃ ÃËäÇÁ ãÍÇæáÉ ÇáÊäÔíØ");
+                return Result<SuspendAndActivateUserDto>.Error("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
         }
         public async Task<Result<string>> ChangeUserStatusAsync(int userId, UserStatus newStatus)
@@ -159,11 +159,11 @@ namespace Application_Layer.Services
             var user = await _context.Users.FindAsync(userId);
             if (user == null)
             {
-                return Result<string>.NotFound( "ÇáãÓÊÎÏã ÛíÑ ãæÌæÏ");
+                return Result<string>.NotFound( "ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             user.Status = newStatus;
             await _context.SaveChangesAsync();
-            return Result<string>.Success("Êã ÊÛííÑ ÍÇáÉ ÇáãÓÊÎÏã ÈäÌÇÍ");
+            return Result<string>.Success("ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
 
         }
 

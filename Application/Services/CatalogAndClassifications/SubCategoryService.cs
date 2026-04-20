@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.CatalogAndClassifications;
 
 public class SubCategoryService(ApplicationDbContext context) : ISubCategoryService
 {

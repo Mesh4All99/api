@@ -156,7 +156,7 @@ namespace Application_Layer.Helper
             public const string ForgetPassword = Prefix + "/forget-password";
             public const string ResetPassword = Prefix + "/reset-password";
             public const string IsEmailVerified = Prefix + "/is-email-verified";
-            public const string EmailVerified = Prefix + "/email-confirm";
+            public const string EmailConfirm = Prefix + "/email-confirm";
             public const string ResendEmailConfirmation = Prefix + "/resend-email-confirmation";
             public const string Logout = Prefix + "/logout";
         }

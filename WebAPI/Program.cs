@@ -1,4 +1,6 @@
 
+using FluentValidation;
+
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -8,15 +10,14 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 builder.Services.AddOpenApi();
 
-//
+// services
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwt(builder.Configuration);
 builder.Services.AddEmailConfiguration(builder.Configuration);
 builder.Services.AddApplication();
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
 
 var app = builder.Build();
-
-app.UseExceptionHandler(app.Environment.IsDevelopment() ? "/error-development" : "/error");
 
 using var scope = app.Services.CreateScope();
 

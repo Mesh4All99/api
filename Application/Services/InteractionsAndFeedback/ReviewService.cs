@@ -1,5 +1,7 @@
+using Application_Layer.Services.IdentityAndAccess;
+using Application_Layer.Services.InfrastructureAndUtilities;
 
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.InteractionsAndFeedback;
 
 public class ReviewService(
     ApplicationDbContext context,

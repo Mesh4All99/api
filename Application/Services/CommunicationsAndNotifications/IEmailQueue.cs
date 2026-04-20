@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.CommunicationsAndNotifications;
 
 public interface IEmailQueue {
     void Enqueue(Func<IServiceProvider, Task> workItem);

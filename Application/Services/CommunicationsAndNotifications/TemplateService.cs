@@ -1,4 +1,4 @@
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.CommunicationsAndNotifications;
 
 public class TemplateService : ITemplateService
 {
@@ -7,7 +7,6 @@ public class TemplateService : ITemplateService
     public TemplateService()
     {
         _templatesPath = Path.Combine(AppContext.BaseDirectory, "Templates");
-        Console.WriteLine(_templatesPath);
     }
 
     public async Task<string> GetTemplateAsync(string templateName)

@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Services
+namespace Application_Layer.Services.AnalyticsAndDashboards
 {
     public class AdminDashboardService : IAdminDashboardService
     {
@@ -26,12 +26,12 @@ namespace Application_Layer.Services
             };
             if (States != null)
             {
-                return Result<StatesDto>.Success(States, "Êã ÌáÈ ÇáÅÍÕÇÆíÇÊ ÈäÌÇÍ");
+                return Result<StatesDto>.Success(States, "ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
 
             }
             else
             {
-                return Result<StatesDto>.NotFound("áÇ íæÌÏ ÈíÇäÇÊ");
+                return Result<StatesDto>.NotFound("ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
 
             }
 
@@ -54,11 +54,11 @@ namespace Application_Layer.Services
                 {
                     LastOrders = LastOrder,
                     totalcount = CountForRequst
-                }, "Êã ÌáÈ ÂÎÑ ØáÈ ÈäÌÇÍ");
+                }, "ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             else
             {
-                return Result<RequestListResponse>.NotFound( "áÇ íæÌÏ ÈíÇäÇÊ");
+                return Result<RequestListResponse>.NotFound( "ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
         }
 

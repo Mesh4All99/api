@@ -1,4 +1,4 @@
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.InfrastructureAndUtilities;
 
 public interface IUrlProvider
 {

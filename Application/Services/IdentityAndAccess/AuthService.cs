@@ -1,5 +1,9 @@
 
-namespace Application_Layer.Services;
+using Application_Layer.Services.CommunicationsAndNotifications;
+using Application_Layer.Services.InfrastructureAndUtilities;
+using FluentValidation;
+
+namespace Application_Layer.Services.IdentityAndAccess;
 
 public class AuthService : IAuthService
 {
@@ -10,9 +14,10 @@ public class AuthService : IAuthService
     private readonly IUrlProvider _urlProvider;
     private readonly IEmailQueue _emailQueue;
     private readonly ICurrentUserService _currentUser;
+    private readonly IValidator<RegisterDto> _validator;
 
     public AuthService(UserManager<User> userManager, RoleManager<Role> roleManager,
-        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue,IEmailSender emailSender, ICurrentUserService currentUser)
+        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue, ICurrentUserService currentUser, IValidator<RegisterDto> validator)
     {
         _userManager = userManager;
         _roleManager = roleManager;
@@ -21,15 +26,24 @@ public class AuthService : IAuthService
         _urlProvider = urlProvider;
         _emailQueue = emailQueue;
         _currentUser = currentUser;
+        _validator = validator;
     }
     public async Task<Result> CreateUserAsync(RegisterDto user)
     {
+        var identityErrors = new List<IdentityError>();
+        
+        var validationResult = await _validator.ValidateAsync(user);
+        if (!validationResult.IsValid)
+        {
+            identityErrors.AddRange(validationResult.Errors.Select(x => new IdentityError{Code =  x.ErrorCode, Description = x.ErrorMessage}));
+        }
+        
         var baseUrl = _urlProvider.GetBaseUrl();
         
         // Getting RoleName
         var roleName = user.UserType.ToString();
         var role = await _roleManager.Roles.FirstOrDefaultAsync(r => r.Name == roleName);
-        if(role == null) return Result.Error("Invalid user type provided.");
+        if (role == null) return Result.NotFound("لم يتم إجاد الدور المطلوب");
         var roleId = role.Id;
         
         // Creating User
@@ -44,9 +58,23 @@ public class AuthService : IAuthService
         };
         
         var result = await _userManager.CreateAsync(createdUser, user.Password);
-        if (!result.Succeeded) 
-            return Result.Error(result.Errors.FirstOrDefault()?.Description);
+
+        if (!result.Succeeded)
+        {
+            identityErrors.AddRange(result.Errors);
+        }
         
+        if (identityErrors.Any())
+        {
+            var validationErrors = identityErrors.Select(e => new ValidationError
+            {
+                Identifier = e.Code,
+                ErrorMessage = e.Description
+            }).ToList();
+
+            return Result.Invalid(validationErrors); // إرجاع جميع الأخطاء دفعة واحدة
+        }
+
         await _userManager.AddToRoleAsync(createdUser, roleName);
          _emailQueue.Enqueue(async sp =>
          {
@@ -57,7 +85,7 @@ public class AuthService : IAuthService
         return Result.Success();
     }
 
-    public async Task<Ardalis.Result.Result<TokenDto>> LoginAsync(LoginDto model)
+    public async Task<Result<TokenDto>> LoginAsync(LoginDto model)
     {
         var user = await _userManager.Users
             .Include(r => r.Role)
@@ -65,18 +93,18 @@ public class AuthService : IAuthService
         
         if (user == null || !await _userManager.CheckPasswordAsync(user, model.Password))
         {
-            return Result.NotFound("Invalid username or password.");
+            return Result.NotFound("اسم المستخدم او كلمة المرور غير صحيحة");
         }
         
         if (!await _userManager.IsEmailConfirmedAsync(user))
         {
-            return Result.Conflict("Your email is not confirmed. Please check your inbox.");
+            return Result.Forbidden("الرجاء قم بتفعيل البريد الألكتروني حتى تتمكن من تسجيل الدخزل");
         }
         
         if (user.Status == UserStatus.PendingDeletion)
         {
             var baseUrl = _urlProvider.GetBaseUrl();
-            return Result.Invalid(new ValidationError($"Account is deactivated. To reactivate, visit: {baseUrl}/UserSettings/Reactivate"));
+            return Result.Forbidden($"الحساب معطل قم بزيارة الرابط التالي حتى تتمكن من إعادة تفعيل حسابك:{baseUrl}/UserSettings/reactivate?email={model.Email}");
         }
         
         var token = JwtHelper.AccessToken(user, _conf);
@@ -112,7 +140,7 @@ public class AuthService : IAuthService
         
         if (storedToken is null || storedToken.ExpiresOnUtc <= DateTime.UtcNow)
         {
-            return Result.Unauthorized("Session expired. Please login again.");
+            return Result.Unauthorized("لقد انتهى وقت التوكين، الرجاء تسجيل الدخول مرة اخرى");
         }
 
         var token = JwtHelper.AccessToken(storedToken.User, _conf);

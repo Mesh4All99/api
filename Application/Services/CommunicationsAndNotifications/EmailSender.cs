@@ -12,7 +12,7 @@ public class EmailSender(UserManager<User> userManager,ITemplateService template
             { "token", token },
             { "email", user.Email },
         };
-        var url = new Uri(baseUri, Routing.Authentication.EmailVerified).ToString();
+        var url = new Uri(baseUri, Routing.Authentication.EmailConfirm).ToString();
         var encodedToken = QueryHelpers.AddQueryString(url, param);
         
         var emailBody = templateService.ReplaceInTemplate(await templateService.GetTemplateAsync(TemplateConstants.ConfirmEmail),new Dictionary<string, string> { { "{UserUserName}", user.UserName! }, { "{Token}",encodedToken } });

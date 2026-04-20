@@ -1,5 +1,5 @@
 
-namespace N_Tier.Application.Services;
+namespace Application_Layer.Services.CommunicationsAndNotifications;
 
 public interface IEmailService
 {

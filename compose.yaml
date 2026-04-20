@@ -1,7 +1,7 @@
 ﻿services:
   backend.database:
     image: postgres:alpine
-    container_name: backend.database
+    container_name: database
     environment:
       - POSTGRES_DB=BackendAPI
       - POSTGRES_USER=postgres
@@ -17,8 +17,8 @@
       retries: 5 
   ###
   backend.webapi:
-    image: webapi
-    container_name: backend.api
+    image: api
+    container_name: api
     build:
       context: .
       dockerfile: WebAPI/Dockerfile
@@ -28,6 +28,7 @@
       - ASPNETCORE_ENVIRONMENT=Production
     depends_on:
       - backend.database
+    restart: unless-stopped
       
 ###
 

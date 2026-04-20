@@ -1,5 +1,7 @@
 
 
+using Domain_Layer.GlobalErrors;
+
 namespace Persistence_Layer;
 
 public static class InfrastrucureDependencyInjection
@@ -8,7 +10,6 @@ public static class InfrastrucureDependencyInjection
     {
         services.AddDataBase(configuration);
         services.AddIdentity();
-        services.AddServices();
         
         return services;
     }
@@ -29,28 +30,23 @@ public static class InfrastrucureDependencyInjection
             });
         });
     }
-
-    private static void AddServices(this IServiceCollection services)
-    {
-        services.AddScoped(typeof(IReadRepository<>), typeof(ReadRepository<>));
-        services.AddScoped(typeof(IWriteRepository<>), typeof(WriteRepository<>));
-    }
-
     private static void AddIdentity(this IServiceCollection services)
     {
         services.AddIdentityCore<User>()
             .AddRoles<Role>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddErrorDescriber<CustomIdentityErrorDescriber>()
             .AddDefaultTokenProviders();
         
                 services.Configure<IdentityOptions>(options =>
                 {
                     options.SignIn.RequireConfirmedAccount = true;
                     
-                    options.Password.RequireDigit = true;
-                    options.Password.RequireLowercase = true;
-                    options.Password.RequireUppercase = true;
-                    options.Password.RequiredLength = 8;
+                    options.Password.RequireDigit = false;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequiredLength = 1;
+                    options.Password.RequireNonAlphanumeric = false;
         
                     options.User.AllowedUserNameCharacters =
                         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ ";

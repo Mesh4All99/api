@@ -1,5 +1,7 @@
 
-namespace Application_Layer.Services;
+using Application_Layer.Services.IdentityAndAccess;
+
+namespace Application_Layer.Services.InteractionsAndFeedback;
 
 public class FavouriteService(ApplicationDbContext context, ICurrentUserService currentUser) :IFavouriteService
 {

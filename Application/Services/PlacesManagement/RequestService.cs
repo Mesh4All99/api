@@ -1,7 +1,7 @@
 
 using Application_Layer.Models.SendDTO.RequestController;
 
-namespace Application_Layer.Services
+namespace Application_Layer.Services.PlacesManagement
 {
     public class RequestService : IRequestService
     {
@@ -78,7 +78,7 @@ namespace Application_Layer.Services
 
             if (string.IsNullOrWhiteSpace(reason))
             {
-                return Result<RequestRejectOrderDto>.Error("íÌÈ ÐßÑ ÓÈÈ ÇáÑÝÖ");
+                return Result<RequestRejectOrderDto>.Error("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             request.State = RequestStates.Rejected;

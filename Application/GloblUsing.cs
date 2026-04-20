@@ -40,7 +40,6 @@ global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.Extensions.Hosting;
 global using Microsoft.IdentityModel.Tokens;
 global using MimeKit;
-global using N_Tier.Application.Services;
 global using Persistence_Layer.Persistence;
 global using static Application_Layer.Helper.Routing;
 global using System.Collections.Generic;

@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.InfrastructureAndUtilities;
 
 public class UrlProvider(IHttpContextAccessor httpContextAccessor, IConfiguration configuration) : IUrlProvider
 {

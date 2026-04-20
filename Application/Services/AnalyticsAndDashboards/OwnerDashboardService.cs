@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace Application_Layer.Services
+namespace Application_Layer.Services.AnalyticsAndDashboards
 {
     public class OwnerDashboardService : IOwnerDashboardService
     {

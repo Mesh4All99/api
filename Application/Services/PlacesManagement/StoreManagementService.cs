@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Services
+namespace Application_Layer.Services.PlacesManagement
 {
     public class StoreManagementService : IStoreManagementService
     {
@@ -56,10 +56,10 @@ namespace Application_Layer.Services
                                  .Select(i => i.ImageUrl)
                                  .Take(1)
                                  .FirstOrDefault(),
-                    Status = x.State == PlaceStatus.Active ? "äÔØ" :
-                             x.State == PlaceStatus.Pending ? "ŞíÏ ÇáãÑÇÌÚÉ" :
-                             x.State == PlaceStatus.Rejected ? "ãÑİæÖ" :
-         "ãÛáŞ"
+                    Status = x.State == PlaceStatus.Active ? "ï¿½ï¿½ï¿½" :
+                             x.State == PlaceStatus.Pending ? "ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½" :
+                             x.State == PlaceStatus.Rejected ? "ï¿½ï¿½ï¿½ï¿½ï¿½" :
+         "ï¿½ï¿½ï¿½ï¿½"
                 })
                 .ToListAsync();
 
@@ -67,7 +67,7 @@ namespace Application_Layer.Services
                 .Sucess(stores, totalCount, page, pageSize);
 
             return Result<PaginatedResult<StoreResponsDto>>
-                .Success(pagination, "Êã ÌáÈ ÈíÇäÇÊ ÇáãÍáÇÊ");
+                .Success(pagination, "ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
         }
 
 
@@ -84,7 +84,7 @@ namespace Application_Layer.Services
          Rejected = g.Count(x => x.State == PlaceStatus.Rejected)
      })
      .FirstAsync();
-            return Result<StoreStatusTotalPlaseDto>.Success(result, "Êã ÌáÈ ÅÌãÇáí ÚÏÏ ÇáãÍáÇÊ");
+            return Result<StoreStatusTotalPlaseDto>.Success(result, "ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
 
 
         }
@@ -96,11 +96,11 @@ namespace Application_Layer.Services
 
             if (place == null)
             {
-                return Result<SuspendAndActivateStoreDto>.NotFound("ÇáãÍá ÛíÑ ãæÌæÏ");
+                return Result<SuspendAndActivateStoreDto>.NotFound("ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             if (place.State == PlaceStatus.Closed)
             {
-                return Result<SuspendAndActivateStoreDto>.Conflict( "åĞÇ ÇáãÍá ãÛáŞ ÈÇáİÚá");
+                return Result<SuspendAndActivateStoreDto>.Conflict( "ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             place.State = PlaceStatus.Closed;
@@ -111,11 +111,11 @@ namespace Application_Layer.Services
                 return Result<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
                 {
                     PlaceID = place.PlaceId
-                }, "Êã ÇÛáÇŞå ÇáãÍá ÈäÌÇÍ");
+                }, "ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             catch (Exception ex)
             {
-                return Result<SuspendAndActivateStoreDto>.Error("ÍÏË ÎØÃ ÃËäÇÁ ÊÍÏíË ÍÇáÉ ÇáãÍá");
+                return Result<SuspendAndActivateStoreDto>.Error("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
         }
 
@@ -128,11 +128,11 @@ namespace Application_Layer.Services
 
             if (place == null)
             {
-                return Result<SuspendAndActivateStoreDto>.NotFound("ÇáãÍá ÛíÑ ãæÌæÏ");
+                return Result<SuspendAndActivateStoreDto>.NotFound("ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             if (place.State == PlaceStatus.Rejected)
             {
-                return Result<SuspendAndActivateStoreDto>.Conflict("åĞÇ ÇáãÍá ãÑİæÖ ÈÇáİÚá");
+                return Result<SuspendAndActivateStoreDto>.Conflict("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             place.State = PlaceStatus.Rejected;
@@ -143,11 +143,11 @@ namespace Application_Layer.Services
                 return Result<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
                 {
                     PlaceID = place.PlaceId
-                }, "Êã ÑİÖÉ ÇáãÍá ÈäÌÇÍ");
+                }, "ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             catch (Exception ex)
             {
-                return Result<SuspendAndActivateStoreDto>.Error("ÍÏË ÎØÃ ÃËäÇÁ ÊÍÏíË ÍÇáÉ ÇáãÍá");
+                return Result<SuspendAndActivateStoreDto>.Error("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
         }
 
@@ -159,12 +159,12 @@ namespace Application_Layer.Services
             var place = await _context.Places.FirstOrDefaultAsync(p => p.PlaceId == placeID);
             if (place == null)
             {
-                return Result<SuspendAndActivateStoreDto>.NotFound( "ÇáãÍá ÛíÑ ãæÌæÏ");
+                return Result<SuspendAndActivateStoreDto>.NotFound( "ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             if (place.State == PlaceStatus.Active)
             {
-                return Result<SuspendAndActivateStoreDto>.NotFound("ÇáãÍá äÔØ ÈÇáİÚá");
+                return Result<SuspendAndActivateStoreDto>.NotFound("ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
 
             place.State = PlaceStatus.Active;
@@ -176,11 +176,11 @@ namespace Application_Layer.Services
                 return Result<SuspendAndActivateStoreDto>.Success(new SuspendAndActivateStoreDto
                 {
                     PlaceID = place.PlaceId
-                }, "Êã ÊäÔíØ ÇáãÍá ÈäÌÇÍ");
+                }, "ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             catch (Exception)
             {
-                return Result<SuspendAndActivateStoreDto>.Error( "ÍÏË ÎØÃ ÃËäÇÁ ãÍÇæáÉ ÇáÊäÔíØ");
+                return Result<SuspendAndActivateStoreDto>.Error( "ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
         }
 
@@ -190,15 +190,15 @@ namespace Application_Layer.Services
             var place = await _context.Places.FindAsync(id);
 
             if (place == null)
-                return Result<string>.NotFound("ÇáãÍá ÛíÑ ãæÌæÏ");
+                return Result<string>.NotFound("ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
 
             if (place.State == status)
-                return Result<string>.Conflict("ÇáÍÇáÉ äİÓåÇ ÈÇáİÚá");
+                return Result<string>.Conflict("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
 
             place.State = status;
             await _context.SaveChangesAsync();
 
-            return Result<string>.Success("Êã ÊÍÏíË ÇáÍÇáÉ");
+            return Result<string>.Success("ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
         }
 
         public async Task<Result<string>> DeleteStore(int placeID)
@@ -207,18 +207,18 @@ namespace Application_Layer.Services
 
             if (place == null)
             {
-                return Result<string>.NotFound( "ÇáãÍá ÛíÑ ãæÌæÏ ÈÇáİÚá");
+                return Result<string>.NotFound( "ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             try
             {
                 _context.Places.Remove(place);
                 await _context.SaveChangesAsync();
 
-                return Result<string>.Success("Êã ÍĞİ ÇáãÍá ÈäÌÇÍ");
+                return Result<string>.Success("ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
             catch (Exception)
             {
-                return Result<string>.Error("İÔá ÍĞİ ÇáãÍá ÈÓÈÈ ŞíæÏ İí ŞÇÚÏÉ ÇáÈíÇäÇÊ");
+                return Result<string>.Error("ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½");
             }
         }
 

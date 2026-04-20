@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.CommunicationsAndNotifications;
 
 public class EmailService(SmtpSettings smtpSettings) : IEmailService
 {

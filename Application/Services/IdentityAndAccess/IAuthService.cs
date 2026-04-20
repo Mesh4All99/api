@@ -1,10 +1,9 @@
 
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.IdentityAndAccess;
 
 public interface IAuthService
 {
     Task<Result> CreateUserAsync(RegisterDto user);
- 
     Task<Result<TokenDto>> LoginAsync(LoginDto model);
     Task<Result<TokenDto>> RefreshToken(string refreshToken);
     Task<Result> ForgetPasswordAsync(ForgetPasswordDto model);
