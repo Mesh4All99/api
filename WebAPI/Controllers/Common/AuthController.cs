@@ -15,51 +15,60 @@ public class AuthController(IAuthService authService) : MyBaseController
     
 
     [HttpPost(Routing.Authentication.Login)]
-    public async Task<Result<TokenDto>> Login([FromBody] LoginDto userModel)
+    public async Task<IActionResult> Login([FromBody] LoginDto userModel)
     {
-        return await authService.LoginAsync(userModel);
-        
+        var result = await authService.LoginAsync(userModel);
+        return HandleResult(result);
+
     }
     
     [HttpPost(Routing.Authentication.RefreshToken)]
-    public async Task<Result<TokenDto>> RefreshToken([FromBody] string refreshToken)
+    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenDto token)
     {
-        return await authService.RefreshToken(refreshToken);
+        var result = await authService.RefreshToken(token);
+        return HandleResult(result);
     }
     
     [HttpPost(Routing.Authentication.ForgetPassword)]
-    public async Task<Result> ForgetPassword([FromBody] ForgetPasswordDto model)
+    public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordDto model)
     {
-        return await authService.ForgetPasswordAsync(model);
+        var result =  await authService.ForgetPasswordAsync(model);
+        return HandleResult(result);
     }
 
     [HttpPost(Routing.Authentication.ResetPassword)]
-    public async Task<Result> ResetPassword([FromBody]PasswordResetDto model)
+    public async Task<IActionResult> ResetPassword([FromBody]PasswordResetDto model)
     {
-        return await authService.ResetPasswordAsync(model);
+        var result = await authService.ResetPasswordAsync(model);
+        return HandleResult(result);
     }
 
     [HttpPost(Routing.Authentication.IsEmailVerified)]
-    public async Task<Result<bool>> IsEmailVerified(string email)
+    public async Task<IActionResult> IsEmailVerified(string email)
     {
-        return await authService.IsEmailVerified(email);
+        var result = await authService.IsEmailVerified(email);
+        return HandleResult(result);
     }
 
     [HttpGet(Routing.Authentication.EmailConfirm)]
-    public async Task<Result> EmailConfirm(string email, string token)
+    public async Task<IActionResult> EmailConfirm(string email, string token)
     {
-        return await authService.EmailConfirm(email, token);
+        var result = await authService.EmailConfirm(email, token);
+        return HandleResult(result);
     }
 
     [HttpGet(Routing.Authentication.ResendEmailConfirmation)]
-    public async Task<Result> ResendEmailConfirmation(string email)
+    public async Task<IActionResult> ResendEmailConfirmation(string email)
     {
-        return await authService.ResendEmailConfirmation(email);
+        var result = await authService.ResendEmailConfirmation(email);
+        return HandleResult(result);
+        
     }
     [HttpGet(Routing.Authentication.Logout)]
     [Authorize]
-    public async Task<Result> Logout()
+    public async Task<IActionResult> Logout()
     {
-        return await authService.Logout();
+        var result = await authService.Logout();
+        return HandleResult(result);
     }
 }

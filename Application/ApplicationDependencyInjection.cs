@@ -1,12 +1,13 @@
 
 
+using System.Reflection;
 using Application_Layer.Services.AnalyticsAndDashboards;
 using Application_Layer.Services.CatalogAndClassifications;
 using Application_Layer.Services.CommunicationsAndNotifications;
 using Application_Layer.Services.IdentityAndAccess;
 using Application_Layer.Services.InfrastructureAndUtilities;
 using Application_Layer.Services.InteractionsAndFeedback;
-using Application_Layer.Validators;
+using System.Reflection;
 using FluentValidation;
 
 namespace Application_Layer;
@@ -35,26 +36,23 @@ public static class ApplicationDependencyInjection
         services.AddScoped<IUrlProvider, UrlProvider>();
         services.AddScoped<IEmailSender, EmailSender>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
-        //
-        services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
-        
-        services.AddSingleton<IEmailQueue, EmailQueue>();
-        
-      
-        services.AddHostedService<EmailBackgroundWorker>();
-        services.AddHostedService<UserCleanupService>();
         services.AddScoped<IStoreManagementService, StoreManagementService>();
         services.AddScoped<IUserManagementService, UserManagementService>();
         services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
         services.AddScoped<IRequestService, RequestService>();
         services.AddScoped<IAdminDashboardService, AdminDashboardService>();
-
-
-
-
-
+        
+        // singleton Services
+        services.AddSingleton<IEmailQueue, EmailQueue>();
+        
+      // background services
+        services.AddHostedService<EmailBackgroundWorker>();
+        services.AddHostedService<UserCleanupService>();
+        
+        // validation service
+        services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+        
     }
-
     public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton(configuration.GetSection("SmtpSettings").Get<SmtpSettings>());

@@ -5,7 +5,7 @@ public interface IAuthService
 {
     Task<Result> CreateUserAsync(RegisterDto user);
     Task<Result<TokenDto>> LoginAsync(LoginDto model);
-    Task<Result<TokenDto>> RefreshToken(string refreshToken);
+    Task<Result<TokenDto>> RefreshToken(RefreshTokenDto model);
     Task<Result> ForgetPasswordAsync(ForgetPasswordDto model);
     Task<Result> ResetPasswordAsync(PasswordResetDto model);
     Task<Result<bool>> IsEmailVerified(string email);
