@@ -1,3 +1,8 @@
+﻿using Domain_Layer.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Persistence_Layer.Persistence.SeedClasses;
 
 namespace Persistence_Layer.Persistence;
 
@@ -7,7 +12,7 @@ public static class AutomatedMigration
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
 
-        if ((await context.Database.GetPendingMigrationsAsync()).Any()) await context.Database.MigrateAsync();
+        if ((context.Database.GetPendingMigrations()).Any()) context.Database.Migrate();
 
         var userManager = services.GetRequiredService<UserManager<User>>();
         
