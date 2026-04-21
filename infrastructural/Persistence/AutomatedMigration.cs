@@ -1,10 +1,4 @@
-﻿using Domain_Layer.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Persistence_Layer.Persistence.SeedClasses;
-
-namespace Persistence_Layer.Persistence;
+﻿namespace Persistence_Layer.Persistence;
 
 public static class AutomatedMigration
 {
