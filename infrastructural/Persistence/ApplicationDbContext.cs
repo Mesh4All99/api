@@ -19,8 +19,17 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-        
         base.OnModelCreating(builder);
+        
+        // this will disable the mvc external logins, and this is an api one so i don't care about it.
+        builder.Ignore<IdentityUserLogin<string>>();
+        
+        // removing UserClaim table will result disabling claims functionalities such as [authorize(polices = "")]
+        builder.Ignore<IdentityUserClaim<string>>();
+        
+        // remove if You don’t use role-based claims 
+        builder.Ignore<IdentityRoleClaim<string>>();
+        
+        builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
     }
 }
