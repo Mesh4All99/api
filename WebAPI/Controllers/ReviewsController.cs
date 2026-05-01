@@ -1,80 +1,72 @@
-
 using Application_Layer.Services.InteractionsAndFeedback;
 
 namespace WebAPI.Controllers;
 
 [ApiController]
-public class ReviewsController(IReviewService reviewService) : ControllerBase
+public class ReviewsController(IReviewService reviewService) : MyBaseController
 {
-    [TranslateResultToActionResult]
     [HttpGet(Routing.Reviews.GetUserReviews)]
-    public async Task<Result<List<ReviewResponse>>> GetAllReviews(string userId, int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> GetAllReviews(string userId, int pageNumber = 1, int pageSize = 10)
     {
-        return await reviewService.GetUserReviews(userId,pageNumber,pageSize);
-        
+        var result = await reviewService.GetUserReviews(userId,pageNumber,pageSize);
+        return HandleResult(result);
+
     }
     
     
-    [TranslateResultToActionResult]
-    [Authorize(Roles = "User")]
     [HttpGet(Routing.Reviews.GetMyReviews)]
-    public async Task<Result<List<ReviewResponse>>> GetMyReviews(int? placeId,int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> GetMyReviews(int? placeId,int pageNumber = 1, int pageSize = 10)
     {
-        return await reviewService.GetMyReviews(placeId,pageNumber,pageSize);
+        var result = await reviewService.GetMyReviews(placeId,pageNumber,pageSize);
+        return HandleResult(result);
         
     }
     
     
-    [TranslateResultToActionResult]
     [HttpGet(Routing.Reviews.GetReview)]
-    public async Task<Result<ReviewResponse>> GetReview(string reviewId)
+    public async Task<IActionResult> GetReview(string reviewId)
     {
-        return await reviewService.GetReview(reviewId);
+        var result = await reviewService.GetReview(reviewId);
+        return HandleResult(result);
     }
     
     
-    [TranslateResultToActionResult]
-    [Authorize(Roles = "User")]
     [HttpPost(Routing.Reviews.AddReview)]
-    public async Task<Result<ReviewResponse>> AddReview([FromBody]ReviewRequest model)
+    public async Task<IActionResult> AddReview(int placeId,[FromBody]ReviewRequest model)
     {
-        await reviewService.AddReview(model);
-        return Result.Success();
+        var result = await reviewService.AddReview(placeId,model);
+        return HandleResult(result);
     }
     
     
-    [TranslateResultToActionResult]
-    [Authorize(Roles = "User,Admin")]
     [HttpPatch(Routing.Reviews.EditReview)]
-    public async Task<Result<ReviewEditRequest>> EditReview(int reviewId, ReviewEditRequest model)
+    public async Task<IActionResult> EditReview(int reviewId, ReviewEditRequest model)
     {
-        return await reviewService.EditReview(reviewId, model);
+        var result = await reviewService.EditReview(reviewId, model);
+        return HandleResult(result);
     }
     
     
-    [TranslateResultToActionResult]
-    [Authorize(Roles = "User,Admin")]
     [HttpDelete(Routing.Reviews.DeleteReview)]
-    public async Task<Result> DeleteReview(int reviewId)
+    public async Task<IActionResult> DeleteReview(int reviewId)
     {
-        return await reviewService.DeleteReview(reviewId);
+        var result = await reviewService.DeleteReview(reviewId);
+        return HandleResult(result);
         
     }
     
     
-    [TranslateResultToActionResult]
-    [Authorize(Roles = "User")]
     [HttpPost(Routing.Reviews.EngageToReview)]
-    public async Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, EngageToReviewDto model)
+    public async Task<IActionResult> EngageToReview(int reviewId, EngageToReviewDto model)
     {
-        return await  reviewService.EngageToReview(reviewId, model);
+        var result = await  reviewService.EngageToReview(reviewId, model);
+        return HandleResult(result);
     }
 
-    [TranslateResultToActionResult]
-    [Authorize(Roles = "User")]
     [HttpGet(Routing.Reviews.EngagementType)]
-    public async Task<Result<ReactionType>> EngagementType(int reviewId)
+    public async Task<IActionResult> EngagementType(int reviewId)
     {
-        return await reviewService.EngagementType(reviewId);
+        var result = await reviewService.EngagementType(reviewId);
+        return HandleResult(result);
     }
 }

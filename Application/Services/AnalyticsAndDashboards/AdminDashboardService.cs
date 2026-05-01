@@ -26,18 +26,18 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
             };
             if (States != null)
             {
-                return Result<StatesDto>.Success(States, "�� ��� ���������� �����");
+                return Result<StatesDto>.Success(States, "تم جلب الإحصائيات بنجاح");
 
             }
             else
             {
-                return Result<StatesDto>.NotFound("�� ���� ������");
+                return Result<StatesDto>.NotFound("لا يوجد بيانات");
 
             }
 
         }
 
-        public async Task<Ardalis.Result.Result<RequestListResponse>> LastOrder()
+        public async Task<Result<RequestListResponse>> LastOrder()
         {
             var LastOrder = await _context.Requests.Include(x => x.Place).ThenInclude(x => x.Images).OrderByDescending(x => x.CreatedAt).Select(x => new LastOrderDto
             {
@@ -54,11 +54,11 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
                 {
                     LastOrders = LastOrder,
                     totalcount = CountForRequst
-                }, "�� ��� ��� ��� �����");
+                }, "تم جلب آخر طلب بنجاح");
             }
             else
             {
-                return Result<RequestListResponse>.NotFound( "�� ���� ������");
+                return Result<RequestListResponse>.NotFound("لا يوجد بيانات");
             }
         }
 

@@ -3,7 +3,7 @@ namespace Application_Layer.Services.CatalogAndClassifications;
 
 public class SubCategoryService(ApplicationDbContext context) : ISubCategoryService
 {
-    public async Task<Result<List<CategorySubCategoryResponse>>> GetAllCategoriesWithSubCategories(int pageNumber, int pageSize)
+    public async Task<Result<List<CategorySubCategoryResponse>>> GetAllCategoriesWithSubCategories(int pageNumber = 1, int pageSize = 10)
     {
         var result = await context.Categories.AsNoTracking()
             .Include(x => x.SubCategories)
@@ -20,7 +20,7 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
         return Result<List<CategorySubCategoryResponse>>.Success(result);
     }
 
-    public async Task<Result<List<SubCategoryResponse>>> GetSubCategories(int categoryId, int pageNumber, int pageSize)
+    public async Task<Result<List<SubCategoryResponse>>> GetSubCategories(int categoryId, int pageNumber=1, int pageSize=10)
     {
         var subCategories = await context.SubCategories
             .Include(x => x.Category)
@@ -38,14 +38,14 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
     {
         var category = await context.Categories.FindAsync(request.CategoryId);
         if (category == null)
-            Result<AddSubCategoryRequest>.NotFound($"Category with ID {request.CategoryId} not found.");
+            Result<AddSubCategoryRequest>.NotFound("لم يتم إجاد الصنق المطلوب");
         
         var subCategoryExists = await context.SubCategories
             .AnyAsync(x => x.Name.Trim().ToLower() == request.SubCategoryName.Trim().ToLower());
 
         if (subCategoryExists) 
         {
-            return Result.Conflict("This sub-category name already exists.");
+            return Result.Conflict("هذا فرع الصنف موجود بالفعل");
         }
 
         var newSubCategory = new SubCategory
@@ -59,7 +59,7 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
         var saveResult = await context.SaveChangesAsync() > 0;
         if (!saveResult)
         {
-            return Result.Error("An error occurred while saving the sub-category.");
+            return Result.Error("حدث خطاء اثناء الحفظ");
         }
 
         return Result.Success(request);
@@ -70,13 +70,13 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
         var subcategory = await context.SubCategories.FindAsync(subCategoryId);
         if (subcategory == null)
         {
-            return Result.NotFound("The requested sub-category was not found.");
+            return Result.NotFound("لم يتم إجاد فرع الصنف المطلوب");
         }
 
         var categoryExists = await context.Categories.AnyAsync(i => i.CategoryId == categoryId);
         if (!categoryExists)
         {
-            return Result.Invalid(new ValidationError("The provided Category ID does not exist."));
+            return Result.NotFound("لم يتم إجاد الصنف المطلوب");
         }
         
         if (!string.IsNullOrWhiteSpace(newName))
@@ -98,10 +98,10 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
     {
         var subcategory = await context.SubCategories.FindAsync(subCategoryId);
         if (subcategory == null)
-            return Result.NotFound("The requested sub-category was not found.");
+            return Result.NotFound("لم يتم إجاد فرع الصنف المطلوب");
         context.SubCategories.Remove(subcategory);
         if (await context.SaveChangesAsync() <= 0)
-            return Result.Error("Could not save to database.");
+            return Result.Error("حدث خطاء اثناء الحفظ");
         await context.SaveChangesAsync();
         return Result.Success();
     }

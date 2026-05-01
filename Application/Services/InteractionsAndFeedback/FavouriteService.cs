@@ -11,7 +11,7 @@ public class FavouriteService(ApplicationDbContext context, ICurrentUserService 
         if (user == null) return Result<List<UserFavourites>>.Unauthorized();
         if (user.Status == UserStatus.PendingDeletion)
         {
-            return Result<List<UserFavourites>>.Invalid(new ValidationError("Account is deactivated. Reactivate to view favorites."));
+            return Result<List<UserFavourites>>.Forbidden("الحساب معطل قم بإعدة التفعيل حتى ترى مفضلتك");
         }
         var places = await context.Favourites
             .Include(x => x.Place)
@@ -39,13 +39,13 @@ public class FavouriteService(ApplicationDbContext context, ICurrentUserService 
     
         var placeExists = await context.Places.AnyAsync(x => x.PlaceId == placeId);
         if (!placeExists) 
-            return Result.NotFound("The requested place was not found.");
+            return Result.NotFound("المحل المطلوب غير موجود");
 
         var isAlreadyFavourite = await context.Favourites
             .AnyAsync(x => x.UserId == user.Id && x.PlaceId == placeId);
 
         if (isAlreadyFavourite) 
-            return Result.Conflict("This place is already in your favourites.");
+            return Result.Conflict("لقد أضفت هذا المحل من قبل");
 
         var newFavourite = new Favourite
         {
@@ -61,7 +61,7 @@ public class FavouriteService(ApplicationDbContext context, ICurrentUserService 
             return Result.Success(); 
         }
 
-        return Result.Error("An error occurred while adding to favourites.");
+        return Result.Error("حدث خطاء بالحفظ لم نتمكن من إضافة المحل إلى مفضلتك");
     }
 
     public async Task<Result<string>> RemoveFromFavourite(int placeId)
@@ -73,12 +73,12 @@ public class FavouriteService(ApplicationDbContext context, ICurrentUserService 
             .FirstOrDefaultAsync(x => x.UserId == user.Id);
         
         if (place == null) 
-            return Result.NotFound("The requested place was not found.");
+            return Result.NotFound("المحل المطلوب غير موجود");
         
         context.Favourites.Remove(place);
         
         if (await context.SaveChangesAsync() <= 0)
-            return Result<string>.Error("Could not save to database.");
-        return Result<string>.Success("Deleted from favourites successfully");
+            return Result<string>.Error("حدث خطاء بالحذف لم نتمكن من حذف المحل من مفضلتك");
+        return Result.Success();
     }
 }

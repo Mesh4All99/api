@@ -79,14 +79,14 @@ public class UserSettingsService : IUserSettingsService
         }
         if (file.Length == 0)
         {
-            return Result.Invalid(new ValidationError("Please select a valid image file."));
+            return Result.Invalid(new ValidationError("الرجاء اختيرا صورة صحيحة"));
         }
         
         long maxFileSize = 1 * 1024 * 1024;
 
         if (file.Length > maxFileSize)
         {
-            return Result<string>.Invalid(new ValidationError("File size exceeds 1MB."));
+            return Result<string>.Invalid(new ValidationError("حجم الملف اكبر من 1 ميقا، الرجاء ادخال اقل من ذلك"));
         }
 
         var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
@@ -94,7 +94,7 @@ public class UserSettingsService : IUserSettingsService
     
         if (!allowedExtensions.Contains(fileExtension))
         {
-            return Result.Invalid(new ValidationError("File extension not allowed. Please use .jpg, .jpeg, or .png."));
+            return Result.Invalid(new ValidationError("نوع الملف ليس من الانواع التالية jpg او jpeg, او png."));
         }
 
         string uploadsFolder = Path.Combine(_env.WebRootPath, $"images/{user.Email}");
@@ -134,7 +134,7 @@ public class UserSettingsService : IUserSettingsService
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
         {
-            return Result.Error("An error occurred while updating the account status.");
+            return Result.Error("لم يستطع الخادم حفظ البيانات الجديدة");
         }
         _emailQueue.Enqueue(async sp =>
         {

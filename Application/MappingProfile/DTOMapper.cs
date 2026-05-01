@@ -12,7 +12,7 @@ public static class DtoMapper
             RateValue =  model.RateValue,
             Note =  model.Note,
             PlaceName = model.Place.PlaceName,
-            CreatedAt = model.CreatedAt.ToString("O"),
+            CreatedAt = model.CreatedAt,
         };
     }
 }

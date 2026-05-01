@@ -1,12 +1,10 @@
 using Application_Layer.Services.IdentityAndAccess;
-using Application_Layer.Services.InfrastructureAndUtilities;
 
 namespace Application_Layer.Services.InteractionsAndFeedback;
 
 public class ReviewService(
     ApplicationDbContext context,
-    ICurrentUserService currentUserService,
-    IUrlProvider urlProvider) : IReviewService
+    ICurrentUserService currentUserService) : IReviewService
 {
     public async Task<Result<List<ReviewResponse>>> GetUserReviews(string userId, int pageNumber = 1, int pageSize = 10)
     {
@@ -20,7 +18,7 @@ public class ReviewService(
                 PlaceId = x.PlaceId,
                 PlaceName = x.Place.PlaceName,
                 RateValue = x.RateValue,
-                CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
+                CreatedAt = x.CreatedAt,
                 Note = x.Note
             }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
         return Result<List<ReviewResponse>>.Success(rates);
@@ -44,7 +42,7 @@ public class ReviewService(
             PlaceId = x.PlaceId,
             PlaceName = x.Place.PlaceName,
             RateValue = x.RateValue,
-            CreatedAt = x.CreatedAt.ToString("yyyy/MM/dd"),
+            CreatedAt = x.CreatedAt,
             Note = x.Note
         }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
         return Result<List<ReviewResponse>>.Success(myRates);
@@ -61,7 +59,7 @@ public class ReviewService(
         return Result<ReviewResponse>.Success(review.MapToRateResponse());
     }
 
-    public async Task<Result<ReviewResponse>> AddReview(ReviewRequest model)
+    public async Task<Result<ReviewResponse>> AddReview(int placeId, ReviewRequest model)
     {
         if (!currentUserService.IsAuthenticatedAsync())
         {
@@ -71,74 +69,80 @@ public class ReviewService(
         var user = await currentUserService.GetUserAsync();
         if (user == null) return Result<ReviewResponse>.Unauthorized();
 
-        var placeExists = await context.Places.AnyAsync(p => p.PlaceId == model.PlaceId);
+        var placeExists = await context.Places.AnyAsync(p => p.PlaceId == placeId);
         if (!placeExists)
         {
-            return Result.NotFound("The requested place was not found.");
+            return Result.NotFound("المحل المطلوب غير موجود");
         }
 
         var hasAlreadyRated = await context.Reviews
-            .AnyAsync(x => x.PlaceId == model.PlaceId && x.UserId == user!.Id);
+            .AnyAsync(x => x.PlaceId == placeId && x.UserId == user.Id);
 
         if (hasAlreadyRated)
         {
-            return Result.Conflict("You have already rated this place. Please edit or delete your existing rate.");
+            return Result.Conflict("لقد تم إضافة تعليق مسبقاً لهذا المحل الرجاء قم بحذف تعليقك السابق او قم البتعديل عليه.");
         }
 
         context.Reviews.Add(new Review
         {
-            UserId = user!.Id,
+            UserId = user.Id,
             RateValue = model.RateValue,
             Note = model.Note,
             CreatedAt = DateTime.UtcNow,
-            PlaceId = model.PlaceId,
+            PlaceId = placeId,
         });
         var saveResult = await context.SaveChangesAsync() > 0;
         if (!saveResult)
         {
-            return Result.Error("An error occurred while saving your rating. Please try again later.");
+            return Result.Error("لقد حدث خطاء اثناء إضافة تعليقك، لم يتم الحفظ الرجاء قم بالمحاولة مرة اخرى.");
         }
 
         return Result.Success();
     }
 
-    public async Task<Result<ReviewEditRequest>> EditReview(int rateId, ReviewEditRequest model)
+    public async Task<Result<ReviewEditRequest>> EditReview(int reviewId, ReviewEditRequest model)
     {
-        var rate = await context.Reviews.FindAsync(rateId);
+        var review = await context.Reviews.FindAsync(reviewId);
 
-        if (rate == null)
+        if (review == null)
         {
-            return Result.NotFound($"Rate with ID {rateId} not found.");
+            return Result.NotFound("التعليق بالـ ID: " + reviewId + "غير موجود");
         }
 
-        rate.Note = model.Note;
-        rate.RateValue = model.RateValue;
+        review.Note = model.Note;
+        review.RateValue = model.RateValue;
 
 
         var changes = await context.SaveChangesAsync();
 
         if (changes <= 0)
         {
-            return Result.Error("Could not save to database.");
+            return Result.Error("حدث خطاء لم نتمكن من الحفظ");
         }
 
         return Result.Success(model);
     }
 
-    public async Task<Result> DeleteReview(int rateId)
+    public async Task<Result> DeleteReview(int reviewId)
     {
-        var rate = await context.Reviews.FindAsync(rateId);
+        var rate = await context.Reviews.FindAsync(reviewId);
+        
+        if (!currentUserService.IsAuthenticatedAsync() && rate!.User.Id != currentUserService.GetUserId())
+        {
+            return Result.Unauthorized();
+        }
+        
         if (rate == null)
-            return Result.NotFound($"Rate with ID {rateId} not found.");
+            return Result.NotFound("التعليق المطلوب غير موجود");
 
 
         context.Reviews.Remove(rate);
         if (await context.SaveChangesAsync() <= 0)
-            return Result.Error("Could not save to database.");
+            return Result.Error("حدث خطاء لم نتمكن من الحفظ");
         await context.SaveChangesAsync();
         return Result.Success();
     }
-
+    
     public async Task<Result<ReviewReactionDto>> EngageToReview(int reviewId, EngageToReviewDto model)
     {
         var user = await currentUserService.GetUserAsync();
@@ -151,7 +155,7 @@ public class ReviewService(
 
         if (review == null)
         {
-            return Result<ReviewReactionDto>.NotFound("Review not found.");
+            return Result<ReviewReactionDto>.NotFound("التعليق بالـ ID: " + reviewId + "غير موجود");
         }
 
         // what if the review itself not exists ? up
@@ -261,14 +265,14 @@ public class ReviewService(
 
         if (review == null)
         {
-            return Result<ReactionType>.NotFound("Review not found.");
+            return Result<ReactionType>.NotFound("لم يتم إجاد التعليق.");
         }
 
         var reviewReaction = context.ReviewReactions
             .FirstOrDefault(r => r.UserId == user.Id && r.ReviewId == reviewId);
 
         return reviewReaction == null
-            ? Result<ReactionType>.NotFound("Reaction not found.")
+            ? Result<ReactionType>.NotFound("لم يتم إجاد التفاعل على التعليق.")
             : Result<ReactionType>.Success(reviewReaction.Type);
     }
 }

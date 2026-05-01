@@ -8,7 +8,7 @@ public class MyBaseController : ControllerBase
         return result.Status switch
         {
             ResultStatus.Ok => Ok(result.Value),
-            ResultStatus.Invalid => HandleValidationErrors(result), // الشكل الجميل للأخطاء المتعددة
+            ResultStatus.Invalid => HandleValidationErrors(result),
             ResultStatus.NotFound => CustomProblem(StatusCodes.Status404NotFound, "غير موجود", result.Errors.FirstOrDefault()),
             ResultStatus.Unauthorized => CustomProblem(StatusCodes.Status401Unauthorized, "غير مصرح", result.Errors.FirstOrDefault()),
             ResultStatus.Forbidden => CustomProblem(StatusCodes.Status403Forbidden, "دخول ممنوع", result.Errors.FirstOrDefault()),

@@ -11,9 +11,7 @@ namespace Application_Layer.Services.PlacesManagement
         {
             _context = context;
         }
-
-
-
+        
         public async Task<Result<PaginatedResult<RequestResponsDto>>> GetRequestOrdersAsync(RequestFilterDto filterDto)
         {
 
@@ -53,7 +51,7 @@ namespace Application_Layer.Services.PlacesManagement
             if (Find != null)
             {
                 if (Find.State == RequestStates.Accepted || Find.State == RequestStates.Rejected)
-                    return Result<RequestAcceptOrderDto>.Conflict( "Order already processed");
+                    return Result<RequestAcceptOrderDto>.Conflict("Order already processed");
 
                 Find.State = RequestStates.Accepted;
 

@@ -7,5 +7,5 @@ public record ReviewResponse
     public string PlaceName { get; set; } = null!;
     public sbyte RateValue { get; set; }
     public string? Note { get; set; }
-    public string CreatedAt { get; set; } = null!;
+    public DateTime CreatedAt { get; set; }
 }

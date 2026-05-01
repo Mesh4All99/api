@@ -65,7 +65,6 @@ public class AuthController(IAuthService authService) : MyBaseController
         
     }
     [HttpGet(Routing.Authentication.Logout)]
-    [Authorize]
     public async Task<IActionResult> Logout()
     {
         var result = await authService.Logout();

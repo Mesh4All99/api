@@ -113,7 +113,7 @@ public class AuthService : IAuthService
         
         if (!await _userManager.IsEmailConfirmedAsync(user))
         {
-            return Result.Forbidden("الرجاء قم بتفعيل البريد الألكتروني حتى تتمكن من تسجيل الدخزل");
+            return Result.Forbidden("الرجاء قم بتفعيل البريد الألكتروني حتى تتمكن من تسجيل الدخول");
         }
         
         if (user.Status == UserStatus.PendingDeletion)

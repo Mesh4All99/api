@@ -93,7 +93,7 @@ namespace Application_Layer.Services.IdentityAndAccess
 
             var pagination = PaginatedResult<UserManegeResponse>.Sucess(users, RatingCount, page, pageSize);
 
-            return Result<PaginatedResult<UserManegeResponse>>.Success(pagination, "�� ��� ������");
+            return Result<PaginatedResult<UserManegeResponse>>.Success(pagination, "تم جلب بيانات");
 
 
         }
@@ -103,11 +103,11 @@ namespace Application_Layer.Services.IdentityAndAccess
 
             if (User == null)
             {
-                return Result<SuspendAndActivateUserDto>.NotFound( "�������� ��� �����");
+                return Result<SuspendAndActivateUserDto>.NotFound( "المستخدم غير موجود");
             }
             if (User.Status == UserStatus.Suspended)
             {
-                return Result<SuspendAndActivateUserDto>.Conflict( "��� �������� ���� ������");
+                return Result<SuspendAndActivateUserDto>.Conflict( "هذا المستخدم معلق بالفعل");
             }
 
             User.Status = UserStatus.Suspended;
@@ -118,11 +118,11 @@ namespace Application_Layer.Services.IdentityAndAccess
                 return Result<SuspendAndActivateUserDto>.Success(new SuspendAndActivateUserDto
                 {
                     UserID = User.Id
-                }, "�� ����� ����� �����");
+                }, "تم تعليق المحل بنجاح");
             }
             catch (Exception ex)
             {
-                return Result<SuspendAndActivateUserDto>.Error( "��� ��� ����� ����� ���� ��������");
+                return Result<SuspendAndActivateUserDto>.Error( "حدث خطأ أثناء تحديث حالة المستخدم");
             }
         }
         public async Task<Result<SuspendAndActivateUserDto>> ActivateUserAsync(string UserId)
@@ -130,12 +130,12 @@ namespace Application_Layer.Services.IdentityAndAccess
             var Users = await _context.Users.FirstOrDefaultAsync(p => p.Id == UserId);
             if (Users == null)
             {
-                return Result<SuspendAndActivateUserDto>.NotFound("�������� ��� �����");
+                return Result<SuspendAndActivateUserDto>.NotFound("المحل غير موجود");
             }
 
             if (Users.Status == UserStatus.Active)
             {
-                return Result<SuspendAndActivateUserDto>.Conflict("�������� ��� ������");
+                return Result<SuspendAndActivateUserDto>.Conflict("المحل نشط بالفعل");
             }
 
             Users.Status = UserStatus.Active;
@@ -147,11 +147,11 @@ namespace Application_Layer.Services.IdentityAndAccess
                 return Result<SuspendAndActivateUserDto>.Success(new SuspendAndActivateUserDto
                 {
                     UserID = Users.Id
-                }, "�� ����� ����� �����");
+                }, "تم تنشيط المحل بنجاح");
             }
             catch (Exception)
             {
-                return Result<SuspendAndActivateUserDto>.Error("��� ��� ����� ������ �������");
+                return Result<SuspendAndActivateUserDto>.Error("حدث خطأ أثناء محاولة التنشيط");
             }
         }
         public async Task<Result<string>> ChangeUserStatusAsync(int userId, UserStatus newStatus)
@@ -159,11 +159,11 @@ namespace Application_Layer.Services.IdentityAndAccess
             var user = await _context.Users.FindAsync(userId);
             if (user == null)
             {
-                return Result<string>.NotFound( "�������� ��� �����");
+                return Result<string>.NotFound( "المستخدم غير موجود");
             }
             user.Status = newStatus;
             await _context.SaveChangesAsync();
-            return Result<string>.Success("�� ����� ���� �������� �����");
+            return Result<string>.Success("تم تغيير حالة المستخدم بنجاح");
 
         }
 

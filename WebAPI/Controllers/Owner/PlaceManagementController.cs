@@ -16,7 +16,7 @@ namespace WebAPI.Controllers.Owner
             _ownerDashboardService = ownerDashboardService;
         }
 
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.GetAll)]
@@ -28,7 +28,7 @@ namespace WebAPI.Controllers.Owner
 
 
 
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
         [HttpGet(Routing.OwnerPlaces.GetDirectorates)]
         public  Task<Result<List<DirectorateDto>>> DirectorateGetAll()
@@ -37,7 +37,7 @@ namespace WebAPI.Controllers.Owner
         }
 
 
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpGet(Routing.OwnerPlaces.Details)]
@@ -49,7 +49,7 @@ namespace WebAPI.Controllers.Owner
 
 
 
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpGet("RejectedDetails/{id:int}")]
@@ -59,7 +59,7 @@ namespace WebAPI.Controllers.Owner
         }
 
 
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpPost(Routing.OwnerPlaces.Create)]
@@ -72,7 +72,7 @@ namespace WebAPI.Controllers.Owner
 
             return await _ownerDashboardService.CreatePlaceAsync(dto, userId);
         }
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
         [HttpPut(Routing.OwnerPlaces.Update)]
         public async Task<Result<UpdatePlaceOwnerDto>> UpdatePlace(int id, [FromForm] UpdatePlaceOwnerDto dto)
@@ -93,7 +93,7 @@ namespace WebAPI.Controllers.Owner
         //    return Response(result);
         //}
 
-        [Authorize(Roles = "Owner")]
+        //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
         [HttpDelete(Routing.OwnerPlaces.Delete)]
         public async Task<Result<string>> DeletePlace(int id)
