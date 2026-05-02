@@ -1,8 +1,5 @@
-
 using Application_Layer.Services.CommunicationsAndNotifications;
 using Application_Layer.Services.InfrastructureAndUtilities;
-using Ardalis.Result.FluentValidation;
-using FluentValidation;
 
 namespace Application_Layer.Services.IdentityAndAccess;
 
@@ -15,13 +12,9 @@ public class AuthService : IAuthService
     private readonly IUrlProvider _urlProvider;
     private readonly IEmailQueue _emailQueue;
     private readonly ICurrentUserService _currentUser;
-    private readonly IValidator<RegisterDto> _registerValidator;
-    private readonly IValidator<LoginDto> _loginValidator;
-    private readonly IValidator<ForgetPasswordDto> _forgetPasswordValidator;
-    private readonly IValidator<PasswordResetDto> _passwordResetValidator;
-
     public AuthService(UserManager<User> userManager, RoleManager<Role> roleManager,
-        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider, IEmailQueue emailQueue, ICurrentUserService currentUser, IValidator<RegisterDto> registerValidator, IValidator<LoginDto> loginValidator, IValidator<ForgetPasswordDto> forgetPasswordValidator, IValidator<PasswordResetDto> passwordResetValidator)
+        ApplicationDbContext context, IConfiguration conf, IUrlProvider urlProvider,
+        IEmailQueue emailQueue, ICurrentUserService currentUser)
     {
         _userManager = userManager;
         _roleManager = roleManager;
@@ -30,23 +23,10 @@ public class AuthService : IAuthService
         _urlProvider = urlProvider;
         _emailQueue = emailQueue;
         _currentUser = currentUser;
-        _registerValidator = registerValidator;
-        _loginValidator = loginValidator;
-        _forgetPasswordValidator = forgetPasswordValidator;
-        _passwordResetValidator = passwordResetValidator;
     }
 
     public async Task<Result> CreateUserAsync(RegisterDto user)
     {
-        var identityErrors = new List<IdentityError>();
-
-        var validationResult = await _registerValidator.ValidateAsync(user);
-        if (!validationResult.IsValid)
-        {
-            identityErrors.AddRange(validationResult.Errors.Select(x => new IdentityError
-                { Code = x.ErrorCode, Description = x.ErrorMessage }));
-        }
-
         var baseUrl = _urlProvider.GetBaseUrl();
 
         // Getting RoleName
@@ -67,21 +47,9 @@ public class AuthService : IAuthService
         };
 
         var result = await _userManager.CreateAsync(createdUser, user.Password);
-
         if (!result.Succeeded)
         {
-            identityErrors.AddRange(result.Errors);
-        }
-
-        if (identityErrors.Any())
-        {
-            var validationErrors = identityErrors.Select(e => new ValidationError
-            {
-                Identifier = e.Code,
-                ErrorMessage = e.Description
-            }).ToList();
-
-            return Result.Invalid(validationErrors); // إرجاع جميع الأخطاء دفعة واحدة
+            return Result.Invalid(result.Errors.Select(x => new ValidationError{ErrorMessage = x.Description, ErrorCode = x.Code}));
         }
 
         await _userManager.AddToRoleAsync(createdUser, roleName);
@@ -96,12 +64,6 @@ public class AuthService : IAuthService
 
     public async Task<Result<TokenDto>> LoginAsync(LoginDto model)
     {
-        var validationResult = await _loginValidator.ValidateAsync(model);
-        if (!validationResult.IsValid)
-        {
-            return Result.Invalid(validationResult.AsErrors()); 
-        }
-        
         var user = await _userManager.Users
             .Include(r => r.Role)
             .FirstOrDefaultAsync(x => x.Email == model.Email);
@@ -155,7 +117,7 @@ public class AuthService : IAuthService
         
         if (storedToken is null || storedToken.ExpiresOnUtc <= DateTime.UtcNow)
         {
-            return Result.NotFound("لقد انتهى وقت التوكين، او تم عمل تسجيل خروج");
+            return Result.Invalid(new ValidationError{ErrorMessage = "لقد انتهى وقت التوكين، او تم عمل تسجيل خروج", ErrorCode = "خطاء بالتحقق من التوكين"});
         }
 
         var token = JwtHelper.AccessToken(storedToken.User, _conf);
@@ -177,12 +139,6 @@ public class AuthService : IAuthService
     // طلب نسيت كلمة المرور إلى الايميل
     public async Task<Result> ForgetPasswordAsync(ForgetPasswordDto model)
     {
-        var validationResult = await _forgetPasswordValidator.ValidateAsync(model);
-        if (!validationResult.IsValid)
-        {
-            return Result.Invalid(validationResult.Errors.Select(x => new ValidationError{Identifier = x.ErrorCode,  ErrorMessage = x.ErrorMessage}).ToList()); 
-        }
-        
         var baseUrl = _urlProvider.GetBaseUrl();
         var user = await _userManager.FindByEmailAsync(model.Email);
 
@@ -202,16 +158,6 @@ public class AuthService : IAuthService
     // إعادة تعين كلمة المرور من الطلب بالايميل.
     public async Task<Result> ResetPasswordAsync(PasswordResetDto model)
     {
-        var identityErrors = new List<IdentityError>();
-        var validationResult = await _passwordResetValidator.ValidateAsync(model);
-
-        if (!validationResult.IsValid)
-        {
-            identityErrors.AddRange(validationResult.Errors.Select(x => new IdentityError{Code = x.ErrorCode, Description = x.ErrorMessage}));
-            var validationErrors = identityErrors.Select(x => new ValidationError {Identifier = x.Code, ErrorMessage = x.Description});
-            return Result.Invalid(validationErrors);
-        }
-        
         var user = await _userManager.FindByEmailAsync(model.Email);
 
         if (user == null)
@@ -223,9 +169,7 @@ public class AuthService : IAuthService
 
         if (!result.Succeeded)
         {
-            identityErrors.AddRange(result.Errors);
-            var validationErrors = identityErrors.Select(x => new ValidationError {Identifier = x.Code, ErrorMessage = x.Description}).ToList();
-            return Result.Invalid(validationErrors);
+            return Result.Invalid(result.Errors.Select(x => new ValidationError{ErrorMessage = x.Description, ErrorCode = x.Code}));
         }
         return Result.Success();
     }

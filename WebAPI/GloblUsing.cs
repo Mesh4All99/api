@@ -14,7 +14,6 @@ global using Application_Layer.Models.ReciveDTOs.UserManagementController.UserMa
 global using Application_Layer.Models.ReciveDTOs.UsersettingsController;
 global using Application_Layer.Models.SendDTO.FavouriteController;
 global using Application_Layer.Models.SendDTO.PlaceController;
-global using Application_Layer.Models.SendDTO.ReviewController;
 global using Application_Layer.Models.SendDTO.ReviewReactionController;
 global using Application_Layer.Models.SendDTO.subcategory;
 global using Application_Layer.Models.SendDTO;

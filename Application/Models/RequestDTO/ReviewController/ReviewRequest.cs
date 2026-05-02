@@ -1,9 +1,9 @@
-using System.ComponentModel.DataAnnotations;
-
-namespace Application_Layer.Models.ReciveDTOs.ReviewController
+namespace Application_Layer.Models.RequestDTO.ReviewController
 {
     public class ReviewRequest
     {
+        [Required(ErrorMessage = "يحب إدخال المعرف الخاص بالمحل")]
+        public int PlaceId { get; set; }
         [Required(ErrorMessage = "التقييم مطلوب")]
         [Range(1, 5, ErrorMessage = "التقييم يجب أن يكون بين 1 و 5")]
         public sbyte RateValue { get; set; }

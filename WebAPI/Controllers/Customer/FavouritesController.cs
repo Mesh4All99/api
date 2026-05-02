@@ -3,25 +3,25 @@ using Application_Layer.Services.InteractionsAndFeedback;
 namespace WebAPI.Controllers.Customer;
 
 [ApiController]
-public class FavouritesController(IFavouriteService favouriteService) : MyBaseController
+public class FavouritesController(IFavouriteService favouriteService) : ControllerBase
 {
+    [TranslateResultToActionResult]
     [HttpGet(Routing.CustomerFavourites.GetAll)]
-    public async Task<IActionResult> GetFavourites(int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<UserFavourites>>> GetFavourites(int pageNumber = 1, int pageSize = 10)
     {
-        var result = await favouriteService.GetFavourites(pageNumber,pageSize);
-        return HandleResult(result);
+        return await favouriteService.GetFavourites(pageNumber,pageSize);
     }
+    [TranslateResultToActionResult]
     [HttpPost(Routing.CustomerFavourites.Add)]
-    public async Task<IActionResult> AddToFavourite(int placeId)
+    public async Task<Result> AddToFavourite(int placeId)
     {
-        var result = await favouriteService.AddToFavourite(placeId);
-        return HandleResult(result);
-
+        return await favouriteService.AddToFavourite(placeId);
     }
+    
+    [TranslateResultToActionResult]
     [HttpDelete(Routing.CustomerFavourites.Remove)]
-    public async Task<IActionResult> RemoveFromFavourite(int placeId)
+    public async Task<Result<string>> RemoveFromFavourite(int placeId)
     {
-        var result = await favouriteService.RemoveFromFavourite(placeId);
-        return HandleResult(result);
+        return await favouriteService.RemoveFromFavourite(placeId);
     }
 }

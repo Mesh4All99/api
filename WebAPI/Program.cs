@@ -1,6 +1,3 @@
-
-using FluentValidation;
-
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -15,7 +12,6 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwt(builder.Configuration);
 builder.Services.AddEmailConfiguration(builder.Configuration);
 builder.Services.AddApplication();
-builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
 
 var app = builder.Build();
 

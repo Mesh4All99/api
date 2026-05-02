@@ -1,3 +1,4 @@
+using Application_Layer.Models.RequestDTO.ReviewController;
 using Application_Layer.Services.IdentityAndAccess;
 
 namespace Application_Layer.Services.InteractionsAndFeedback;
@@ -27,6 +28,7 @@ public class ReviewService(
     public async Task<Result<List<ReviewResponse>>> GetMyReviews(int? placeId, int pageNumber = 1, int pageSize = 10)
     {
         var user = await currentUserService.GetUserAsync();
+        if(!currentUserService.IsAuthenticatedAsync()) return Result<List<ReviewResponse>>.Unauthorized();
 
         var rates = context.Reviews.Include(x => x.User)
             .Where(x => x.UserId == user!.Id)
@@ -47,7 +49,7 @@ public class ReviewService(
         }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
         return Result<List<ReviewResponse>>.Success(myRates);
     }
-
+    
     public async Task<Result<ReviewResponse>> GetReview(string rateId)
     {
         var review = await context.Reviews.Include(x => x.Place)
@@ -57,6 +59,11 @@ public class ReviewService(
         if (review == null) return Result<ReviewResponse>.NotFound();
 
         return Result<ReviewResponse>.Success(review.MapToRateResponse());
+    }
+
+    public Task<Result<ReviewResponse>> AddReview(ReviewRequest model)
+    {
+        throw new NotImplementedException();
     }
 
     public async Task<Result<ReviewResponse>> AddReview(int placeId, ReviewRequest model)
@@ -125,16 +132,17 @@ public class ReviewService(
 
     public async Task<Result> DeleteReview(int reviewId)
     {
-        var rate = await context.Reviews.FindAsync(reviewId);
+        var rate = await context.Reviews.Include(x => x.User).FirstOrDefaultAsync(x => x.ReviewId == reviewId);
         
-        if (!currentUserService.IsAuthenticatedAsync() && rate!.User.Id != currentUserService.GetUserId())
+        if (rate == null)
+        {
+            return Result.NotFound("التعليق المطلوب غير موجود");
+        }
+        
+        if (!currentUserService.IsAuthenticatedAsync() && rate.User.Id != currentUserService.GetUserId())
         {
             return Result.Unauthorized();
         }
-        
-        if (rate == null)
-            return Result.NotFound("التعليق المطلوب غير موجود");
-
 
         context.Reviews.Remove(rate);
         if (await context.SaveChangesAsync() <= 0)

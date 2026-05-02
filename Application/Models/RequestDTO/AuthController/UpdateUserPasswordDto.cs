@@ -1,4 +1,3 @@
-
 namespace Application_Layer.Models.ReciveDTOs.AuthController;
 
 public record UpdateUserPasswordDto

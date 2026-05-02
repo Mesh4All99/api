@@ -4,52 +4,47 @@ using Application_Layer.Services.PlacesManagement;
 namespace WebAPI.Controllers.Customer;
 
 [ApiController]
-public class PlaceController(IPlaceService placeService) : MyBaseController
+public class PlaceController(IPlaceService placeService) : ControllerBase
 {
+    [TranslateResultToActionResult]
     [HttpGet(Routing.CustomerPlaces.Search)]
-    public async Task<IActionResult> SearchPlaces(string placeName)
+    public async Task<Result<List<PlaceDto>>> SearchPlaces(string placeName)
     {
-        var result = await placeService.SearchPlaces(placeName);
-        return HandleResult(result);
+        return await placeService.SearchPlaces(placeName);
     }
     
     [TranslateResultToActionResult]
     [HttpGet(Routing.CustomerPlaces.GetById)]
-    public async Task<IActionResult> SearchPlaceById(int placeId)
+    public async Task<Result<PlaceDto>> SearchPlaceById(int placeId)
     {
-        var result = await placeService.SearchPlaceById(placeId);
-        return HandleResult(result);
+        return await placeService.SearchPlaceById(placeId);
     }
-    
+    [TranslateResultToActionResult]
     [HttpGet(Routing.CustomerPlaces.GetAll)]
-    public async Task<IActionResult> GetPlacesAsync(
+    public async Task<Result<List<PlaceDto>>> GetPlacesAsync(
         [FromQuery]string? categoryName,
         [FromQuery]int pageNumber = 1, 
         [FromQuery]int pageSize = 10,
         [FromQuery]PlaceOrderBy orderBy = PlaceOrderBy.HighestRating)
     {
-        var result = await placeService.GetPlacesAsync(categoryName, pageNumber, pageSize);
-        return HandleResult(result);
+        return await placeService.GetPlacesAsync(categoryName, pageNumber, pageSize);
     }
-    
+    [TranslateResultToActionResult]
     [HttpPost(Routing.CustomerPlaces.GetByCategory)]
-    public async Task<IActionResult> GetCategoryPlaces(CategoriesPageRequest model)
+    public async Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model)
     {
-        var result = await placeService.GetCategoryPlaces(model);
-        return HandleResult(result);
+        return await placeService.GetCategoryPlaces(model);
     }
-    
+    [TranslateResultToActionResult]
     [HttpGet(Routing.CustomerPlaces.RatesAndCount)]
-    public async Task<IActionResult> RatesAndCount(int placeId,PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<PlaceRatesDto>> RatesAndCount(int placeId,PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
     {
-        var result = await placeService.RatesAndCountTab(placeId, filter, pageNumber, pageSize);
-        return HandleResult(result);
-        
+        return await placeService.RatesAndCountTab(placeId, filter, pageNumber, pageSize);
     }
+    [TranslateResultToActionResult]
     [HttpGet(Routing.CustomerPlaces.RatesAndReactions)]
-    public async Task<IActionResult> RatesAndReactions(int placeId, int pageNumber = 1, int pageSize= 10)
+    public async Task<Result<List<UserRate>>> RatesAndReactions(int placeId, int pageNumber = 1, int pageSize= 10)
     {
-        var result = await placeService.RatesAndReactions(placeId, pageNumber, pageSize);
-        return HandleResult(result);
+        return await placeService.RatesAndReactions(placeId, pageNumber, pageSize);
     }
 }

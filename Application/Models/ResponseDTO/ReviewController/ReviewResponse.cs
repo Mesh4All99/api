@@ -1,4 +1,4 @@
-namespace Application_Layer.Models.SendDTO.ReviewController;
+namespace Application_Layer.Models.RequestDTO.ReviewController;
 
 public record ReviewResponse
 {

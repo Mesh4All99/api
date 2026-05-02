@@ -14,15 +14,12 @@
 
     <ItemGroup>
         <Folder Include="Common\Email\"/>
-        <Folder Include="Models\SendDTO\UserSettingsController\"/>
+        <Folder Include="Models\ResponseDTO\UserSettingsController\" />
     </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="Ardalis.Result" Version="10.1.0"/>
         <PackageReference Include="Ardalis.Result.AspNetCore" Version="10.1.0"/>
-        <PackageReference Include="Ardalis.Result.FluentValidation" Version="10.1.0"/>
-        <PackageReference Include="FluentValidation" Version="12.1.1"/>
-        <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1"/>
         <PackageReference Include="MailKit" Version="4.16.0"/>
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.7">
             <PrivateAssets>all</PrivateAssets>

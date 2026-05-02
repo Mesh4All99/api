@@ -3,71 +3,67 @@ using Application_Layer.Services.IdentityAndAccess;
 
 namespace WebAPI.Controllers.Common;
 
-public class AuthController(IAuthService authService) : MyBaseController
+[ApiController]
+public class AuthController(IAuthService authService) : ControllerBase
 {
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.Register)]
-    public async Task<IActionResult> CreateUser([FromBody] RegisterDto user)
+    public async Task<Result> CreateUser([FromBody] RegisterDto user)
     {
-        var result = await authService.CreateUserAsync(user);
-
-        return HandleResult(result);
+        return await authService.CreateUserAsync(user);
     }
     
-
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.Login)]
-    public async Task<IActionResult> Login([FromBody] LoginDto userModel)
+    public async Task<Result<TokenDto>> Login([FromBody] LoginDto userModel)
     {
-        var result = await authService.LoginAsync(userModel);
-        return HandleResult(result);
-
+        return await authService.LoginAsync(userModel);
     }
     
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.RefreshToken)]
-    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenDto token)
+    public async Task<Result<TokenDto>> RefreshToken([FromBody] RefreshTokenDto token)
     {
-        var result = await authService.RefreshToken(token);
-        return HandleResult(result);
+        return await authService.RefreshToken(token);
     }
     
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.ForgetPassword)]
-    public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordDto model)
+    public async Task<Result> ForgetPassword([FromBody] ForgetPasswordDto model)
     {
-        var result =  await authService.ForgetPasswordAsync(model);
-        return HandleResult(result);
+        return await authService.ForgetPasswordAsync(model);
     }
-
+    
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.ResetPassword)]
-    public async Task<IActionResult> ResetPassword([FromBody]PasswordResetDto model)
+    public async Task<Result> ResetPassword([FromBody]PasswordResetDto model)
     {
-        var result = await authService.ResetPasswordAsync(model);
-        return HandleResult(result);
+        return await authService.ResetPasswordAsync(model);
     }
-
+    
+    [TranslateResultToActionResult]
     [HttpPost(Routing.Authentication.IsEmailVerified)]
-    public async Task<IActionResult> IsEmailVerified(string email)
+    public async Task<Result<bool>> IsEmailVerified(string email)
     {
-        var result = await authService.IsEmailVerified(email);
-        return HandleResult(result);
+        return await authService.IsEmailVerified(email);
     }
-
+    
+    [TranslateResultToActionResult]
     [HttpGet(Routing.Authentication.EmailConfirm)]
-    public async Task<IActionResult> EmailConfirm(string email, string token)
+    public async Task<Result> EmailConfirm(string email, string token)
     {
-        var result = await authService.EmailConfirm(email, token);
-        return HandleResult(result);
+        return await authService.EmailConfirm(email, token);
     }
-
+    [TranslateResultToActionResult]
     [HttpGet(Routing.Authentication.ResendEmailConfirmation)]
-    public async Task<IActionResult> ResendEmailConfirmation(string email)
+    public async Task<Result> ResendEmailConfirmation(string email)
     {
-        var result = await authService.ResendEmailConfirmation(email);
-        return HandleResult(result);
-        
+        return await authService.ResendEmailConfirmation(email);
     }
+    [TranslateResultToActionResult]
     [HttpGet(Routing.Authentication.Logout)]
-    public async Task<IActionResult> Logout()
+    public async Task<Result> Logout()
     {
-        var result = await authService.Logout();
-        return HandleResult(result);
+        return await authService.Logout();
     }
 }

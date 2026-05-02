@@ -1,4 +1,4 @@
-using Domain_Layer.GlobalErrors;
+using Domain_Layer.Exceptions;
 
 namespace Persistence_Layer;
 
@@ -33,7 +33,7 @@ public static class InfrastrucureDependencyInjection
         services.AddIdentityCore<User>()
             .AddRoles<Role>()
             .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddErrorDescriber<CustomIdentityErrorDescriber>()
+            .AddErrorDescriber<CustomErrorDescriper>()
             .AddDefaultTokenProviders();
         
                 services.Configure<IdentityOptions>(options =>
@@ -44,6 +44,7 @@ public static class InfrastrucureDependencyInjection
                     options.Password.RequireLowercase = false;
                     options.Password.RequireUppercase = false;
                     options.Password.RequiredLength = 1;
+                    options.Password.RequiredUniqueChars = 0;
                     options.Password.RequireNonAlphanumeric = false;
         
                     options.User.AllowedUserNameCharacters =
