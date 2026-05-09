@@ -26,7 +26,7 @@ namespace WebAPI.Controllers.Admin
 
         }
 
-       // [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPut(Routing.Requests.Accept)]
@@ -36,25 +36,20 @@ namespace WebAPI.Controllers.Admin
 
         }
 
-
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
-
-        [HttpPut(Routing.Requests.Reject)]
-        public async Task<Result<RequestRejectOrderDto>> RejectAsync(int orderId,string Reason)
+        [HttpPut(Routing.Requests.Reject)] 
+        public async Task<Result<RequestRejectOrderDto>> RejectAsync([FromBody] RejectOrderRequest request)
         {
-            return await _requestService.RejectOrderAsync(orderId, Reason);
-
+            return await _requestService.RejectOrderAsync(request.OrderId, request.Reason);
         }
 
 
 
-
-
-      //  [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
-        [HttpGet("RequestDetails/{id:int}")]
+        [HttpGet(Routing.Requests.Details)]
         public async Task<Result<RequestDetailsDto>> RequestDetails(int Id)
         {
             return await _requestService.RequestDetails(Id);

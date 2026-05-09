@@ -23,11 +23,9 @@ namespace Application_Layer.Models.ReciveDTOs.RequestDTOs
     {
 
         public string PlaceName {  get; set; }
-        //public string NameOwner {  get; set; }
         public string MineCategoryName {  get; set; }
         public string SupCategoryName {  get; set; }
         public string? Description { get; set; }
-        //public string? WorkHours { get; set; }
 
 
     }

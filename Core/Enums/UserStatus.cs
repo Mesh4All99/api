@@ -2,7 +2,7 @@ namespace Domain_Layer.Enums;
 
 public enum UserStatus
 {
-    Active = 1 ,
-    PendingDeletion = 2,
-    Suspended=3 ,
+    Active = 0 ,
+    PendingDeletion = 1,
+    Suspended=2 ,
 }

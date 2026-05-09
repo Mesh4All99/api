@@ -16,6 +16,10 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
         Task<Result<List<DirectorateDto>>> GetDirectorateAllAsync();
 
 
+        Task<Result<PaginatedResult<ReviewDto>>> LatestReviews(int id,int Page = 1, int PageSize = 10);
+
+
+
         Task<Result<StatesOwnerDto>> StatusPlace();
 
 

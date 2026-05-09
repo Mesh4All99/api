@@ -1,3 +1,4 @@
+using Application_Layer.Models.ReciveDTOs.StoreController;
 
 namespace Application_Layer.Services.PlacesManagement
 {
@@ -11,6 +12,8 @@ namespace Application_Layer.Services.PlacesManagement
         Task<Result<SuspendAndActivateStoreDto>> RejectedStore(int placeId);
         Task<Result<StoreStatusTotalPlaseDto>> GetStatusTotalPlase();
         Task<Result<PaginatedResult<StoreResponsDto>>> GetStoreAllAsync(StoreFilterDto filterDto);
+        Task<Result<EditingForStoreDto>> EditingForStore(EditingForStoreDto dto);
+        Task<Result<StoreDetailsForEditDto>> GetStoreForEdit(int placeId);
 
 
     }
