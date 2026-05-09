@@ -1,4 +1,5 @@
 
+using Application_Layer.Models.ReciveDTOs.StoreController;
 
 using Application_Layer.Services.PlacesManagement;
 
@@ -56,9 +57,9 @@ namespace WebAPI.Controllers.Admin
         [TranslateResultToActionResult]
 
         [HttpDelete(Routing.Stores.Delete)]
-        public async Task<Result<string>> DeleteAsync(int placeId)
+        public async Task<Result<string>> DeleteAsync(int id)
         {
-            return await _storeService.DeleteStore(placeId);
+            return await _storeService.DeleteStore(id);
         }
 
        // [Authorize(Roles = "Admin")]
@@ -71,8 +72,21 @@ namespace WebAPI.Controllers.Admin
 
         }
 
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+        [HttpPut(Routing.Stores.Edit)]
+        public async Task<Result<EditingForStoreDto>> EditStoreAsync([FromForm] EditingForStoreDto dto)
+        {
+            return await _storeService.EditingForStore(dto);
+        }
 
-
+       // [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+        [HttpGet(Routing.Stores.GetForEdit)]
+        public async Task<Result<StoreDetailsForEditDto>> GetStoreForEditAsync(int id)
+        {
+            return await _storeService.GetStoreForEdit(id);
+        }
 
     }
 }

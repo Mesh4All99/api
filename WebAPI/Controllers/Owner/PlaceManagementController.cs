@@ -59,7 +59,7 @@ namespace WebAPI.Controllers.Owner
         }
 
 
-        //[Authorize(Roles = "Owner")]
+       // [Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
 
         [HttpPost(Routing.OwnerPlaces.Create)]
@@ -72,6 +72,11 @@ namespace WebAPI.Controllers.Owner
 
             return await _ownerDashboardService.CreatePlaceAsync(dto, userId);
         }
+
+
+
+
+
         //[Authorize(Roles = "Owner")]
         [TranslateResultToActionResult]
         [HttpPut(Routing.OwnerPlaces.Update)]
@@ -105,6 +110,32 @@ namespace WebAPI.Controllers.Owner
 
             return await _ownerDashboardService.DeletePlaceAsync(id, userId);
         }
+
+
+
+
+
+
+
+
+
+        //[Authorize(Roles = "Owner")]
+        [TranslateResultToActionResult]
+        [HttpGet(Routing.OwnerPlaces.LatestReviews)]
+        public async Task<Result<PaginatedResult<ReviewDto>>> LatestReviewsAsync(int id ,int Page=1 ,int PageSize=10)
+        {
+            //var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            //if (string.IsNullOrEmpty(userId))
+            //    return Result<string>.Unauthorized();
+
+            return await _ownerDashboardService.LatestReviews(id,Page, PageSize);
+        }
+
+
+
+
+
 
 
     }

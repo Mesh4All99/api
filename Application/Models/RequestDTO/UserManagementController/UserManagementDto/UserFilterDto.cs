@@ -7,7 +7,7 @@ namespace Application_Layer.Models.ReciveDTOs.UserManagementController.UserManag
         [MaxLength(100, ErrorMessage = "البحث لا يمكن أن يتجاوز 100 حرفاً")]
         public string? Search { get; set; }
         
-        public UserType? UserType { get; set; }
+        //public UserType? UserType { get; set; }
         public UserStatus? Status { get; set; }
 
         [Range(1, int.MaxValue, ErrorMessage = "رقم الصفحة يجب أن يكون 1 أو أكثر")]

@@ -1,5 +1,7 @@
 
-namespace Application_Layer.Services.IdentityAndAccess
+using Microsoft.VisualBasic;
+
+namespace Application_Layer.Services
 {
     public class UserManagementService : IUserManagementService
     {
@@ -20,16 +22,16 @@ namespace Application_Layer.Services.IdentityAndAccess
         {
             var userByUsername = await _userManager.FindByNameAsync(model.Username);
             if (userByUsername != null)
-                return Result.Error("��� �������� ��� ����� ������ ���� ����� ���.");
+                return Result.Error("اسم المستخدم هذا محجوز مسبقاً، اختر اسماً آخر.");
 
             var userByEmail = await _userManager.FindByEmailAsync(model.Email);
             if (userByEmail != null)
-                return Result.Error("��� ������ ���������� ���� ����� ������.");
+                return Result.Error("هذا البريد الإلكتروني مسجل لدينا بالفعل.");
 
             var roleName = model.UserType.ToString();
             var roleExists = await _roleManager.RoleExistsAsync(roleName);
             if (!roleExists)
-                return Result.Error("��� �������� ������� ��� ���� �� ������.");
+                return Result.Error("نوع المستخدم المختار غير معرف في النظام.");
 
             var user = new User
             {
@@ -45,7 +47,7 @@ namespace Application_Layer.Services.IdentityAndAccess
 
             if (!result.Succeeded)
             {
-                return Result.Error(result.Errors.FirstOrDefault()?.Description ?? "��� ��� ����� ����� ������");
+                return Result.Error(result.Errors.FirstOrDefault()?.Description ?? "حدث خطأ أثناء إنشاء الحساب");
             }
 
             await _userManager.AddToRoleAsync(user, roleName);
@@ -55,17 +57,61 @@ namespace Application_Layer.Services.IdentityAndAccess
 
 
 
+
+
+
+
+        public async Task<Result<UpdateUserDto>> UpdateUserAsync(UpdateUserDto model)
+        {
+            var user = await _userManager.FindByIdAsync(model.Id);
+            if (user == null) return Result.Error("المستخدم غير موجود.");
+
+            if (user.Email != model.Email)
+            {
+                var emailExists = await _userManager.FindByEmailAsync(model.Email);
+                if (emailExists != null) return Result.Error("البريد الإلكتروني مستخدم بالفعل.");
+            }
+
+            user.UserName = model.FullName;
+            user.Email = model.Email;
+            user.PhoneNumber = model.Phone;
+            user.Status = (UserStatus)model.UserStatus;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+                return Result.Error(updateResult.Errors+"حدث خطأ أثناء تحديث البيانات.");
+
+          
+
+            var currentRoles = await _userManager.GetRolesAsync(user);
+            var newRole = model.UserType.ToString();
+            if (!currentRoles.Contains(newRole))
+            {
+                await _userManager.RemoveFromRolesAsync(user, currentRoles);
+                await _userManager.AddToRoleAsync(user, newRole);
+            }
+           await _context.SaveChangesAsync();
+            return Result.Success(model);
+        }
+
+
+
+
+
+
+
         public async Task<Result<PaginatedResult<UserManegeResponse>>> GetAllAsync(UserFilterDto filterDto)
         {
             var Quere = _context.Users.AsNoTracking();
 
             if (!string.IsNullOrEmpty(filterDto.Search))
             {
-                Quere = Quere.Where(x => EF.Functions.Like(x.UserName, $"%{filterDto.Search}%")|| EF.Functions.Like(x.Email, $"%{filterDto.Search}%"));
+                
+                Quere = Quere.Where(x => EF.Functions.Like(x.UserName, $"%{filterDto.Search}%")|| EF.Functions.Like(x.Email, $"%{filterDto.Search}%")&& x.UserName != "admin");
             }
             if (filterDto.Status.HasValue)
             {
-                Quere = Quere.Where(x => x.Status == filterDto.Status.Value);
+                Quere = Quere.Where(x => x.Status == filterDto.Status.Value && x.UserName != "admin");
             }
 
 
@@ -78,15 +124,15 @@ namespace Application_Layer.Services.IdentityAndAccess
             var RatingCount = await Quere.CountAsync();
 
             var users = Quere.Skip((page - 1) * pageSize)
-                .Take(pageSize)
+                .Take(pageSize).Where(x=>x.UserName!="admin")
                 .Select(x => new UserManegeResponse
                 {
                     ID=x.Id,
                     Name = x.UserName,
                     Email = x.Email,
                     Rating = x.Rates.Count(),
-                    Status = x.Status,
-                    CreatedAt = x.CreatedAt,
+                    Status = x.Status.ToString(),
+                    CreatedAt = x.CreatedAt.ToString(),
                     Avatar = x.Avatar,
                     
                 }).ToList();
@@ -97,6 +143,43 @@ namespace Application_Layer.Services.IdentityAndAccess
 
 
         }
+
+
+
+
+
+
+
+
+        public async Task<Result<UserManegeFindResponse>> GetFindByIDA(string id)
+        {
+            var Quere = _context.Users.Where(x=>x.Id==id).AsNoTracking();
+
+            var users = await Quere
+                .Select(x => new UserManegeFindResponse
+                {
+                    id = x.Id,
+                    fullName = x.UserName,
+                    email = x.Email,
+                    phone = x.PhoneNumber,
+                    userStatus = x.Status.ToString(),
+                    UserType = x.Role.Name,
+
+
+                }).FirstOrDefaultAsync();
+
+
+            return Result<UserManegeFindResponse>.Success(users, "تم جلب بيانات");
+
+
+        }
+
+
+
+
+
+
+
         public async Task<Result<SuspendAndActivateUserDto>> SuspendUserAsync(string UserID)
         {
             var User = await _context.Users.FirstOrDefaultAsync(p => p.Id == UserID);
@@ -166,6 +249,28 @@ namespace Application_Layer.Services.IdentityAndAccess
             return Result<string>.Success("تم تغيير حالة المستخدم بنجاح");
 
         }
+
+
+
+
+
+        public async Task<Result<string>> DeleteUserAsync(string Id)
+        {
+            var user = await _context.Users.FindAsync(Id);
+            if (user == null)
+            {
+                return Result<string>.NotFound("المستخدم غير موجود");
+            }
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+            return Result<string>.Success("تم حذف المستخدم بنجاح");
+
+        }
+
+
+
+
+
 
 
 

@@ -32,11 +32,13 @@ namespace Application_Layer.Services.CatalogAndClassifications
             var categories = await query
                 .Select(x => new CategoryResponse
                 {
+                    id = x.CategoryId,
                     CategoryIcon = x.CategoryIcon,
                     CategoryName = x.CategoryName,
                     SubCategory = x.SubCategories.Select(s => new SubCategoryResponse
                     {
                         SubCategoryName = s.Name,
+                        SubCategoryIcon=s.supCategoryIcon,
                         SubCategoryId = s.SubCategoryId
                     }).ToList()
                 })
@@ -57,55 +59,179 @@ namespace Application_Layer.Services.CatalogAndClassifications
             );
         }
 
+
+
+
+
+        public async Task<Result<SendCategoriesDto>> GetOnlyCategory()
+        {
+            var categories = await _context.Categories
+                .AsNoTracking()
+                .Select(x => new CategoryDto
+                {
+                    CategoryId = x.CategoryId,
+                    CategoryName = x.CategoryName
+                })
+                .ToListAsync();
+
+            var result = new SendCategoriesDto
+            {
+                categories = categories
+            };
+
+            return Result<SendCategoriesDto>
+                .Success(result, "تم جلب البيانات بنجاح");
+        }
+
         public async Task<Result<CreateCategoryDto>> CreateCategory(CreateCategoryDto dto)
         {
             if (dto == null)
                 return Result<CreateCategoryDto>.Error("البيانات فارغة");
 
-            var entity = CreateCategoryDto.ToEntity(dto);
-
-            if (_context.Categories.Any(x => x.CategoryName == dto.CategoryName))
+            if (await _context.Categories.AnyAsync(x => x.CategoryName == dto.CategoryName))
             {
                 return Result<CreateCategoryDto>.Error("الفئة موجودة مسبقاً");
             }
 
-            if (dto.CategoryIcon != null)
+            var mainEntity = CreateCategoryDto.ToEntity(dto);
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-                string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Categoryimg");
+                await _context.Categories.AddAsync(mainEntity);
+                await _context.SaveChangesAsync();
 
-                if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-
-                string uniqueFileName = Guid.NewGuid().ToString() + "_" + dto.CategoryIcon.FileName;
-                string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                if (dto.SupCategory != null && dto.SupCategory.Any())
                 {
-                    await dto.CategoryIcon.CopyToAsync(fileStream);
+                    var subEntities = dto.SupCategory.Select(subDto =>
+                    {
+                        var subEntity = SupCategoryCreate.ToEntity(subDto);
+                        subEntity.CategoryId = mainEntity.CategoryId; 
+                        return subEntity;
+                    }).ToList();
+
+                    await _context.SubCategories.AddRangeAsync(subEntities);
+                    await _context.SaveChangesAsync();
                 }
 
-                entity.CategoryIcon = "/Categoryimg/" + uniqueFileName;
+                await transaction.CommitAsync();
+                return Result<CreateCategoryDto>.Success(dto, "تمت الإضافة بنجاح");
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                return Result<CreateCategoryDto>.Error($"حدث خطأ أثناء الحفظ: {ex.Message}");
+            }
+        }
+        //public async Task<Result<UpdateCategoryDto>> UpdateCategory(int id, UpdateCategoryDto dto)
+        //{
+        //    var category = await _context.Categories
+        //        .Include(x => x.SubCategories)
+        //        .FirstOrDefaultAsync(x => x.CategoryId == id);
+
+        //    if (category == null)
+        //        return Result<UpdateCategoryDto>.NotFound("لم يتم العثور على الفئة");
+
+        //    UpdateCategoryDto.UpdateEntity(category, dto);
+
+        //    // 3. معالجة الفئات الفرعية (SubCategories)
+        //    if (dto.SupCategory != null)
+        //    {
+        //        var incomingIds = dto.SupCategory.Select(s => s.SubCategoryName).ToList();
+        //        var subsToRemove = category.SubCategories
+        //            .Where(oldSub => !incomingIds.Contains(oldSub.Name))
+        //            .ToList();
+
+        //        _context.SubCategories.RemoveRange(subsToRemove);
+
+        //        // ب - إضافة أو تحديث العناصر
+        //        foreach (var subDto in dto.SupCategory)
+        //        {
+        //            var existingSub = category.SubCategories
+        //                .FirstOrDefault(s => s.CategoryId == subDto.id && s.SubCategoryId != 0);
+
+        //            if (existingSub != null)
+        //            {
+        //                // تحديث عنصر موجود
+        //                SupCategoryUpdatedto.Update(existingSub, subDto);
+        //            }
+        //            else
+        //            {
+        //                // إضافة عنصر جديد تماماً
+        //                var newSub = SupCategoryCreate.ToEntity(subDto);
+        //                newSub.CategoryId = category.CategoryId; // ربطه بالأب
+        //                category.SubCategories.Add(newSub);
+        //            }
+        //        }
+        //    }
+
+        //    try
+        //    {
+        //        await _context.SaveChangesAsync();
+        //        return Result<UpdateCategoryDto>.Success(dto, "تم التعديل بنجاح");
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Result<UpdateCategoryDto>.Error($"خطأ أثناء التحديث: {ex.Message}");
+        //    }
+        //}
+
+
+
+        public async Task<Result<UpdateCategoryDto>> UpdateCategory(UpdateCategoryDto dto)
+        {
+            var category = await _context.Categories
+                .Include(x => x.SubCategories)
+                .FirstOrDefaultAsync(x => x.CategoryId == dto.Id);
+
+            if (category == null)
+                return Result<UpdateCategoryDto>.NotFound("لم يتم العثور على الفئة");
+
+            category.CategoryName=dto.CategoryName;
+            category.CategoryIcon=dto.CategoryIcon;
+           
+            if (dto.SupCategory != null)
+            {
+                var incomingIds = dto.SupCategory.Select(s => s.SubCategoryName).ToList();
+                var subsToRemove = category.SubCategories
+                    .Where(oldSub => !incomingIds.Contains(oldSub.Name))
+                    .ToList();
+
+                _context.SubCategories.RemoveRange(subsToRemove);
+
+                // ب - إضافة أو تحديث العناصر
+                foreach (var subDto in dto.SupCategory)
+                {
+                    var existingSub = category.SubCategories
+                        .FirstOrDefault(s => s.Name == subDto.SubCategoryName && s.SubCategoryId != 0);
+
+                    if (existingSub != null)
+                    {
+                        SupCategoryUpdatedto.Update(existingSub, subDto);
+                    }
+                    else
+                    {
+                        var newSub = SupCategoryUpdatedto.ToEntity(subDto);
+                        newSub.CategoryId = category.CategoryId; // ربطه بالأب
+                        category.SubCategories.Add(newSub);
+                    }
+                }
             }
 
-            await _context.Categories.AddAsync(entity);
-            await _context.SaveChangesAsync();
-
-            return Result<CreateCategoryDto>.Success(dto, "تمت الإضافة بنجاح");
-        }
-
-        public async Task<Result<UpdateCategoryDto>> UpdateCategory(int id, UpdateCategoryDto dto)
-        {
-            var category = await _context.Categories.FindAsync(id);
-            if (category != null)
+            try
             {
-                UpdateCategoryDto.UpdateEntity(category, dto);
                 await _context.SaveChangesAsync();
                 return Result<UpdateCategoryDto>.Success(dto, "تم التعديل بنجاح");
             }
-            else
+            catch (Exception ex)
             {
-                return Result<UpdateCategoryDto>.NotFound("لم يتم العثور على الفئة");
+                return Result<UpdateCategoryDto>.Error($"خطأ أثناء التحديث: {ex.Message}");
             }
         }
+
+
+
+
 
         public async Task<Result<string>> DeleteCategory(int id)
         {

@@ -8,6 +8,10 @@ namespace Application_Layer.Services.IdentityAndAccess
         Task<Result<SuspendAndActivateUserDto>> SuspendUserAsync(string UserID);
         Task<Result<PaginatedResult<UserManegeResponse>>> GetAllAsync(UserFilterDto filterDto);
         Task<Result<CreateNewUserDto>> CreateNewUserAsync(CreateNewUserDto model);
+        Task<Result<string>> DeleteUserAsync(string Id);
+        Task<Result<UpdateUserDto>> UpdateUserAsync(UpdateUserDto model);
+        Task<Result<UserManegeFindResponse>> GetFindByIDA(string id);
+
 
 
 

@@ -26,44 +26,43 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
             };
             if (States != null)
             {
-                return Result<StatesDto>.Success(States, "تم جلب الإحصائيات بنجاح");
+                return Result<StatesDto>.Success(States, "�� ��� ���������� �����");
 
             }
             else
             {
-                return Result<StatesDto>.NotFound("لا يوجد بيانات");
+                return Result<StatesDto>.NotFound("�� ���� ������");
 
             }
 
         }
 
-        public async Task<Result<RequestListResponse>> LastOrder()
+        public async Task<Result<List<LastOrderDto>>> LastRequest()
         {
-            var LastOrder = await _context.Requests.Include(x => x.Place).ThenInclude(x => x.Images).OrderByDescending(x => x.CreatedAt).Select(x => new LastOrderDto
-            {
-                CreatedAt = x.CreatedAt,
-                ImgUrl = x.Place.Images.Select(x => x.ImageUrl).FirstOrDefault(),
-                NamePlace = x.Place.PlaceName,
-                State = x.State
-
-            }).ToListAsync();
-            var CountForRequst = LastOrder.Count();
-            if (LastOrder != null)
-            {
-                return Result<RequestListResponse>.Success(new RequestListResponse
+            var lastOrders = await _context.Requests
+                .Include(x => x.Place)
+                .ThenInclude(x => x.Images)
+                .OrderByDescending(x => x.CreatedAt)
+                .Take(4)
+                .Select(x => new LastOrderDto
                 {
-                    LastOrders = LastOrder,
-                    totalcount = CountForRequst
-                }, "تم جلب آخر طلب بنجاح");
+                    Id = x.RequestId,
+                    CreatedAt = x.CreatedAt,
+                    ImgUrl = x.Place.Images.Select(i => i.ImageUrl).FirstOrDefault(),
+                    NamePlace = x.Place.PlaceName,
+                    State = x.State
+                })
+                .ToListAsync();
+
+            if (lastOrders.Any())
+            {
+                return Result<List<LastOrderDto>>.Success(lastOrders, "�� ��� ��� 4 ����� �����");
             }
             else
             {
-                return Result<RequestListResponse>.NotFound("لا يوجد بيانات");
+                return Result<List<LastOrderDto>>.NotFound("لا يوجد بيانات");
             }
         }
-
-
-
 
 
 

@@ -1,4 +1,7 @@
+using Domain_Layer.Entities;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
+using System.Numerics;
 
 namespace Application_Layer.Services.AnalyticsAndDashboards
 {
@@ -136,48 +139,62 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
 
 
 
+        public async Task<Result<PaginatedResult<ReviewDto>>> LatestReviews(int id, int Page=1 , int PageSize  = 10)
+        {
+
+
+
+            var page = Page <= 0 ? 1 : Page;
+            var pageSize = PageSize <= 0 ? 10 : PageSize;
+
+
+            var place = await _context.Places
+               .Include(p => p.Images).Include(p => p.Rates).ThenInclude(r => r.User).Include(x => x.User)
+               .AsNoTracking()
+               .FirstOrDefaultAsync(x=>x.PlaceId==id);
+
+            var totalCount =  place.Rates.Count();
+
+            var LatestReview =  place.Rates
+            .OrderByDescending(x => x.CreatedAt)
+            .Select(x => new ReviewDto
+            {
+                UserName = x.User.UserName,
+                Rate = x.RateValue,
+                Comment = x.Note,
+                Date = x.CreatedAt
+            }).Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+
+
+            var paginatedReview = PaginatedResult<ReviewDto>
+                .Sucess(LatestReview, totalCount, page, pageSize);
+
+            return Ardalis.Result.Result<PaginatedResult<ReviewDto>>
+                .Success(paginatedReview, "تم جلب البيانات بنجاح");
+
+
+        }
+
+
+
 
 
 
         public async Task<Result<RejectedDetailsOwnerDto>> RejectedDetailsOwnerAsync(int id)
         {
-            var result = await _context.Places
+            var result = await _context.Places.Include(x=>x.Request)
                 .Where(p => p.PlaceId == id)
                 .Select(p => new
                 {
                     p.State,
                     Dto = new RejectedDetailsOwnerDto
                     {
-                        PlaceName = p.PlaceName,
-                        Status = p.State.ToString(),
-                        Images = p.Images.Select(i => i.ImageUrl).ToList(),
-                        Phones = p.Phones.Select(ph => ph.Number).ToList(),
 
-                        CommericalRegisteration = p.CommericalRegisteration == null ? null : new CommericalRegisterationDto
-                        {
-                            CrNumber = p.CommericalRegisteration.CrNumber,
-                            NameCommericalRegisteration = p.CommericalRegisteration.EntityName,
-                            ImgeUrl = p.CommericalRegisteration.ImagePath
-                        },
+                        RejectedMessge=p.Request.RejectionReason,
 
-                        DataPlase = p.SubCategory == null ? null : new RequestForDataPlaseDto
-                        {
-                            PlaceName = p.PlaceName,
-                            MineCategoryName = p.SubCategory.Category.CategoryName,
-                            SupCategoryName = p.SubCategory.Name,
-                            Description = p.Description,
-                        },
-
-                        WorkHours = $"{p.OpeningTime:hh\\:mm} - {p.ClosingTime:hh\\:mm}",
-
-                        LocationAndAddres = p.Location == null ? null : new RequestForLocationDto
-                        {
-                            NearestLandmark = p.Location.NearestLandmark,
-                            Latitude = p.Location.Latitude,
-                            Longitude = p.Location.Longitude,
-                            NameDistrict = p.Location.District.Name,
-                            NameDirectorate = p.Location.District.Directorate.Name
-                        }
                     }
                 })
                 .AsNoTracking()
@@ -221,6 +238,7 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
             var places = await query
                 .Select(x => new ResponsePlaseOwnerDto
                 {
+                    id = x.PlaceId,
                     PlaceName = x.PlaceName,
                     Status = x.State,
 
@@ -231,7 +249,7 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
                     RatesCount = x.Rates.Count(),
 
                     imgeUrl = x.Images!
-                        .OrderBy(i => i.PlaceImageId)
+                        .OrderByDescending(i => i.PlaceImageId)
                         .Select(i => i.ImageUrl)
                         .FirstOrDefault()
                 })
@@ -296,7 +314,6 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
 
                 if (commercial == null)
                 {
-                    // حفظ صورة السجل التجاري باستخدام SaveFileAsync
                     var commercialImagePath = await SaveFileAsync(dto.ImagePathCommercialRegister);
 
                     commercial = new CommericalRegisteration
@@ -312,9 +329,18 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
                     // لا داعي لاستدعاء SaveChangesAsync هنا، EF سيهتم بالربط
                 }
 
+                var directorateExists = await _context.Directorates.AnyAsync(x => x.Id == dto.DirectorateId);
+                if (!directorateExists)
+                    return Result.Error("المديرية غير موجودة");
+
                 var districtExists = await _context.Districts.AnyAsync(x => x.Id == dto.DistrictId);
                 if (!districtExists)
                     return Result.Error("المنطقة غير موجودة");
+
+                var subCategoryExists = await _context.SubCategories.AnyAsync(x => x.SubCategoryId == dto.SubCategoryId);
+                
+                if (!subCategoryExists)
+                    return Result.Error("التصنيف الفرعي غير موجود");
 
                 var request = new Request
                 {
@@ -333,14 +359,20 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
                             NearestLandmark = dto.NearestLandmark,
                             Latitude = dto.Latitude,
                             Longitude = dto.Longitude,
-                            DistrictId = dto.DistrictId
+                            DistrictId = dto.DistrictId,
+                            DirectorateId = dto.DirectorateId
                         },
-
+                        
                         SubCategoryId = dto.SubCategoryId,
                         Description = dto.Description,
                         CommericalRegisteration = commercial // نربط الكائن مباشرة
                     }
                 };
+
+                var MineCategoryExists = await _context.Categories.AnyAsync(x => x.CategoryId == dto.MainCategoryId);
+
+                if (!MineCategoryExists)
+                    return Result.Error("التصنيف الريسي غير موجود");
 
                 if (dto.Images != null && dto.Images.Any())
                 {
@@ -412,11 +444,19 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
                     return Result.Error("السجل التجاري المزود لا ينتمي لحسابك");
                 }
 
+                var directorateExists = await _context.Directorates.AnyAsync(x => x.Id == dto.DirectorateId);
+                if (!directorateExists)
+                    return Result.Error("المديرية غير موجودة");
+
                 var districtExists = await _context.Districts
                     .AnyAsync(x => x.Id == dto.DistrictId);
 
                 if (!districtExists)
                     return Result.Error("المنطقة غير موجودة");
+
+                var subCategoryExists = await _context.SubCategories.AnyAsync(x => x.SubCategoryId == dto.SubCategoryId);
+                if (!subCategoryExists)
+                    return Result.Error("التصنيف الفرعي غير موجود");
 
                 // تحديث المعلومات الأساسية
                 place.PlaceName = dto.PlaceName;
@@ -434,6 +474,7 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
                 place.Location.Latitude = dto.Latitude;
                 place.Location.Longitude = dto.Longitude;
                 place.Location.DistrictId = dto.DistrictId;
+                place.Location.DirectorateId = dto.DirectorateId;
 
                 // تحديث بيانات الشركة في السجل التجاري
                 commercial.EntityName = dto.CompanyName;

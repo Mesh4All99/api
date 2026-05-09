@@ -16,7 +16,7 @@ namespace WebAPI.Controllers.Admin
         }
 
 
-      //  [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
 
         [TranslateResultToActionResult]
 
@@ -26,7 +26,7 @@ namespace WebAPI.Controllers.Admin
             return await _userService.GetAllAsync(filterDto);
 
         }
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Users.Suspend)]
@@ -35,7 +35,7 @@ namespace WebAPI.Controllers.Admin
             return await _userService.SuspendUserAsync(userId);
 
         }
-       // [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPatch(Routing.Users.Activate)]
@@ -44,7 +44,7 @@ namespace WebAPI.Controllers.Admin
             return await _userService.ActivateUserAsync(userId);
 
         }
-        //[Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
         [HttpPut(Routing.Users.ChangeStatus)]
@@ -56,10 +56,39 @@ namespace WebAPI.Controllers.Admin
 
 
 
-        //[Authorize(Roles = "Admin")]
+
+
+        [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
 
-        [HttpPost("CreateNewUser")]
+        [HttpGet(Routing.Users.Find)]
+        public async Task<Result<UserManegeFindResponse>> GetFindByIDAsync(string id)
+        {
+            return await _userService.GetFindByIDA(id);
+
+        }
+
+
+
+        [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+
+        [HttpPut(Routing.Users.Update)]
+        public async Task<Result<UpdateUserDto>> UpdateUserAsync([FromBody] UpdateUserDto dto)
+        {
+            return await _userService.UpdateUserAsync(dto);
+
+        }
+
+
+
+
+
+
+        [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+
+        [HttpPost(Routing.Users.Create)]
         public async Task<Result<CreateNewUserDto>> CreateNewUser([FromBody] CreateNewUserDto dto)
         {
             return await _userService.CreateNewUserAsync(dto);
@@ -67,6 +96,18 @@ namespace WebAPI.Controllers.Admin
         }
 
 
+
+
+
+        [Authorize(Roles = "Admin")]
+        [TranslateResultToActionResult]
+
+        [HttpDelete(Routing.Users.Delete)]
+        public async Task<Result<string>> DeletUser(string id)
+        {
+            return await _userService.DeleteUserAsync(id);
+
+        }
 
 
     }

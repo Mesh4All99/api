@@ -1,5 +1,6 @@
 
-namespace Application_Layer.Services.PlacesManagement;
+
+namespace Application_Layer.Services;
 
 public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
 {
