@@ -41,7 +41,7 @@ public class AuthService : IAuthService
             UserName = user.Username,
             Email = user.Email,
             RoleId = roleId,
-            Avatar = Path.Combine(baseUrl, "images/global/default.jpg"),
+            Avatar = new Uri(new Uri(baseUrl),"images/global/default.jpg").ToString(),
             Status = UserStatus.Active,
             DeviceToken = user.DeviceToken
         };

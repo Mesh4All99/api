@@ -1,4 +1,6 @@
 
+using Application_Layer.Models.RequestDTO.PlaceController;
+
 namespace Application_Layer.Services.PlacesManagement;
 
 public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
@@ -98,7 +100,7 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
     }
     
     // دالة تعمل عمل الـRecommendation و الاحدث و الاكثر تقيماً.
-    public async Task<Result<List<PlaceDto>>> GetPlacesAsync(string? categoryName, int pageNumber, int pageSize,
+    public async Task<Result<List<PlaceDto>>> GetRecommendedPlaces(string? categoryName, int pageNumber, int pageSize,
         PlaceOrderBy orderBy = PlaceOrderBy.HighestRating)
     {
         int minReviews = 5;
@@ -174,6 +176,7 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
     public async Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model)
     {
         var mainRequest = dbContext.Places
+                // الشرط هنا ان تكون حالة المحل مفعل.
             .Where(x => x.State == PlaceStatus.Active)
             .Select(p => new
             {
@@ -246,7 +249,7 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
         return  Result<List<PlaceDto>>.Success(getPlaces);
     }
 
-    public async Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<PlaceRatesDto>> RatesAndCount(int placeId, PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
     {
         // حساب عدد كل نجمة
         var ratesData = await dbContext.Places

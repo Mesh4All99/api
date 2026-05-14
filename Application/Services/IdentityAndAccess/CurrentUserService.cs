@@ -27,7 +27,7 @@ public class CurrentUserService(IHttpContextAccessor contextAccessor, UserManage
         return contextAccessor.HttpContext!.User.IsInRole(role);
     }
 
-    public List<string> GetUserRole()
+    public List<string>? GetUserRole()
     {
         var roles = contextAccessor.HttpContext?.User.Claims
             .Where(c => c.Type == ClaimTypes.Role)

@@ -6,15 +6,12 @@ global using Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboa
 global using Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardController;
 global using Application_Layer.Models.ReciveDTOs.PlaceController;
 global using Application_Layer.Models.ReciveDTOs.RequestDTOs;
-global using Application_Layer.Models.ReciveDTOs.ReviewController;
-global using Application_Layer.Models.ReciveDTOs.ReviewReactionController;
 global using Application_Layer.Models.ReciveDTOs.StoreDTOs;
 global using Application_Layer.Models.ReciveDTOs.SubcategoryController;
 global using Application_Layer.Models.ReciveDTOs.UserManagementController.UserManagementDto;
 global using Application_Layer.Models.ReciveDTOs.UsersettingsController;
 global using Application_Layer.Models.SendDTO.FavouriteController;
 global using Application_Layer.Models.SendDTO.PlaceController;
-global using Application_Layer.Models.SendDTO.ReviewReactionController;
 global using Application_Layer.Models.SendDTO.subcategory;
 global using Application_Layer.Models.SendDTO;
 global using Application_Layer.Services;

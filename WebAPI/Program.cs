@@ -1,15 +1,10 @@
 var builder = WebApplication.CreateBuilder(args);
 
-
-builder.Services.AddControllers().AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-});
 builder.Services.AddOpenApi();
 
 // services
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddJwt(builder.Configuration);
+builder.Services.AddRepresentationLayer(builder.Configuration);
 builder.Services.AddEmailConfiguration(builder.Configuration);
 builder.Services.AddApplication();
 
@@ -32,7 +27,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseStaticFiles();
-
 
 app.MapControllers();
 

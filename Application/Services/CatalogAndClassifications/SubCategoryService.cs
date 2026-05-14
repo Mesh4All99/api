@@ -1,7 +1,9 @@
 
+using Application_Layer.Services.IdentityAndAccess;
+
 namespace Application_Layer.Services.CatalogAndClassifications;
 
-public class SubCategoryService(ApplicationDbContext context) : ISubCategoryService
+public class SubCategoryService(ApplicationDbContext context, ICurrentUserService userService) : ISubCategoryService
 {
     public async Task<Result<List<CategorySubCategoryResponse>>> GetAllCategoriesWithSubCategories(int pageNumber = 1, int pageSize = 10)
     {
@@ -36,6 +38,11 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
 
     public async Task<Result<AddSubCategoryRequest>> AddSubCategory(AddSubCategoryRequest request)
     {
+        var currentUserRole = userService.GetUserRole();
+        if (!userService.IsAuthenticatedAsync() || currentUserRole[0] != "Admin")
+        {
+            return Result.Unauthorized("غير مصرح لك بالوصول");
+        }
         var category = await context.Categories.FindAsync(request.CategoryId);
         if (category == null)
             Result<AddSubCategoryRequest>.NotFound("لم يتم إجاد الصنق المطلوب");
@@ -67,6 +74,12 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
 
     public async Task<Result<UpdateSubCategoryRequest>> UpdateSubCategory(int subCategoryId, int categoryId, string? newName)
     {
+        var currentUserRole = userService.GetUserRole();
+        if (!userService.IsAuthenticatedAsync() || currentUserRole[0] != "Admin")
+        {
+            return Result.Unauthorized("غير مصرح لك بالوصول");
+        }
+        
         var subcategory = await context.SubCategories.FindAsync(subCategoryId);
         if (subcategory == null)
         {
@@ -96,6 +109,12 @@ public class SubCategoryService(ApplicationDbContext context) : ISubCategoryServ
 
     public async Task<Result> DeleteSubCategory(int subCategoryId)
     {
+        var currentUserRole = userService.GetUserRole();
+        if (!userService.IsAuthenticatedAsync() || currentUserRole![0] != "Admin")
+        {
+            return Result.Unauthorized("غير مصرح لك بالوصول");
+        }
+        
         var subcategory = await context.SubCategories.FindAsync(subCategoryId);
         if (subcategory == null)
             return Result.NotFound("لم يتم إجاد فرع الصنف المطلوب");

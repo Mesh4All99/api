@@ -1,4 +1,7 @@
 using Application_Layer.Models.RequestDTO.ReviewController;
+using Application_Layer.Models.RequestDTO.ReviewReactionController;
+using Application_Layer.Models.ResponseDTO.ReviewController;
+using Application_Layer.Models.ResponseDTO.ReviewReactionController;
 using Application_Layer.Services.IdentityAndAccess;
 
 namespace Application_Layer.Services.InteractionsAndFeedback;
@@ -9,7 +12,7 @@ public class ReviewService(
 {
     public async Task<Result<List<ReviewResponse>>> GetUserReviews(string userId, int pageNumber = 1, int pageSize = 10)
     {
-        var rates = await context.Reviews.Include(x => x.Place)
+        var reviews = await context.Reviews.Include(x => x.Place)
             .ThenInclude(x => x.User)
             .Where(x => x.UserId == userId)
             .Where(x => x.User.Status == UserStatus.Active)
@@ -20,9 +23,15 @@ public class ReviewService(
                 PlaceName = x.Place.PlaceName,
                 RateValue = x.RateValue,
                 CreatedAt = x.CreatedAt,
-                Note = x.Note
+                Note = x.Note,
+                ReactionCount = new ReviewReactionCount
+                {
+                    Likes = x.ReviewReactions.Where(x=> x.Type == ReactionType.Like).Count(),
+                    Dislikes = x.ReviewReactions.Where(x=> x.Type == ReactionType.Dislike).Count()
+                }
+                
             }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-        return Result<List<ReviewResponse>>.Success(rates);
+        return Result<List<ReviewResponse>>.Success(reviews);
     }
 
     public async Task<Result<List<ReviewResponse>>> GetMyReviews(int? placeId, int pageNumber = 1, int pageSize = 10)
@@ -30,22 +39,27 @@ public class ReviewService(
         var user = await currentUserService.GetUserAsync();
         if(!currentUserService.IsAuthenticatedAsync()) return Result<List<ReviewResponse>>.Unauthorized();
 
-        var rates = context.Reviews.Include(x => x.User)
+        var reviews = context.Reviews.Include(x => x.User)
             .Where(x => x.UserId == user!.Id)
             .Where(x => x.User.Status == UserStatus.Active);
         if (placeId != null)
         {
-            rates = rates.Where(p => p.PlaceId == placeId);
+            reviews = reviews.Where(p => p.PlaceId == placeId);
         }
 
-        var myRates = await rates.Select(x => new ReviewResponse
+        var myRates = await reviews.Select(x => new ReviewResponse
         {
             ReviewId = x.ReviewId,
             PlaceId = x.PlaceId,
             PlaceName = x.Place.PlaceName,
             RateValue = x.RateValue,
             CreatedAt = x.CreatedAt,
-            Note = x.Note
+            Note = x.Note,
+            ReactionCount = new ReviewReactionCount
+            {
+                Likes = x.ReviewReactions.Where(x=> x.Type == ReactionType.Like).Count(),
+                Dislikes = x.ReviewReactions.Where(x=> x.Type == ReactionType.Dislike).Count()
+            }
         }).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
         return Result<List<ReviewResponse>>.Success(myRates);
     }
@@ -54,25 +68,30 @@ public class ReviewService(
     {
         var review = await context.Reviews.Include(x => x.Place)
             .ThenInclude(x => x.User)
+            // الشرط هنا يتطلب ان يكون المستخدم غير محظور ( شغال ) عشان يطلع حقه التعليق
             .Where(x => x.User.Status == UserStatus.Active)
+            .Select(x => new ReviewResponse
+            {
+                ReviewId = x.ReviewId,
+                PlaceId = x.PlaceId,
+                PlaceName = x.Place.PlaceName,
+                RateValue = x.RateValue,
+                CreatedAt = x.CreatedAt,
+                Note = x.Note,
+                ReactionCount = new ReviewReactionCount
+                {
+                    Likes = x.ReviewReactions.Where(x=> x.Type == ReactionType.Like).Count(),
+                    Dislikes = x.ReviewReactions.Where(x=> x.Type == ReactionType.Dislike).Count()
+                }
+            })
             .FirstOrDefaultAsync(x => x.ReviewId.ToString() == rateId);
-        if (review == null) return Result<ReviewResponse>.NotFound();
+        if (review == null) return Result<ReviewResponse>.NotFound("لم يتم إجاد المطلوب");
 
-        return Result<ReviewResponse>.Success(review.MapToRateResponse());
+        return Result<ReviewResponse>.Success(review);
     }
 
-    public Task<Result<ReviewResponse>> AddReview(ReviewRequest model)
+    public async Task<Result<ReviewResponse>> AddReview([Required(ErrorMessage = "يجب إدخال المعرف الخاص بالمحل")]int placeId, ReviewRequest model)
     {
-        throw new NotImplementedException();
-    }
-
-    public async Task<Result<ReviewResponse>> AddReview(int placeId, ReviewRequest model)
-    {
-        if (!currentUserService.IsAuthenticatedAsync())
-        {
-            return Result<ReviewResponse>.Forbidden();
-        }
-
         var user = await currentUserService.GetUserAsync();
         if (user == null) return Result<ReviewResponse>.Unauthorized();
 
@@ -87,7 +106,7 @@ public class ReviewService(
 
         if (hasAlreadyRated)
         {
-            return Result.Conflict("لقد تم إضافة تعليق مسبقاً لهذا المحل الرجاء قم بحذف تعليقك السابق او قم البتعديل عليه.");
+            return Result.Conflict("لقد تم إضافة تعليق مسبقاً لهذا المحل الرجاء قم بحذف تعليقك السابق او قم بالتعديل عليه.");
         }
 
         context.Reviews.Add(new Review
@@ -109,11 +128,20 @@ public class ReviewService(
 
     public async Task<Result<ReviewEditRequest>> EditReview(int reviewId, ReviewEditRequest model)
     {
-        var review = await context.Reviews.FindAsync(reviewId);
+        if (!currentUserService.IsAuthenticatedAsync())
+        {
+            return Result<ReviewEditRequest>.Unauthorized();
+        }
+        var review = await context.Reviews.Include(x => x.User).FirstOrDefaultAsync(x => x.ReviewId == reviewId);
+
+        if (currentUserService.GetUserRole()![0] != "Admin" && review!.User.Id != currentUserService.GetUserId())
+        {
+            return Result.Forbidden();
+        }
 
         if (review == null)
         {
-            return Result.NotFound("التعليق بالـ ID: " + reviewId + "غير موجود");
+            return Result.NotFound("التعليق المطلوب غير موجود");
         }
 
         review.Note = model.Note;
@@ -132,19 +160,24 @@ public class ReviewService(
 
     public async Task<Result> DeleteReview(int reviewId)
     {
-        var rate = await context.Reviews.Include(x => x.User).FirstOrDefaultAsync(x => x.ReviewId == reviewId);
-        
-        if (rate == null)
-        {
-            return Result.NotFound("التعليق المطلوب غير موجود");
-        }
-        
-        if (!currentUserService.IsAuthenticatedAsync() && rate.User.Id != currentUserService.GetUserId())
+        if (!currentUserService.IsAuthenticatedAsync())
         {
             return Result.Unauthorized();
         }
+        
+        var review = await context.Reviews.Include(x => x.User).FirstOrDefaultAsync(x => x.ReviewId == reviewId);
+        
+        if (review == null)
+        {
+            return Result.NotFound("التعليق المطلوب غير موجود");
+        }
+        // الاستاذ قال في اخر اجتماع ان المستخدم ولا المالك يستطيع حذف تعليق فقط الادمن
+        if (currentUserService.GetUserRole()![0] != "Admin")
+        {
+            return Result.Forbidden();
+        }
 
-        context.Reviews.Remove(rate);
+        context.Reviews.Remove(review);
         if (await context.SaveChangesAsync() <= 0)
             return Result.Error("حدث خطاء لم نتمكن من الحفظ");
         await context.SaveChangesAsync();
@@ -163,7 +196,7 @@ public class ReviewService(
 
         if (review == null)
         {
-            return Result<ReviewReactionDto>.NotFound("التعليق بالـ ID: " + reviewId + "غير موجود");
+            return Result<ReviewReactionDto>.NotFound("التعليق المطلوب غير موجود");
         }
 
         // what if the review itself not exists ? up
