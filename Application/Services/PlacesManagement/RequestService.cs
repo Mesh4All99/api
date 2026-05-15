@@ -1,4 +1,6 @@
 
+using Application_Layer.Models.RequestDTO.CommericalRegisterationController;
+using Application_Layer.Models.RequestDTO.RequestController;
 using Application_Layer.Models.SendDTO.RequestController;
 
 namespace Application_Layer.Services.PlacesManagement
@@ -30,6 +32,7 @@ namespace Application_Layer.Services.PlacesManagement
             var totalCount = await query.CountAsync();
             var data = await query.OrderByDescending(x=>x.CreatedAt).Skip((filterDto.Page - 1) * filterDto.PageSize).Take(filterDto.PageSize).Select(x => new RequestResponsDto
             {
+                RequestId= x.RequestId,
                 States = x.State,
                 CreatedAt = x.CreatedAt,
                 ImagePlaceUrl = x.Place.Images.Select(x => x.ImageUrl).FirstOrDefault(),
@@ -47,28 +50,30 @@ namespace Application_Layer.Services.PlacesManagement
 
         public async Task<Result<RequestAcceptOrderDto>> AcceptOrderAsync(int orderId)
         {
-            var Find = await _context.Requests.FindAsync(orderId);
+            var Find = await _context.Requests.Include(x=>x.Place).FirstOrDefaultAsync(x=>x.RequestId==orderId);
             if (Find != null)
             {
-                if (Find.State == RequestStates.Accepted || Find.State == RequestStates.Rejected)
-                    return Result<RequestAcceptOrderDto>.Conflict("Order already processed");
+                if (Find.State == RequestStates.Accepted)
+                    return Result<RequestAcceptOrderDto>.Conflict( "هذا طلب نشط بلفعل");
 
                 Find.State = RequestStates.Accepted;
+
+                Find.Place.State = PlaceStatus.Active;
 
                 await _context.SaveChangesAsync();
                 return Result<RequestAcceptOrderDto>.Success(new RequestAcceptOrderDto
                 {
                     OrderId = Find.RequestId
 
-                }, "Order accepted successfully");
+                }, "تم تنشيط طلب");
             }
-            return Result<RequestAcceptOrderDto>.NotFound( "Order not found");
+            return Result<RequestAcceptOrderDto>.NotFound( "الطلب غير موجود");
 
 
         }
         public async Task<Result<RequestRejectOrderDto>> RejectOrderAsync(int orderId, string reason)
         {
-            var request = await _context.Requests.FindAsync(orderId);
+            var request = await _context.Requests.Include(x=>x.Place).FirstOrDefaultAsync(x=>x.RequestId==orderId);
             if (request == null)
             {
                 return Result<RequestRejectOrderDto>.NotFound("Order not found");
@@ -81,6 +86,10 @@ namespace Application_Layer.Services.PlacesManagement
 
             request.State = RequestStates.Rejected;
             request.RejectionReason = reason;
+
+
+            request.Place.State= PlaceStatus.Rejected;
+
 
             await _context.SaveChangesAsync();
 
@@ -117,7 +126,7 @@ namespace Application_Layer.Services.PlacesManagement
 
                     CommericalRegisteration = x.Place.CommericalRegisteration == null ? null : new CommericalRegisterationDto
                     {
-                        NameCommericalRegisteration = x.Place.CommericalRegisteration.EntityName,
+                        CompanyName = x.Place.CommericalRegisteration.EntityName,
                         CrNumber = x.Place.CommericalRegisteration.CrNumber,
                         ImgeUrl = x.Place.CommericalRegisteration.ImagePath
                     },

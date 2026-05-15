@@ -75,6 +75,10 @@ public class SubCategoryService(ApplicationDbContext context, ICurrentUserServic
     public async Task<Result<UpdateSubCategoryRequest>> UpdateSubCategory(int subCategoryId, int categoryId, string? newName)
     {
         var currentUserRole = userService.GetUserRole();
+        if (currentUserRole == null || currentUserRole.Count <= 0)
+        {
+            return Result.Unauthorized();
+        }
         if (!userService.IsAuthenticatedAsync() || currentUserRole[0] != "Admin")
         {
             return Result.Unauthorized("غير مصرح لك بالوصول");

@@ -11,8 +11,8 @@ namespace Application_Layer.Helper
         {
             public const string Prefix = BaseAdmin + "dashboard";
 
-            public const string GetLatestOrders = Prefix + "/latest-orders";
-            public const string GetOrdersStatus = Prefix + "/orders-status";
+            public const string GetLatestRequest = Prefix + "/latest-Request";
+            public const string GetRequestStatus = Prefix + "/Request-status";
             public const string GetById = Prefix + "/{id:int}";
         }
 
@@ -21,9 +21,10 @@ namespace Application_Layer.Helper
             public const string Prefix = BaseAdmin + "categories";
 
             public const string GetAll = Prefix;
+            public const string GetCategory = Prefix+"/getCategory";
             public const string GetById = Prefix + "/{id:int}";
             public const string Create = Prefix;
-            public const string Update = Prefix + "/{id:int}";
+            public const string Update = Prefix ;
             public const string Delete = Prefix + "/{id:int}";
         }
 
@@ -72,8 +73,8 @@ namespace Application_Layer.Helper
 
             public const string GetAll = Prefix;
             public const string Details = Prefix + "/{id:int}/details";
-            public const string Accept = Prefix + "/{id:int}/accept";
-            public const string Reject = Prefix + "/{id:int}/reject";
+            public const string Accept = Prefix + "/{orderId:int}/accept";
+            public const string Reject = Prefix + "/reject";
         }
 
         public static class Stores
@@ -86,6 +87,8 @@ namespace Application_Layer.Helper
             public const string Activate = Prefix + "/{id:int}/activate";
             public const string Delete = Prefix + "/{id:int}";
             public const string ChangeStatus = Prefix + "/{id:int}/status";
+            public const string Edit = Prefix + "/edit";
+            public const string GetForEdit = Prefix + "/{id:int}/edit";
         }
 
 
@@ -97,6 +100,10 @@ namespace Application_Layer.Helper
             public const string Suspend = Prefix + "/{id:int}/suspend";
             public const string Activate = Prefix + "/{id:int}/activate";
             public const string ChangeStatus = Prefix + "/{id:int}/status";
+            public const string Create = "api/admin/users"; 
+            public const string Delete = "api/admin/users"; 
+            public const string Update = "api/admin/users"; 
+            public const string Find = Prefix+"/find"; 
         }
         public static class OwnerDashboard
         {
@@ -118,6 +125,7 @@ namespace Application_Layer.Helper
             public const string Update = Prefix + "/{id:int}";
             public const string Delete = Prefix + "/{id:int}";
             public const string GetDirectorates = Prefix + "/directorates";
+            public const string LatestReviews = Prefix + "/LatestReviews/{id:int}";
         }
 
         public static class Reviews

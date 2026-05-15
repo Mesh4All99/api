@@ -126,15 +126,23 @@ public class UserSettingsService : IUserSettingsService
         var user = await _currentUser.GetUserAsync();
         if (user == null)
         {
-            return Result.Forbidden();
+            return Result.Unauthorized();
         }
-        user.DeletedAt = DateTime.UtcNow;
-        user.Status = UserStatus.PendingDeletion;
+
+        if (user.Role.Name != "Admin")
+        {
+            user.DeletedAt = DateTime.UtcNow;
+            user.Status = UserStatus.PendingDeletion;
+        }
+        else
+        {
+            return Result.Conflict("لايمكن للمستخدم هذا عمل تعطيل للحساب");
+        }
         
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
         {
-            return Result.Error("لم يستطع الخادم حفظ البيانات الجديدة");
+            return Result.Invalid(new ValidationError("لم يستطع الخادم حفظ البيانات الجديدة"));
         }
         _emailQueue.Enqueue(async sp =>
         {

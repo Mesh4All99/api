@@ -2,7 +2,6 @@ namespace Domain_Layer.Entities;
 
 public class Location
 {
-    // possiable deletion
     public int Id { get; set; }
     public string NearestLandmark { get; set; } = null!;
     public double Latitude { get; set; }

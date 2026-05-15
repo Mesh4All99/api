@@ -48,21 +48,5 @@ public class Place
     
     
     
-    // commented 
-    
-    /*
-     public string StreetName { get; set; }
-    public string NearestLandmark { get; set; }
-    public string Address {get;set;}
-    public string WorkingHours {get;set;}
-    public double Latitude { get; set; }
-    public double Longitude { get; set; }
-    public string Type { get; set; } = null!;
-    public City City { get; set; }
-    
-    // place has only relation with subcategory not a category
-       //public int CategoryId { get; set; }
-       //public Category Category { get; set; } = null!;
-    */
-
+  
 }

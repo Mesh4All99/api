@@ -4,6 +4,5 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardDTOs.AdminDashboardContro
     public class RequestListResponse
     {
         public List<LastOrderDto> LastOrders { get; set; } = new List<LastOrderDto>();
-        public int totalcount { get; set; }
     }
 }

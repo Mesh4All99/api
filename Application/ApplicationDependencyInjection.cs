@@ -9,9 +9,11 @@ namespace Application_Layer;
 
 public static class ApplicationDependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(this IServiceCollection services,IConfiguration configuration,IWebHostEnvironment env)
     {
         services.AddServices();
+        services.AddEmailConfiguration(configuration);
+        services.RegisterWwwRoot(env);
         return services;
     }
 
@@ -44,12 +46,12 @@ public static class ApplicationDependencyInjection
         services.AddHostedService<EmailBackgroundWorker>();
         services.AddHostedService<UserCleanupService>();
     }
-    public static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)
+    private static void AddEmailConfiguration(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton(configuration.GetSection("SmtpSettings").Get<SmtpSettings>());
     }
 
-    public static void RegisterWwwRoot(IWebHostEnvironment env)
+    private static void RegisterWwwRoot(this IServiceCollection services,IWebHostEnvironment env)
     {
         var wwwrootPath = Path.Combine(env.ContentRootPath, "wwwroot");
         if (!Directory.Exists(wwwrootPath))

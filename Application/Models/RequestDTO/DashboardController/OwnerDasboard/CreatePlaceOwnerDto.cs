@@ -17,7 +17,6 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
         [MaxLength(200, ErrorMessage = "اسم الشركة لا يمكن أن يتجاوز 200 حرفاً")]
         public string CompanyName { get; set; } = null!;
 
-        public string DirectorateName { get; set; } = null!;
 
         // Location
         [Required(ErrorMessage = "أقرب معلم مطلوب")]
@@ -38,14 +37,17 @@ namespace Application_Layer.Models.ReciveDTOs.DashboardController.OwnerDasboard
         public TimeOnly? OpeningTime { get; set; }
         public TimeOnly? ClosingTime { get; set; }
 
-        // Categories
-        [Required(ErrorMessage = "معرف الفئة الرئيسي مطلوب")]
-        [Range(1, int.MaxValue, ErrorMessage = "معرف الفئة غير صحيح")]
-        public int MainCategoryId { get; set; }
-
+    
         [Required(ErrorMessage = "معرف فئة الفرعي مطلوب")]
         [Range(1, int.MaxValue, ErrorMessage = "معرف الفئة الفرعي غير صحيح")]
         public int SubCategoryId { get; set; }
+
+
+
+        [Required(ErrorMessage = "معرف فئة الرئيسي مطلوب")]
+        [Range(1, int.MaxValue, ErrorMessage = "معرف الفئة الرئيسي غير صحيح")]
+        public int MainCategoryId { get; set; }
+
 
         // Details
         [MaxLength(2000, ErrorMessage = "الوصف لا يمكن أن يتجاوز 2000 حرفاً")]

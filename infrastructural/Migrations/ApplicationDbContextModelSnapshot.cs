@@ -405,6 +405,9 @@ namespace Persistence_Layer.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("supCategoryIcon")
+                        .HasColumnType("text");
+
                     b.HasKey("SubCategoryId");
 
                     b.HasIndex("CategoryId");

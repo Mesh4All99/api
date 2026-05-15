@@ -14,19 +14,19 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
 
         public async Task<Result<StatesDto>> OverviewStates()
         {
-            var NewOrders = await _context.Requests.Where(x => x.State == RequestStates.Pending).CountAsync();
-            var TotalPlases = await _context.Places.CountAsync();
-            var TotalUsers = await _context.Users.CountAsync();
-            var States = new StatesDto
+            var newOrders = await _context.Requests.Where(x => x.State == RequestStates.Pending).CountAsync();
+            var totalPlases = await _context.Places.CountAsync();
+            var totalUsers = await _context.Users.CountAsync();
+            var states = new StatesDto
             {
-                NewOrders = NewOrders,
-                TotalPlases = TotalPlases,
-                TotalUsers = TotalUsers
+                NewOrders = newOrders,
+                TotalPlases = totalPlases,
+                TotalUsers = totalUsers
 
             };
-            if (States != null)
+            if (states != null)
             {
-                return Result<StatesDto>.Success(States, "تم جلب الإحصائيات بنجاح");
+                return Result<StatesDto>.Success(states, "تم جلب الإحصائيات بنجاح");
 
             }
             else
@@ -37,48 +37,31 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
 
         }
 
-        public async Task<Result<RequestListResponse>> LastOrder()
+        public async Task<Result<List<LastOrderDto>>> LastRequest()
         {
-            var LastOrder = await _context.Requests.Include(x => x.Place).ThenInclude(x => x.Images).OrderByDescending(x => x.CreatedAt).Select(x => new LastOrderDto
-            {
-                CreatedAt = x.CreatedAt,
-                ImgUrl = x.Place.Images.Select(x => x.ImageUrl).FirstOrDefault(),
-                NamePlace = x.Place.PlaceName,
-                State = x.State
-
-            }).ToListAsync();
-            var CountForRequst = LastOrder.Count();
-            if (LastOrder != null)
-            {
-                return Result<RequestListResponse>.Success(new RequestListResponse
+            var lastOrders = await _context.Requests
+                .Include(x => x.Place)
+                .ThenInclude(x => x.Images)
+                .OrderByDescending(x => x.CreatedAt)
+                .Take(4)
+                .Select(x => new LastOrderDto
                 {
-                    LastOrders = LastOrder,
-                    totalcount = CountForRequst
-                }, "تم جلب آخر طلب بنجاح");
+                    Id = x.RequestId,
+                    CreatedAt = x.CreatedAt,
+                    ImgUrl = x.Place.Images.Select(i => i.ImageUrl).FirstOrDefault()!,
+                    NamePlace = x.Place.PlaceName,
+                    State = x.State
+                })
+                .ToListAsync();
+
+            if (lastOrders.Any())
+            {
+                return Result<List<LastOrderDto>>.Success(lastOrders, "تم جلب آخر طلب بنجاح");
             }
             else
             {
-                return Result<RequestListResponse>.NotFound("لا يوجد بيانات");
+                return Result<List<LastOrderDto>>.NotFound("لا يوجد بيانات");
             }
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     }
 }

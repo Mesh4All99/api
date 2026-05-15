@@ -44,4 +44,8 @@
         <ProjectReference Include="..\Application\Application.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <None Remove="Properties\PublishProfiles\site65044-WebDeploy.pubxml" />
+    </ItemGroup>
+
 </Project>

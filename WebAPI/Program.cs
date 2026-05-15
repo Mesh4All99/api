@@ -5,8 +5,7 @@ builder.Services.AddOpenApi();
 // services
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddRepresentationLayer(builder.Configuration);
-builder.Services.AddEmailConfiguration(builder.Configuration);
-builder.Services.AddApplication();
+builder.Services.AddApplication(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
@@ -14,13 +13,10 @@ using var scope = app.Services.CreateScope();
 
 await AutomatedMigration.MigrateAsync(scope.ServiceProvider);
 
-
-ApplicationDependencyInjection.RegisterWwwRoot(app.Environment);
-
 app.MapOpenApi();
 app.MapScalarApiReference("docs", opt =>
 {
-    opt.WithTitle("Documentation");
+    opt.WithTitle("ConnectionPoint Documentation");
 });
 
 app.UseAuthentication();
