@@ -1,5 +1,6 @@
 
 using Application_Layer.Models.RequestDTO.PlaceController;
+using Application_Layer.Models.ResponseDTO.PlaceController;
 using Application_Layer.Services.PlacesManagement;
 
 namespace WebAPI.Controllers.Customer;
@@ -20,7 +21,13 @@ public class PlaceController(IPlaceService placeService) : ControllerBase
     {
         return await placeService.SearchPlaceById(placeId);
     }
-    
+
+    [TranslateResultToActionResult]
+    [HttpGet(Routing.CustomerPlaces.GetAllPlaces)]
+    public async Task<Result<List<PlaceDto>>> GetAllPlaces(int pageNumber = 1, int pageSize = 10)
+    {
+        return await placeService.GetAllPlaces(pageNumber, pageSize);
+    }
     
     [TranslateResultToActionResult]
     [HttpGet(Routing.CustomerPlaces.GetRecommendedPlaces)]
@@ -36,6 +43,21 @@ public class PlaceController(IPlaceService placeService) : ControllerBase
     public async Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model)
     {
         return await placeService.GetCategoryPlaces(model);
+    }
+
+    [TranslateResultToActionResult]
+    [HttpGet(Routing.CustomerPlaces.GetCategoryPlacesById)]
+    public async Task<Result<List<PlaceDto>>> GetCategoryPlacesById(int categoryId, int? subCategoryId, SortingOptions? sortingOptions, int pageNumber =  1, int pageSize = 10)
+    {
+        return await placeService.GetCategoryPlacesById(categoryId, subCategoryId, sortingOptions, pageNumber, pageSize);
+    }
+
+    [TranslateResultToActionResult]
+    [HttpGet(Routing.CustomerPlaces.GetSubCategoryPlacesById)]
+    public async Task<Result<List<PlaceDto>>> GetSubCategoryPlacesById(int subCategoryId,
+        SortingOptions? sortingOptions, int pageNumber = 1, int pageSize = 10)
+    {
+        return await placeService.GetSubCategoryPlacesById(subCategoryId, sortingOptions, pageNumber, pageSize);
     }
     
     

@@ -2,8 +2,8 @@ namespace Domain_Layer.Enums;
 
 public enum PlaceFilter
 {
-    HighestRating = 1,
-    LowestRating = 2,
-    Earliest = 3,
-    Newest = 4,
+    HighestRating = 0,
+    LowestRating = 1,
+    Earliest = 2,
+    Newest = 3,
 }

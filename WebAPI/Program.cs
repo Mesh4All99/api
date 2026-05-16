@@ -9,15 +9,15 @@ builder.Services.AddApplication(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
+// use services
+
 using var scope = app.Services.CreateScope();
 
 await AutomatedMigration.MigrateAsync(scope.ServiceProvider);
 
 app.MapOpenApi();
-app.MapScalarApiReference("docs", opt =>
-{
-    opt.WithTitle("ConnectionPoint Documentation");
-});
+
+app.UseRepresentationLayer();
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -1,5 +1,7 @@
 
 using System.Net;
+using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace WebAPI;
 
@@ -9,8 +11,16 @@ public static class ApiDependencyInjection
     {
         AddJwt(services, configuration);
         AddControllerConfigurations(services);
-
+        AddSwaggerGenService(services);
     }
+    
+    // use services
+    public static void UseRepresentationLayer(this IApplicationBuilder app)
+    {
+        app.UseSwaggerGenService();
+    }
+    
+    
     private static void AddJwt(this IServiceCollection services, IConfiguration configuration)
     {
         var secretKey = configuration.GetValue<string>("JwtConfig:Secret");
@@ -60,7 +70,7 @@ public static class ApiDependencyInjection
                     options => options.With((controller, result) =>
                         new ValidationProblemDetails(
                             result.ValidationErrors
-                                .GroupBy(x => x.Identifier)
+                                .GroupBy(x => x.Identifier ?? "Error")
                                 .ToDictionary(
                                     g => g.Key,
                                     g => g.Select(x => x.ErrorMessage).ToArray()
@@ -116,5 +126,37 @@ public static class ApiDependencyInjection
                         }))
             );
         }).AddJsonOptions(options => { options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); });
+    }
+
+    private static void AddSwaggerGenService(this IServiceCollection services)
+    {
+        services.AddEndpointsApiExplorer();
+        
+        services.AddSwaggerGen(options =>
+        {
+            options.SwaggerDoc("v1", new OpenApiInfo { Title = "ConnectionPoint Documentation Api", Version = "v1" });
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                In = ParameterLocation.Header,
+                Description = "Please enter a valid JWT token",
+                Name = "Authorization",
+                Type = SecuritySchemeType.Http,
+                BearerFormat = "JWT",
+                Scheme = "Bearer"
+            });
+
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                {
+                    new OpenApiSecuritySchemeReference("Bearer"),
+                    new List<string>()
+                }
+            });
+        });
+    }
+    private static void UseSwaggerGenService(this IApplicationBuilder app)
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI();
     }
 }
