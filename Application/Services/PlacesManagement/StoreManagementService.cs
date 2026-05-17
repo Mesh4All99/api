@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Application_Layer.Models.ReciveDTOs.StoreController;
 using Microsoft.AspNetCore.Http;
 using System.IO;
+using Application_Layer.Services.InfrastructureAndUtilities;
 
 namespace Application_Layer.Services.PlacesManagement
 {

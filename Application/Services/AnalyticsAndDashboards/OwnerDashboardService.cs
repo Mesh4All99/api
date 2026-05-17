@@ -363,6 +363,7 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
                             DirectorateId = dto.DirectorateId
                         },
                         
+                        State = PlaceStatus.Pending,    
                         SubCategoryId = dto.SubCategoryId,
                         Description = dto.Description,
                         CommericalRegisteration = commercial // نربط الكائن مباشرة
@@ -393,7 +394,6 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
                         });
                     }
                 }
-
                 _context.Requests.Add(request);
 
                 await _context.SaveChangesAsync();
