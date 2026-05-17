@@ -10,9 +10,9 @@ public class PlaceController(IPlaceService placeService) : ControllerBase
 {
     [TranslateResultToActionResult]
     [HttpGet(Routing.CustomerPlaces.SearchPlaces)]
-    public async Task<Result<List<PlaceDto>>> SearchPlaces(string placeName)
+    public async Task<Result<List<PlaceDto>>> SearchPlaces(string placeName, string? categoryName, string? subCategoryName)
     {
-        return await placeService.SearchPlaces(placeName);
+        return await placeService.SearchPlaces(placeName, categoryName, subCategoryName);
     }
     
     [TranslateResultToActionResult]

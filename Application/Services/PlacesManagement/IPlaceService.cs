@@ -6,7 +6,7 @@ namespace Application_Layer.Services.PlacesManagement;
 
 public interface IPlaceService
 {
-    Task<Result<List<PlaceDto>>> SearchPlaces(string searchString);
+    Task<Result<List<PlaceDto>>> SearchPlaces(string placeName, string? categoryName, string? subCategoryName);
     
     Task<Result<PlaceDto>> SearchPlaceById(int placeId);
     Task<Result<List<PlaceDto>>> GetAllPlaces(int pageNumber = 1, int pageSize = 10);

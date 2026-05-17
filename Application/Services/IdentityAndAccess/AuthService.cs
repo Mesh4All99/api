@@ -78,7 +78,7 @@ public class AuthService : IAuthService
             return Result.Conflict("الرجاء قم بتفعيل البريد الألكتروني حتى تتمكن من تسجيل الدخول");
         }
         
-        if (user.Status == UserStatus.PendingDeletion && user.Role.Name!.ToLower() != "admin")
+        if (user.Status == UserStatus.PendingDeletion)
         {
             var baseUrl = _urlProvider.GetBaseUrl();
             return Result.Conflict($"الحساب معطل قم بزيارة الرابط التالي حتى تتمكن من إعادة تفعيل حسابك:{baseUrl}/UserSettings/reactivate?email={model.Email}");

@@ -131,28 +131,7 @@ public static class ApiDependencyInjection
     private static void AddSwaggerGenService(this IServiceCollection services)
     {
         services.AddEndpointsApiExplorer();
-        
-        services.AddSwaggerGen(options =>
-        {
-            options.SwaggerDoc("v1", new OpenApiInfo { Title = "ConnectionPoint Documentation Api", Version = "v1" });
-            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-            {
-                In = ParameterLocation.Header,
-                Description = "Please enter a valid JWT token",
-                Name = "Authorization",
-                Type = SecuritySchemeType.Http,
-                BearerFormat = "JWT",
-                Scheme = "Bearer"
-            });
-
-            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-            {
-                {
-                    new OpenApiSecuritySchemeReference("Bearer"),
-                    new List<string>()
-                }
-            });
-        });
+        services.AddSwaggerGen();
     }
     private static void UseSwaggerGenService(this IApplicationBuilder app)
     {
