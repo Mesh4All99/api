@@ -1,5 +1,7 @@
 
-namespace Application_Layer.Models.ReciveDTOs.RequestDTOs
+using Application_Layer.Models.RequestDTO.CommericalRegisterationController;
+
+namespace Application_Layer.Models.RequestDTO.RequestController
 {
     public class RequestDetailsDto
     {

@@ -58,11 +58,6 @@ namespace Application_Layer.Services.CatalogAndClassifications
                 "تم جلب البيانات بنجاح"
             );
         }
-
-
-
-
-
         public async Task<Result<SendCategoriesDto>> GetOnlyCategory()
         {
             var categories = await _context.Categories
@@ -86,11 +81,11 @@ namespace Application_Layer.Services.CatalogAndClassifications
         public async Task<Result<CreateCategoryDto>> CreateCategory(CreateCategoryDto dto)
         {
             if (dto == null)
-                return Result<CreateCategoryDto>.Error("البيانات فارغة");
+                return Result<CreateCategoryDto>.Invalid(new ValidationError("البيانات فارغة"));
 
             if (await _context.Categories.AnyAsync(x => x.CategoryName == dto.CategoryName))
             {
-                return Result<CreateCategoryDto>.Error("الفئة موجودة مسبقاً");
+                return Result<CreateCategoryDto>.Conflict("الفئة موجودة مسبقاً");
             }
 
             var mainEntity = CreateCategoryDto.ToEntity(dto);
@@ -123,61 +118,6 @@ namespace Application_Layer.Services.CatalogAndClassifications
                 return Result<CreateCategoryDto>.Error($"حدث خطأ أثناء الحفظ: {ex.Message}");
             }
         }
-        //public async Task<Result<UpdateCategoryDto>> UpdateCategory(int id, UpdateCategoryDto dto)
-        //{
-        //    var category = await _context.Categories
-        //        .Include(x => x.SubCategories)
-        //        .FirstOrDefaultAsync(x => x.CategoryId == id);
-
-        //    if (category == null)
-        //        return Result<UpdateCategoryDto>.NotFound("لم يتم العثور على الفئة");
-
-        //    UpdateCategoryDto.UpdateEntity(category, dto);
-
-        //    // 3. معالجة الفئات الفرعية (SubCategories)
-        //    if (dto.SupCategory != null)
-        //    {
-        //        var incomingIds = dto.SupCategory.Select(s => s.SubCategoryName).ToList();
-        //        var subsToRemove = category.SubCategories
-        //            .Where(oldSub => !incomingIds.Contains(oldSub.Name))
-        //            .ToList();
-
-        //        _context.SubCategories.RemoveRange(subsToRemove);
-
-        //        // ب - إضافة أو تحديث العناصر
-        //        foreach (var subDto in dto.SupCategory)
-        //        {
-        //            var existingSub = category.SubCategories
-        //                .FirstOrDefault(s => s.CategoryId == subDto.id && s.SubCategoryId != 0);
-
-        //            if (existingSub != null)
-        //            {
-        //                // تحديث عنصر موجود
-        //                SupCategoryUpdatedto.Update(existingSub, subDto);
-        //            }
-        //            else
-        //            {
-        //                // إضافة عنصر جديد تماماً
-        //                var newSub = SupCategoryCreate.ToEntity(subDto);
-        //                newSub.CategoryId = category.CategoryId; // ربطه بالأب
-        //                category.SubCategories.Add(newSub);
-        //            }
-        //        }
-        //    }
-
-        //    try
-        //    {
-        //        await _context.SaveChangesAsync();
-        //        return Result<UpdateCategoryDto>.Success(dto, "تم التعديل بنجاح");
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return Result<UpdateCategoryDto>.Error($"خطأ أثناء التحديث: {ex.Message}");
-        //    }
-        //}
-
-
-
         public async Task<Result<UpdateCategoryDto>> UpdateCategory(UpdateCategoryDto dto)
         {
             var category = await _context.Categories
@@ -228,11 +168,7 @@ namespace Application_Layer.Services.CatalogAndClassifications
                 return Result<UpdateCategoryDto>.Error($"خطأ أثناء التحديث: {ex.Message}");
             }
         }
-
-
-
-
-
+        
         public async Task<Result<string>> DeleteCategory(int id)
         {
             var category = await _context.Categories.FindAsync(id);

@@ -172,17 +172,12 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
             var paginatedReview = PaginatedResult<ReviewDto>
                 .Sucess(LatestReview, totalCount, page, pageSize);
 
-            return Ardalis.Result.Result<PaginatedResult<ReviewDto>>
+            return Result<PaginatedResult<ReviewDto>>
                 .Success(paginatedReview, "تم جلب البيانات بنجاح");
 
 
         }
-
-
-
-
-
-
+        
         public async Task<Result<RejectedDetailsOwnerDto>> RejectedDetailsOwnerAsync(int id)
         {
             var result = await _context.Places.Include(x=>x.Request)
@@ -208,11 +203,8 @@ namespace Application_Layer.Services.AnalyticsAndDashboards
 
             return Result<RejectedDetailsOwnerDto>.Success(result.Dto, "تم عرض تفاصيل رفض المكان");
         }
-
-
-
-
-
+        
+        
         public async Task<Result<PaginatedResult<ResponsePlaseOwnerDto>>> GetPlaseAllAsync(OwnerDashbordFilter filter)
         {
             var query = _context.Places

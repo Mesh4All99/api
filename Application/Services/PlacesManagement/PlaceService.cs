@@ -1,42 +1,50 @@
 
+using Application_Layer.Models.RequestDTO.PlaceController;
+using Application_Layer.Models.ResponseDTO.PlaceController;
 
-namespace Application_Layer.Services;
+namespace Application_Layer.Services.PlacesManagement;
 
 public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
 {
     // بحث عن محل
-    public async Task<Result<List<PlaceDto>>> SearchPlaces(string searchString)
+    public async Task<Result<List<PlaceDto>>> SearchPlaces(string placeName, string? categoryName, string? subCategoryName)
     {
-        var query = await dbContext.Places
-            .Where(x => x.State == PlaceStatus.Active)
-            .Where(x => x.PlaceName.ToLower().Trim().Contains(searchString.ToLower().Trim()))
-            .Select(x => new PlaceDto
-            {
-                Id = x.PlaceId,
-                Name = x.PlaceName,
-                Description = x.Description,
-                Email = x.Email,
-                State = x.State,
-                CategoryName = x.SubCategory.Category.CategoryName,
-                SubCategoryName = x.SubCategory.Name,
-                CreatedAt = x.CreatedAt,
-                OpeningTime = x.OpeningTime,
-                ClosingTime = x.ClosingTime,
-                UnavailableAt = x.UnavailableAt,
-                NearestLandMark = x.Location.NearestLandmark,
-                Latitude = x.Location.Latitude,
-                Longitude = x.Location.Longitude,
-                DistrictName = x.Location.District.Name,
-                ImageUrl = x.Images.Select(i =>i.ImageUrl).ToList(),
-                Contacts = x.Phones.Select(p => p.Number).ToList(),
-                AverageRate = x.Rates.Average(v => v.RateValue).ToString("F1"),
-                RateCount = x.Rates.Count.ToString()
-                
-            })
-            .AsNoTracking()
-            .AsSplitQuery()
-            .ToListAsync();
-        return Result<List<PlaceDto>>.Success(query);
+        var query = dbContext.Places
+            .Where(x => x.State == PlaceStatus.Active);
+        if (!string.IsNullOrWhiteSpace(categoryName))
+        {
+            query = query.Where(p => p.SubCategory.Category.CategoryName == categoryName);
+        }
+        else if(!string.IsNullOrWhiteSpace(subCategoryName))
+        {
+            query = query.Where(x=> x.SubCategory.Name == subCategoryName);
+        }
+        query.Where(x => x.PlaceName.Contains(placeName));
+        var data = await query.Select(x => new PlaceDto
+        {
+            Id = x.PlaceId,
+            Name = x.PlaceName,
+            Description = x.Description,
+            Email = x.Email,
+            State = x.State,
+            CategoryName = x.SubCategory.Category.CategoryName,
+            CategoryId = x.SubCategory.Category.CategoryId,
+            SubCategoryName = x.SubCategory.Name,
+            SubCategoryId = x.SubCategoryId,
+            CreatedAt = x.CreatedAt,
+            OpeningTime = x.OpeningTime,
+            ClosingTime = x.ClosingTime,
+            UnavailableAt = x.UnavailableAt,
+            NearestLandMark = x.Location.NearestLandmark,
+            Latitude = x.Location.Latitude,
+            Longitude = x.Location.Longitude,
+            DistrictName = x.Location.District.Name,
+            ImageUrls = x.Images.Select(i => i.ImageUrl).ToList(),
+            Contacts = x.Phones.Select(p => p.Number).ToList(),
+            AverageRate = x.Rates.Average(v => v.RateValue).ToString("F1"),
+            RateCount = x.Rates.Count.ToString()
+        }).AsQueryable().AsNoTracking().AsSplitQuery().ToListAsync();
+        return Result<List<PlaceDto>>.Success(data);
     }
     
     public async Task<Result<PlaceDto>> SearchPlaceById(int placeId)
@@ -51,7 +59,9 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
                     Description = p.Description,
                     EmailAddress = p.Email,
                     CategoryName = p.SubCategory.Category.CategoryName,
+                    CategoryId = p.SubCategory.Category.CategoryId,
                     subCaegoryName = p.SubCategory.Name,
+                    SubCategoryId = p.SubCategoryId,
                     Status = p.State,
                     CreatedAt = p.CreatedAt,
                     OpenTime = p.OpeningTime,
@@ -73,7 +83,9 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
                     Description = x.Description,
                     Email = x.EmailAddress,
                     CategoryName = x.CategoryName,
+                    CategoryId = x.CategoryId,
                     SubCategoryName = x.subCaegoryName,
+                    SubCategoryId = x.SubCategoryId,
                     State = x.Status,
                     CreatedAt = x.CreatedAt,
                     OpeningTime = x.OpenTime,
@@ -83,7 +95,7 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
                     Latitude = x.Latitude,
                     Longitude = x.Longtitude,
                     DistrictName = x.DistrictName,
-                    ImageUrl = x.Images,
+                    ImageUrls = x.Images,
                     Contacts = x.Contacts,
                     AverageRate = x.AverageRates.ToString("F1"),
                     RateCount = x.RateCount.ToString()
@@ -97,9 +109,40 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
             return Result<PlaceDto>.Success(mainQuery);
         }
     }
-    
+
+    public async Task<Result<List<PlaceDto>>> GetAllPlaces(int pageNumber = 1, int pageSize = 10)
+    {
+        var places = await dbContext.Places.Select(x => new PlaceDto
+        {
+            Id = x.PlaceId,
+            Name = x.PlaceName,
+            Description = x.Description,
+            Email = x.Email,
+            CategoryName = x.SubCategory.Category.CategoryName,
+            CategoryId = x.SubCategory.Category.CategoryId,
+            SubCategoryName = x.SubCategory.Name,
+            SubCategoryId = x.SubCategoryId,
+            State = x.State,
+            CreatedAt = x.CreatedAt,
+            OpeningTime = x.OpeningTime,
+            ClosingTime = x.ClosingTime,
+            UnavailableAt = x.UnavailableAt,
+            NearestLandMark = x.Location.NearestLandmark,
+            Longitude = x.Location.Longitude,
+            Latitude = x.Location.Latitude,
+            DistrictName = x.Location.District.Name,
+            ImageUrls = x.Images.Select(i => i.ImageUrl).ToList(),
+            Contacts = x.Phones.Select(x => x.Number).ToList(),
+            AverageRate = x.Rates.Average(x => x.RateValue).ToString("F2"),
+            RateCount = x.Rates.Count.ToString()
+        }).Skip((pageNumber - 1) * pageSize)
+        .Take(pageSize)
+        .ToListAsync();
+        return Result<List<PlaceDto>>.Success(places);
+    }
+
     // دالة تعمل عمل الـRecommendation و الاحدث و الاكثر تقيماً.
-    public async Task<Result<List<PlaceDto>>> GetPlacesAsync(string? categoryName, int pageNumber, int pageSize,
+    public async Task<Result<List<PlaceDto>>> GetRecommendedPlaces(string? categoryName, int pageNumber, int pageSize,
         PlaceOrderBy orderBy = PlaceOrderBy.HighestRating)
     {
         int minReviews = 5;
@@ -119,12 +162,23 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
     // 2. (Projection)
     var projectedQuery = query.Select(p => new
     {
-        p.PlaceId, p.PlaceName, p.Description, EmailAddress = p.Email,
+        placeId = p.PlaceId,
+        PlaceName = p.PlaceName,
+        Description = p.Description,
+        EmailAddress = p.Email,
         CategoryName = p.SubCategory.Category.CategoryName,
+        CategoryId = p.SubCategory.Category.CategoryId,
         SubCategoryName = p.SubCategory.Name,
-        p.State, p.CreatedAt, OpenTime = p.OpeningTime, CloseTime = p.ClosingTime,
-        p.UnavailableAt, ClosestMark = p.Location.NearestLandmark,
-        p.Location.Latitude, p.Location.Longitude, DistrictName = p.Location.District.Name,
+        SubCategoryId = p.SubCategory.CategoryId,
+        State = p.State,
+        CreatedAt = p.CreatedAt,
+        OpenTime = p.OpeningTime,
+        CloseTime = p.ClosingTime,
+        UnavailableAt = p.UnavailableAt,
+        ClosestMark = p.Location.NearestLandmark,
+        Latitude = p.Location.Latitude,
+        Longitude = p.Location.Longitude,
+        DistrictName = p.Location.District.Name,
         Images = p.Images.Select(i => i.ImageUrl).ToList(),
         Contacts = p.Phones.Select(c => c.Number).ToList(),
         AverageRates = p.Rates.Any() ? p.Rates.Average(r => r.RateValue) : 0,
@@ -147,12 +201,14 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
         .Take(pageSize)
         .Select(x => new PlaceDto
         {
-            Id = x.PlaceId,
+            Id = x.placeId,
             Name = x.PlaceName,
             Description = x.Description,
             Email = x.EmailAddress,
             CategoryName = x.CategoryName,
+            CategoryId = x.CategoryId,
             SubCategoryName = x.SubCategoryName,
+            SubCategoryId = x.SubCategoryId,
             State = x.State,
             CreatedAt = x.CreatedAt,
             OpeningTime = x.OpenTime,
@@ -162,11 +218,11 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
             Latitude = x.Latitude,
             Longitude = x.Longitude,
             DistrictName = x.DistrictName,
-            ImageUrl = x.Images,
+            ImageUrls = x.Images,
             Contacts = x.Contacts,
             AverageRate = x.AverageRates.ToString("F1"),
             RateCount = x.RateCount.ToString()
-        }).ToListAsync();
+        }).AsSplitQuery().ToListAsync();
 
     return Result<List<PlaceDto>>.Success(result);
     }
@@ -175,6 +231,7 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
     public async Task<Result<List<PlaceDto>>> GetCategoryPlaces(CategoriesPageRequest model)
     {
         var mainRequest = dbContext.Places
+                // الشرط هنا ان تكون حالة المحل مفعل.
             .Where(x => x.State == PlaceStatus.Active)
             .Select(p => new
             {
@@ -183,7 +240,9 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
                 Description = p.Description,
                 EmailAddress = p.Email,
                 CategoryName = p.SubCategory.Category.CategoryName,
+                CategoryId = p.SubCategory.Category.CategoryId,
                 subCaegoryName = p.SubCategory.Name,
+                SubCategoryId = p.SubCategory.SubCategoryId,
                 Status = p.State,
                 CreatedAt = p.CreatedAt,
                 OpenTime = p.OpeningTime,
@@ -228,7 +287,9 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
                 Description = x.Description,
                 Email = x.EmailAddress,
                 CategoryName = x.CategoryName,
+                CategoryId = x.CategoryId,
                 SubCategoryName = x.subCaegoryName,
+                SubCategoryId = x.SubCategoryId,
                 State = x.Status,
                 CreatedAt = x.CreatedAt,
                 OpeningTime = x.OpenTime,
@@ -238,16 +299,159 @@ public class PlaceService(ApplicationDbContext dbContext) : IPlaceService
                 Latitude = x.Latitude,
                 Longitude = x.Longtitude,
                 DistrictName = x.DistrictName,
-                ImageUrl = x.Images,
+                ImageUrls = x.Images,
                 Contacts = x.Contacts,
                 AverageRate = x.AverageRates.ToString("F1"),
                 RateCount = x.RateCount.ToString()
-            }).AsNoTracking().Skip((model.PageNumber -1) * model.PageNumber).Take(model.PageSize).ToListAsync();
+            }).AsNoTracking().Skip((model.PageNumber -1) * model.PageNumber).Take(model.PageSize).AsSplitQuery().ToListAsync();
         
         return  Result<List<PlaceDto>>.Success(getPlaces);
     }
 
-    public async Task<Result<PlaceRatesDto>> RatesAndCountTab(int placeId, PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
+    public async Task<Result<List<PlaceDto>>> GetCategoryPlacesById(int categoryId, int? subCategoryId, SortingOptions? sortingOptions, int pageNumber =  1, int pageSize = 10)
+    {
+        var mainRequest = dbContext.Places
+                // الشرط هنا ان تكون حالة المحل مفعل.
+            .Where(x => x.State == PlaceStatus.Active)
+            .Where(x => x.SubCategory.Category.CategoryId == categoryId)
+            .Select(p => new
+            {
+                ID = p.PlaceId,
+                PlaceName = p.PlaceName,
+                Description = p.Description,
+                EmailAddress = p.Email,
+                CategoryName = p.SubCategory.Category.CategoryName,
+                CategoryId = p.SubCategory.Category.CategoryId,
+                SubCategoryName = p.SubCategory.Name,
+                subCaegoryId = p.SubCategory.SubCategoryId,
+                Status = p.State,
+                CreatedAt = p.CreatedAt,
+                OpenTime = p.OpeningTime,
+                CloseTime = p.ClosingTime,
+                UnavailableAt = p.UnavailableAt,
+                ClosestMark = p.Location.NearestLandmark,
+                Latitude = p.Location.Latitude,
+                Longtitude = p.Location.Longitude,
+                DistrictName = p.Location.District.Name,
+                Images = p.Images.Select(i => i.ImageUrl).ToList(),
+                Contacts = p.Phones.Select(c => c.Number).ToList(),
+                AverageRates = p.Rates.Average(r => r.RateValue),
+                RateCount = p.Rates.Count
+            });
+        if (subCategoryId != null)
+        {
+            mainRequest = mainRequest.Where(x => x.subCaegoryId == subCategoryId);
+        }
+        
+        var filterPlaces =  sortingOptions switch
+        {
+            SortingOptions.LowestRating => mainRequest.OrderBy(x => x.AverageRates),
+            SortingOptions.MostReviewed => mainRequest.OrderByDescending(x => x.RateCount),
+            SortingOptions.LeastReviewed => mainRequest.OrderBy(x => x.RateCount),
+            SortingOptions.Newest => mainRequest.OrderByDescending(x => x.CreatedAt),
+            SortingOptions.Earliest => mainRequest.OrderBy(x => x.CreatedAt),
+            _ => mainRequest.OrderByDescending(x => x.AverageRates)
+        };
+
+        var getPlaces = await filterPlaces
+            .Select(x => new PlaceDto
+            {
+                Id = x.ID,
+                Name = x.PlaceName,
+                Description = x.Description,
+                Email = x.EmailAddress,
+                CategoryName = x.CategoryName,
+                CategoryId = x.CategoryId,
+                SubCategoryName = x.SubCategoryName,
+                SubCategoryId = x.subCaegoryId,
+                State = x.Status,
+                CreatedAt = x.CreatedAt,
+                OpeningTime = x.OpenTime,
+                ClosingTime = x.CloseTime,
+                UnavailableAt = x.UnavailableAt,
+                NearestLandMark = x.ClosestMark,
+                Latitude = x.Latitude,
+                Longitude = x.Longtitude,
+                DistrictName = x.DistrictName,
+                ImageUrls = x.Images,
+                Contacts = x.Contacts,
+                AverageRate = x.AverageRates.ToString("F1"),
+                RateCount = x.RateCount.ToString()
+            }).AsNoTracking().Skip((pageNumber -1) * pageNumber).Take(pageSize).AsSplitQuery().ToListAsync();
+        
+        return  Result<List<PlaceDto>>.Success(getPlaces);
+    }
+
+    public async Task<Result<List<PlaceDto>>> GetSubCategoryPlacesById(int subCategoryId, SortingOptions? sortingOptions, int pageNumber =  1, int pageSize = 10)
+    {
+        var mainRequest = dbContext.Places
+                // الشرط هنا ان تكون حالة المحل مفعل.
+            .Where(x => x.State == PlaceStatus.Active)
+            .Where(x => x.SubCategory.SubCategoryId == subCategoryId)
+            .Select(p => new
+            {
+                ID = p.PlaceId,
+                PlaceName = p.PlaceName,
+                Description = p.Description,
+                EmailAddress = p.Email,
+                CategoryName = p.SubCategory.Category.CategoryName,
+                CategoryId = p.SubCategory.Category.CategoryId,
+                SubCategoryName = p.SubCategory.Name,
+                subCaegoryId = p.SubCategory.SubCategoryId,
+                Status = p.State,
+                CreatedAt = p.CreatedAt,
+                OpenTime = p.OpeningTime,
+                CloseTime = p.ClosingTime,
+                UnavailableAt = p.UnavailableAt,
+                ClosestMark = p.Location.NearestLandmark,
+                Latitude = p.Location.Latitude,
+                Longtitude = p.Location.Longitude,
+                DistrictName = p.Location.District.Name,
+                Images = p.Images.Select(i => i.ImageUrl).ToList(),
+                Contacts = p.Phones.Select(c => c.Number).ToList(),
+                AverageRates = p.Rates.Average(r => r.RateValue),
+                RateCount = p.Rates.Count
+            });
+        var filterPlaces =  sortingOptions switch
+        {
+            SortingOptions.LowestRating => mainRequest.OrderBy(x => x.AverageRates),
+            SortingOptions.MostReviewed => mainRequest.OrderByDescending(x => x.RateCount),
+            SortingOptions.LeastReviewed => mainRequest.OrderBy(x => x.RateCount),
+            SortingOptions.Newest => mainRequest.OrderByDescending(x => x.CreatedAt),
+            SortingOptions.Earliest => mainRequest.OrderBy(x => x.CreatedAt),
+            _ => mainRequest.OrderByDescending(x => x.AverageRates)
+        };
+
+        var getPlaces = await filterPlaces
+            .Select(x => new PlaceDto
+            {
+                Id = x.ID,
+                Name = x.PlaceName,
+                Description = x.Description,
+                Email = x.EmailAddress,
+                CategoryName = x.CategoryName,
+                CategoryId =  x.CategoryId,
+                SubCategoryName = x.SubCategoryName,
+                SubCategoryId = x.subCaegoryId,
+                State = x.Status,
+                CreatedAt = x.CreatedAt,
+                OpeningTime = x.OpenTime,
+                ClosingTime = x.CloseTime,
+                UnavailableAt = x.UnavailableAt,
+                NearestLandMark = x.ClosestMark,
+                Latitude = x.Latitude,
+                Longitude = x.Longtitude,
+                DistrictName = x.DistrictName,
+                ImageUrls = x.Images,
+                Contacts = x.Contacts,
+                AverageRate = x.AverageRates.ToString("F1"),
+                RateCount = x.RateCount.ToString()
+            }).AsNoTracking().Skip((pageNumber -1) * pageNumber).Take(pageSize).AsSplitQuery().ToListAsync();
+        
+        return  Result<List<PlaceDto>>.Success(getPlaces);
+    }
+
+    public async Task<Result<PlaceRatesDto>> RatesAndCount(int placeId, PlaceFilter? filter, int pageNumber = 1, int pageSize = 10)
     {
         // حساب عدد كل نجمة
         var ratesData = await dbContext.Places

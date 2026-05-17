@@ -1,4 +1,6 @@
 
+using Application_Layer.Models.RequestDTO.CommericalRegisterationController;
+using Application_Layer.Models.RequestDTO.RequestController;
 using Application_Layer.Models.SendDTO.RequestController;
 
 namespace Application_Layer.Services.PlacesManagement
@@ -65,7 +67,7 @@ namespace Application_Layer.Services.PlacesManagement
 
                 }, "تم تنشيط طلب");
             }
-            return Result<RequestAcceptOrderDto>.NotFound( "Order not found");
+            return Result<RequestAcceptOrderDto>.NotFound( "الطلب غير موجود");
 
 
         }

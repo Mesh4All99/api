@@ -1,6 +1,4 @@
-using System.ComponentModel.DataAnnotations;
-
-namespace Application_Layer.Models.ReciveDTOs.ReviewReactionController
+namespace Application_Layer.Models.RequestDTO.ReviewReactionController
 {
     public class EngageToReviewDto
     {

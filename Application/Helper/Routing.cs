@@ -49,11 +49,13 @@ namespace Application_Layer.Helper
         public static class CustomerPlaces
         {
             public const string Prefix = BaseCustomer + "places";
-
-            public const string GetAll = Prefix;
-            public const string GetById = Prefix + "/{placeId:int}";
-            public const string Search = Prefix + "/search/{placeName}";
-            public const string GetByCategory = Prefix + "/category";
+            public const string SearchPlaces = Prefix + "/search/{placeName}";
+            public const string SearchPlaceById = Prefix + "/{placeId:int}";
+            public const string GetAllPlaces = Prefix + "/getall";
+            public const string GetRecommendedPlaces = Prefix + "/{categoryName?}";
+            public const string GetCategoryPlaces = Prefix + "/category";
+            public const string GetCategoryPlacesById = Prefix + "/category/{categoryId:int}";
+            public const string GetSubCategoryPlacesById = Prefix + "/subcategory/{subCategoryId:int}";
             public const string RatesAndCount = Prefix + "/{placeId:int}/rates";
             public const string RatesAndReactions = Prefix + "/{placeId:int}/reactions";
         }
@@ -136,7 +138,7 @@ namespace Application_Layer.Helper
             public const string GetUserReviews = Prefix + "/userReviews";
             public const string GetMyReviews = Prefix + "/myReviews";
             public const string GetReview = Prefix + "/{reviewId}";
-            public const string AddReview = Prefix;
+            public const string AddReview = Prefix + "{placeId:int}";
             public const string EditReview = Prefix + "/{reviewId}";
             public const string DeleteReview = Prefix + "/{reviewId}";
             public const string EngageToReview = Prefix + "/{reviewId}/reaction";

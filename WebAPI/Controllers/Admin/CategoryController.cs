@@ -1,5 +1,3 @@
-
-
 using Application_Layer.Models.SendDTO.CategoryController;
 using Application_Layer.Services.CatalogAndClassifications;
 using Domain_Layer.Entities;
@@ -7,24 +5,22 @@ using Domain_Layer.Entities;
 namespace WebAPI.Controllers.Admin
 {
     [ApiController]
-
     public class CategoryController : ControllerBase
     {
         public readonly ICategoryService _categoryService;
+
         public CategoryController(ICategoryService categoryService)
         {
             _categoryService = categoryService;
         }
 
-       //[Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
         [HttpGet(Routing.Categories.GetAll)]
         public async Task<Result<CategoryListResponse>> GetCategories([FromQuery] string? search)
         {
-            return   await _categoryService.GetCategoryAllAsync(search);
-
+            return await _categoryService.GetCategoryAllAsync(search);
         }
-
 
 
         ////[Authorize(Roles = "Admin")]
@@ -37,15 +33,14 @@ namespace WebAPI.Controllers.Admin
         //}
 
 
-
-
         [Authorize(Roles = "Admin")]
         [TranslateResultToActionResult]
         [HttpGet(Routing.Categories.GetById)]
-        public async Task<Result<CategoryResponse>> GetCategory( int id )
+        public async Task<Result<CategoryResponse>> GetCategory(int id)
         {
-            return  await _categoryService.GetCategory(id);
+            return await _categoryService.GetCategory(id);
         }
+
         [TranslateResultToActionResult]
         [Authorize(Roles = "Admin")]
         [HttpPost(Routing.Categories.Create)]
@@ -57,11 +52,9 @@ namespace WebAPI.Controllers.Admin
         [Authorize(Roles = "Admin")]
         [HttpPut(Routing.Categories.Update)]
         [TranslateResultToActionResult]
-
         public async Task<Result<UpdateCategoryDto>> Update([FromBody] UpdateCategoryDto dto)
         {
-            return await _categoryService.UpdateCategory( dto);
-
+            return await _categoryService.UpdateCategory(dto);
         }
 
         [TranslateResultToActionResult]
@@ -70,7 +63,6 @@ namespace WebAPI.Controllers.Admin
         public async Task<Result<string>> Delete(int id)
         {
             return await _categoryService.DeleteCategory(id);
-
         }
     }
 }

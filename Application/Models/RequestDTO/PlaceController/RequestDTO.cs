@@ -1,4 +1,4 @@
-namespace Application_Layer.Models.ReciveDTOs.PlaceController;
+namespace Application_Layer.Models.RequestDTO.PlaceController;
 
 public enum SortingOptions
 {
@@ -11,7 +11,7 @@ public enum SortingOptions
 
 public record CategoriesPageRequest
 {
-    [Required(ErrorMessage = "اسم القسم مطلوب")]
+    [Required(ErrorMessage = "ادخل اسم القسم مطلوب")]
     [MaxLength(150, ErrorMessage = "اسم القسم لا يمكن أن يتجاوز 150 حرفاً")]
     public string CategoryName { get; set; } = null!;
     

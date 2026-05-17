@@ -41,7 +41,7 @@ public class AuthService : IAuthService
             UserName = user.Username,
             Email = user.Email,
             RoleId = roleId,
-            Avatar = Path.Combine(baseUrl, "images/global/default.jpg"),
+            Avatar = new Uri(new Uri(baseUrl),"images/global/default.jpg").ToString(),
             Status = UserStatus.Active,
             DeviceToken = user.DeviceToken
         };
@@ -75,13 +75,13 @@ public class AuthService : IAuthService
         
         if (!await _userManager.IsEmailConfirmedAsync(user))
         {
-            return Result.Forbidden("الرجاء قم بتفعيل البريد الألكتروني حتى تتمكن من تسجيل الدخول");
+            return Result.Conflict("الرجاء قم بتفعيل البريد الألكتروني حتى تتمكن من تسجيل الدخول");
         }
         
-        if (user.Status == UserStatus.PendingDeletion && user.Role.Name != "ADMIN")
+        if (user.Status == UserStatus.PendingDeletion)
         {
             var baseUrl = _urlProvider.GetBaseUrl();
-            return Result.Forbidden($"الحساب معطل قم بزيارة الرابط التالي حتى تتمكن من إعادة تفعيل حسابك:{baseUrl}/UserSettings/reactivate?email={model.Email}");
+            return Result.Conflict($"الحساب معطل قم بزيارة الرابط التالي حتى تتمكن من إعادة تفعيل حسابك:{baseUrl}/UserSettings/reactivate?email={model.Email}");
         }
         
         var token = JwtHelper.AccessToken(user, _conf);
@@ -187,14 +187,15 @@ public class AuthService : IAuthService
         var user = await _userManager.FindByEmailAsync(email);
         if (user == null) return Result.NotFound("لم يتم إجاد المستخدم المطلوب");
         
+        // إذا كان الحساب مفعل من اول
         if (user.EmailConfirmed)
-            return Result.Success();
+            return Result.Conflict("هذا الحساب موثق بالفعل.");
         
         var result = await _userManager.ConfirmEmailAsync(user, token);
     
         if (!result.Succeeded)
         {
-            return Result.Invalid(new ValidationError("التوكين لم تعد صالة للأستخدام"));
+            return Result.Unauthorized();
         }
         return Result.Success();
     }
@@ -224,9 +225,9 @@ public class AuthService : IAuthService
     {
         var user = await _currentUser.GetUserAsync();
 
-        var data = _context.RefreshTokens.Where(x => x.UserId == user!.Id);
+        var refreshTokensInDb = _context.RefreshTokens.Where(x => x.UserId == user!.Id);
 
-        _context.RefreshTokens.RemoveRange(data);
+        _context.RefreshTokens.RemoveRange(refreshTokensInDb);
         return Result.NoContent();
     }
 }

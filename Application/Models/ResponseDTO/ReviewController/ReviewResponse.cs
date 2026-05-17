@@ -1,4 +1,6 @@
-namespace Application_Layer.Models.RequestDTO.ReviewController;
+using Application_Layer.Models.ResponseDTO.ReviewReactionController;
+
+namespace Application_Layer.Models.ResponseDTO.ReviewController;
 
 public record ReviewResponse
 {
@@ -8,4 +10,5 @@ public record ReviewResponse
     public sbyte RateValue { get; set; }
     public string? Note { get; set; }
     public DateTime CreatedAt { get; set; }
+    public ReviewReactionCount ReactionCount { get; set; } = null!;
 }

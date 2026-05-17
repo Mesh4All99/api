@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Services.PlacesManagement
+namespace Application_Layer.Models.RequestDTO.CommericalRegisterationController
 {
     public class CommericalRegisterationDto
     {

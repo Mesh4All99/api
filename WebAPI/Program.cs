@@ -32,16 +32,16 @@ builder.Services.AddOpenApi(options =>
 
 // services
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddJwt(builder.Configuration);
-builder.Services.AddEmailConfiguration(builder.Configuration);
-builder.Services.AddApplication();
+builder.Services.AddRepresentationLayer(builder.Configuration);
+builder.Services.AddApplication(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
-using var scope = app.Services.CreateScope();
-await AutomatedMigration.MigrateAsync(scope.ServiceProvider);
+// use services
 
-ApplicationDependencyInjection.RegisterWwwRoot(app.Environment);
+using var scope = app.Services.CreateScope();
+
+await AutomatedMigration.MigrateAsync(scope.ServiceProvider);
 
 app.MapOpenApi();
 
@@ -58,7 +58,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseStaticFiles();
-app.MapControllers();
 
 
 app.Urls.Add("http://0.0.0.0:5000");

@@ -6,6 +6,6 @@ public interface ICurrentUserService
     Task<User?> GetUserAsync();
     string? GetUserId();
     bool IsUserInRole(string role);
-    List<string> GetUserRole();
+    List<string>? GetUserRole();
     bool IsAuthenticatedAsync();
 }

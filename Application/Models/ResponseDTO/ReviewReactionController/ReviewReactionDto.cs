@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Models.SendDTO.ReviewReactionController;
+namespace Application_Layer.Models.ResponseDTO.ReviewReactionController;
 
 public record ReviewReactionDto
 {

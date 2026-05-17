@@ -1,5 +1,5 @@
 
-namespace Application_Layer.Models.SendDTO.PlaceController;
+namespace Application_Layer.Models.ResponseDTO.PlaceController;
 
 public record PlaceDto
 {
@@ -8,7 +8,9 @@ public record PlaceDto
     public string? Description { get; set; }
     public string? Email { get; set; }
     public string CategoryName { get; set; } = null!;
+    public int CategoryId {get;set;}
     public string SubCategoryName { get; set; } = null!;
+    public int SubCategoryId {get;set;}
     public PlaceStatus State { get; set; }
     public DateTime CreatedAt { get; set; }
     public TimeOnly? OpeningTime { get; set; }
@@ -18,7 +20,7 @@ public record PlaceDto
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public string DistrictName { get; set; } = null!;
-    public List<string> ImageUrl { get; set; } = [];
+    public List<string> ImageUrls { get; set; } = [];
     public List<string> Contacts { get; set; } = [];
     public string AverageRate { get; set; } = null!;
     public string RateCount { get; set; } = null!;

@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Hosting;
 using Application_Layer.Models.ReciveDTOs.StoreController;
 using Microsoft.AspNetCore.Http;
 using System.IO;
@@ -20,33 +19,32 @@ namespace Application_Layer.Services.PlacesManagement
         }
 
 
-
         public async Task<Result<PaginatedResult<StoreResponsDto>>> GetStoreAllAsync(StoreFilterDto filterDto)
         {
             var query = _context.Places
-   .Include(x => x.User)
-   .Include(x => x.SubCategory)
-       .ThenInclude(sc => sc.Category)
-   .Include(x => x.Images)
-   .AsNoTracking();
+                .Include(x => x.User)
+                .Include(x => x.SubCategory)
+                .ThenInclude(sc => sc.Category)
+                .Include(x => x.Images)
+                .AsNoTracking();
 
 
             if (!string.IsNullOrWhiteSpace(filterDto.Search))
             {
                 query = query.Where(x =>
-                                 EF.Functions.Like(x.PlaceName, $"%{filterDto.Search}%"));
+                    EF.Functions.Like(x.PlaceName, $"%{filterDto.Search}%"));
             }
+
             if (filterDto.Status.HasValue)
             {
                 query = query.Where(x => x.State == filterDto.Status);
             }
-            var totalCount = await query.CountAsync();
 
+            var totalCount = await query.CountAsync();
 
 
             var page = filterDto.Page <= 0 ? 1 : filterDto.Page;
             var pageSize = filterDto.PageSize <= 0 ? 10 : filterDto.PageSize;
-
 
 
             var stores = await query
@@ -61,15 +59,15 @@ namespace Application_Layer.Services.PlacesManagement
                     Category = x.SubCategory.Category.CategoryName.ToString(),
 
                     ImageUrl =
-                              x.Images
-                                 .OrderByDescending(i => i.PlaceImageId)
-                                 .Select(i => i.ImageUrl)
-                                 .Take(1)
-                                 .FirstOrDefault(),
+                        x.Images
+                            .OrderByDescending(i => i.PlaceImageId)
+                            .Select(i => i.ImageUrl)
+                            .Take(1)
+                            .FirstOrDefault(),
                     Status = x.State == PlaceStatus.Active ? "���" :
-                             x.State == PlaceStatus.Pending ? "��� ��������" :
-                             x.State == PlaceStatus.Rejected ? "�����" :
-         "����"
+                        x.State == PlaceStatus.Pending ? "��� ��������" :
+                        x.State == PlaceStatus.Rejected ? "�����" :
+                        "����"
                 })
                 .ToListAsync();
 
@@ -84,19 +82,17 @@ namespace Application_Layer.Services.PlacesManagement
         public async Task<Result<StoreStatusTotalPlaseDto>> GetStatusTotalPlase()
         {
             var result = await _context.Places
-     .AsNoTracking()
-     .GroupBy(x => 1)
-     .Select(g => new StoreStatusTotalPlaseDto
-     {
-         Total = g.Count(),
-         Active = g.Count(x => x.State == PlaceStatus.Active),
-         Pending = g.Count(x => x.State == PlaceStatus.Pending),
-         Rejected = g.Count(x => x.State == PlaceStatus.Rejected)
-     })
-     .FirstAsync();
+                .AsNoTracking()
+                .GroupBy(x => 1)
+                .Select(g => new StoreStatusTotalPlaseDto
+                {
+                    Total = g.Count(),
+                    Active = g.Count(x => x.State == PlaceStatus.Active),
+                    Pending = g.Count(x => x.State == PlaceStatus.Pending),
+                    Rejected = g.Count(x => x.State == PlaceStatus.Rejected)
+                })
+                .FirstAsync();
             return Result<StoreStatusTotalPlaseDto>.Success(result, "�� ��� ������ ��� �������");
-
-
         }
 
 
@@ -108,9 +104,10 @@ namespace Application_Layer.Services.PlacesManagement
             {
                 return Result<SuspendAndActivateStoreDto>.NotFound("����� ��� �����");
             }
+
             if (place.State == PlaceStatus.Closed)
             {
-                return Result<SuspendAndActivateStoreDto>.Conflict( "��� ����� ���� ������");
+                return Result<SuspendAndActivateStoreDto>.Conflict("��� ����� ���� ������");
             }
 
             place.State = PlaceStatus.Closed;
@@ -130,8 +127,6 @@ namespace Application_Layer.Services.PlacesManagement
         }
 
 
-
-
         public async Task<Result<SuspendAndActivateStoreDto>> RejectedStore(int placeId)
         {
             var place = await _context.Places.FirstOrDefaultAsync(p => p.PlaceId == placeId);
@@ -140,6 +135,7 @@ namespace Application_Layer.Services.PlacesManagement
             {
                 return Result<SuspendAndActivateStoreDto>.NotFound("����� ��� �����");
             }
+
             if (place.State == PlaceStatus.Rejected)
             {
                 return Result<SuspendAndActivateStoreDto>.Conflict("��� ����� ����� ������");
@@ -162,14 +158,12 @@ namespace Application_Layer.Services.PlacesManagement
         }
 
 
-
-
         public async Task<Result<SuspendAndActivateStoreDto>> ActivateStore(int placeID)
         {
             var place = await _context.Places.FirstOrDefaultAsync(p => p.PlaceId == placeID);
             if (place == null)
             {
-                return Result<SuspendAndActivateStoreDto>.NotFound( "����� ��� �����");
+                return Result<SuspendAndActivateStoreDto>.NotFound("����� ��� �����");
             }
 
             if (place.State == PlaceStatus.Active)
@@ -190,7 +184,7 @@ namespace Application_Layer.Services.PlacesManagement
             }
             catch (Exception)
             {
-                return Result<SuspendAndActivateStoreDto>.Error( "��� ��� ����� ������ �������");
+                return Result<SuspendAndActivateStoreDto>.Error("��� ��� ����� ������ �������");
             }
         }
 
@@ -217,8 +211,9 @@ namespace Application_Layer.Services.PlacesManagement
 
             if (place == null)
             {
-                return Result<string>.NotFound( "����� ��� ����� ������");
+                return Result<string>.NotFound("����� ��� ����� ������");
             }
+
             try
             {
                 _context.Places.Remove(place);
@@ -234,9 +229,9 @@ namespace Application_Layer.Services.PlacesManagement
 
         public async Task<Result<EditingForStoreDto>> EditingForStore(EditingForStoreDto dto)
         {
-            var place = await _context.Places.Include(x=>x.SubCategory).ThenInclude(p => p.Category)
+            var place = await _context.Places.Include(x => x.SubCategory).ThenInclude(p => p.Category)
                 .Include(p => p.CommericalRegisteration)
-                .Include(p => p.Location).ThenInclude(x=>x.District).ThenInclude(d=>d.Directorate)
+                .Include(p => p.Location).ThenInclude(x => x.District).ThenInclude(d => d.Directorate)
                 .Include(p => p.Images)
                 .Include(p => p.Phones)
                 .FirstOrDefaultAsync(p => p.PlaceId == dto.PlaceId);
@@ -251,22 +246,24 @@ namespace Application_Layer.Services.PlacesManagement
             if (!string.IsNullOrEmpty(dto.Description)) place.Description = dto.Description;
             if (dto.SubCategoryId.HasValue && dto.SubCategoryId.Value != place.SubCategoryId)
             {
-                var subCategoryExists = await _context.SubCategories.AnyAsync(sc => sc.SubCategoryId == dto.SubCategoryId.Value);
+                var subCategoryExists =
+                    await _context.SubCategories.AnyAsync(sc => sc.SubCategoryId == dto.SubCategoryId.Value);
                 if (!subCategoryExists)
                 {
                     return Result<EditingForStoreDto>.Error("التصنيف الفرعي المختار غير موجود");
                 }
+
                 place.SubCategoryId = dto.SubCategoryId.Value;
             }
+
             if (dto.OpeningTime.HasValue) place.OpeningTime = dto.OpeningTime;
             if (dto.ClosingTime.HasValue) place.ClosingTime = dto.ClosingTime;
             place.State = dto.Status;
 
             // Update Location
-            if (place.Location == null)
-            {
-                place.Location = new Domain_Layer.Entities.Location();
-            }
+
+            place.Location = new Location();
+
             if (dto.DirectorateId.HasValue && dto.DirectorateId.Value != place.Location.DirectorateId)
             {
                 var exists = await _context.Directorates.AnyAsync(d => d.Id == dto.DirectorateId.Value);
@@ -280,16 +277,16 @@ namespace Application_Layer.Services.PlacesManagement
                 if (!exists) return Result<EditingForStoreDto>.Error("المنطقة المختارة غير موجودة");
                 place.Location.DistrictId = dto.DistrictId.Value;
             }
+
             if (!string.IsNullOrEmpty(dto.NearestLandmark)) place.Location.NearestLandmark = dto.NearestLandmark;
             if (dto.Latitude.HasValue) place.Location.Latitude = dto.Latitude.Value;
             if (dto.Longitude.HasValue) place.Location.Longitude = dto.Longitude.Value;
 
             // Update Commercial Registration
-            if (place.CommericalRegisteration == null)
-            {
-                place.CommericalRegisteration = new Domain_Layer.Entities.CommericalRegisteration();
-            }
-            if (!string.IsNullOrEmpty(dto.CommercialRegisterNumber)) place.CommericalRegisteration.CrNumber = dto.CommercialRegisterNumber;
+            place.CommericalRegisteration = new CommericalRegisteration();
+
+            if (!string.IsNullOrEmpty(dto.CommercialRegisterNumber))
+                place.CommericalRegisteration.CrNumber = dto.CommercialRegisterNumber;
             if (!string.IsNullOrEmpty(dto.CompanyName)) place.CommericalRegisteration.EntityName = dto.CompanyName;
 
             // Save CR Image
@@ -305,8 +302,10 @@ namespace Application_Layer.Services.PlacesManagement
                 {
                     await file.CopyToAsync(fileStream);
                 }
+
                 var baseUrl = _urlProvider.GetBaseUrl();
-                place.CommericalRegisteration.ImagePath = $"{baseUrl}/images/stores/{place.PlaceId}/cr/{uniqueFileName}";
+                place.CommericalRegisteration.ImagePath =
+                    $"{baseUrl}/images/stores/{place.PlaceId}/cr/{uniqueFileName}";
             }
 
             // Save Additional Images
@@ -314,7 +313,7 @@ namespace Application_Layer.Services.PlacesManagement
             {
                 string uploadsFolder = Path.Combine(_env.WebRootPath, $"images/stores/{place.PlaceId}/additional");
                 if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-                
+
                 var baseUrl = _urlProvider.GetBaseUrl();
                 foreach (var file in dto.StoreImages.Take(5))
                 {
@@ -327,7 +326,8 @@ namespace Application_Layer.Services.PlacesManagement
                         {
                             await file.CopyToAsync(fileStream);
                         }
-                        place.Images.Add(new Domain_Layer.Entities.PlaceImage
+
+                        place.Images.Add(new PlaceImage
                         {
                             ImageUrl = $"{baseUrl}/images/stores/{place.PlaceId}/additional/{uniqueFileName}",
                             PlaceId = place.PlaceId
@@ -339,12 +339,12 @@ namespace Application_Layer.Services.PlacesManagement
             if (dto.PhoneNumbers != null)
             {
                 place.Phones.Clear();
-                
+
                 foreach (var phone in dto.PhoneNumbers)
                 {
                     if (!string.IsNullOrWhiteSpace(phone))
                     {
-                        place.Phones.Add(new Domain_Layer.Entities.PhoneNumber
+                        place.Phones.Add(new PhoneNumber
                         {
                             Number = phone,
                             PlaceId = place.PlaceId
@@ -359,7 +359,8 @@ namespace Application_Layer.Services.PlacesManagement
             }
             catch (DbUpdateException)
             {
-                return Result<EditingForStoreDto>.Error("حدث خطأ أثناء تحديث بيانات المحل. يرجى التأكد من صحة البيانات.");
+                return Result<EditingForStoreDto>.Error(
+                    "حدث خطأ أثناء تحديث بيانات المحل. يرجى التأكد من صحة البيانات.");
             }
 
             return Result<EditingForStoreDto>.Success(dto, "تم تحديث بيانات المحل بنجاح");
@@ -389,7 +390,7 @@ namespace Application_Layer.Services.PlacesManagement
                 Description = place.Description,
                 OpeningTime = place.OpeningTime,
                 ClosingTime = place.ClosingTime,
-                
+
                 DirectorateId = place.Location?.DirectorateId,
                 DistrictId = place.Location?.DistrictId,
                 NearestLandmark = place.Location?.NearestLandmark,
@@ -400,14 +401,11 @@ namespace Application_Layer.Services.PlacesManagement
                 CompanyName = place.CommericalRegisteration?.EntityName,
                 CommercialRegisterImageUrl = place.CommericalRegisteration?.ImagePath,
 
-                Phones= place.Phones?.Select(p => p.Number).ToList(),
+                Phones = place.Phones?.Select(p => p.Number).ToList(),
                 StoreImageUrls = place.Images?.Select(i => i.ImageUrl).ToList(),
-                
             };
 
             return Result<StoreDetailsForEditDto>.Success(dto, "تم استرجاع بيانات المحل بنجاح");
         }
-
     }
 }
-
